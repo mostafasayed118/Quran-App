@@ -37,7 +37,7 @@ class _StaticReciterRepository extends ReciterRepository {
     id: '51-53',
     reciterName: 'عبدالباسط عبدالصمد',
     moshafName: 'حفص عن عاصم - مرتل',
-    server: 'PLACEHOLDER',
+    server: 'https://server.mp3quran.net/mp3',
     surahList: '1,2',
     surahTotal: 114,
   );
@@ -98,7 +98,7 @@ ReciterRow _row({required String id, required String name}) => ReciterRow(
   id: id,
   reciterName: name,
   moshafName: 'مرتل',
-  server: 'https://x/',
+  server: 'https://server.mp3quran.net/mp3',
   surahList: '1',
   surahTotal: 114,
 );
@@ -107,7 +107,7 @@ const _playRow = ReciterRow(
   id: '51-53',
   reciterName: 'عبدالباسط عبدالصمد',
   moshafName: 'حفص عن عاصم - مرتل',
-  server: 'https://x/',
+  server: 'https://server.mp3quran.net/mp3',
   surahList: '1,2',
   surahTotal: 114,
 );

@@ -152,6 +152,28 @@ void main() {
     },
   );
 
+  test('an http redirect is rejected by the scheme guard', () async {
+    final db = newTestDb();
+    final root = await _newRoot('qy_audio_redirect_scheme');
+    final reciter = await _seedReciter(db, _trustedServer);
+    final adapter = _HopAdapter({
+      _firstUrl: _Hop.redirect(301, 'http://cdn.mp3quran.net/001.mp3'),
+    });
+    final downloader = await _downloader(db, root, adapter);
+
+    await expectLater(
+      downloader.downloadSurah(reciter: reciter, surahNumber: 1),
+      throwsA(
+        isA<DownloadFailure>().having(
+          (failure) => failure.message,
+          'message',
+          contains('audio redirect to unsupported scheme'),
+        ),
+      ),
+    );
+    expect(adapter.requested, <String>[_firstUrl]);
+  });
+
   test('a redirect to http:// fails and never serves bytes', () async {
     final db = newTestDb();
     final root = await _newRoot('qy_audio_redirect_http');

@@ -254,7 +254,7 @@ class DuaCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
                   loc.duaRepeat(loc.number(repeatCount)),
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.start,
                   style: TextStyle(
                     fontSize: AppType.caption,
                     color: colors.onSurfaceVariant,

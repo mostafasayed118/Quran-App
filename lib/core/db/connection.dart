@@ -171,7 +171,7 @@ Future<void> _seedContentFromFile(
 
 /// Loads the bundled asset on a WORKER isolate.
 ///
-/// The DB asset is ~5.3 MiB (5,574,656 B); loading and writing it on the UI isolate costs
+/// The DB asset is ~5.3 MiB (5,582,848 B); loading and writing it on the UI isolate costs
 /// a boot-time frame stall and a full-size allocation on the isolate that
 /// renders the app. [rootBundle] cannot be used on a background isolate (a
 /// background isolate has no ServicesBinding), so the worker talks to the

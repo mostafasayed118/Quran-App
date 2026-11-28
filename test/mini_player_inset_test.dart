@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/core/db/app_database.dart';
+import 'package:quran_yahdi/core/theme/app_spacing.dart';
 import 'package:quran_yahdi/features/recitation/data/audio_downloader.dart';
 import 'package:quran_yahdi/features/recitation/data/reciter_repository.dart';
 import 'package:quran_yahdi/features/recitation/playback/playback_service.dart';
@@ -67,7 +68,7 @@ void main() {
             id: '51-53',
             reciterName: 'عبدالباسط عبدالصمد',
             moshafName: 'حفص مرتل',
-            server: 'https://server.example/mp3',
+            server: 'https://server.mp3quran.net/mp3',
             surahList: '1,2',
             surahTotal: 114,
           ),
@@ -118,5 +119,49 @@ void main() {
       find.byWidgetPredicate((w) => w is Material && w.elevation == 4),
     );
     expect(strip.bottom, kHeight);
+  });
+
+  testWidgets('the strip padding is horizontally symmetric', (tester) async {
+    tester.view.physicalSize = const Size(400, kHeight);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: kInset);
+    tester.view.viewPadding = const FakeViewPadding(bottom: kInset);
+    addTearDown(tester.view.reset);
+
+    await pumpAppHost(
+      tester,
+      wrap: (app) =>
+          BlocProvider<PlaybackCubit>.value(value: cubit, child: app),
+      home: const Scaffold(bottomSheet: MiniPlayerBar()),
+      settle: false,
+    );
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
+
+    final row = (await ReciterRepository(db).byId('51-53'))!;
+    await cubit.playSurah(row, 1);
+    fake.durationCtrl.add(const Duration(minutes: 6));
+    fake.positionCtrl.add(Duration.zero);
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
+
+    final padding = tester.widget<Padding>(
+      find
+          .descendant(
+            of: find.byType(MiniPlayerBar),
+            matching: find.byType(Padding),
+          )
+          .first,
+    );
+    final inset = padding.padding as EdgeInsetsDirectional;
+    expect(inset.start, 14);
+    expect(inset.end, 14);
+    expect(inset.bottom, AppSpacing.xs + kInset);
   });
 }

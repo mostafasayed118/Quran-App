@@ -90,30 +90,33 @@ class _QadaList extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final months = MaterialLocalizations.of(context);
-    return ListView(
+    return ListView.builder(
       padding: EdgeInsets.only(bottom: appBottomInset(context)),
-      children: [
-        Card(
-          margin: const EdgeInsets.all(AppSpacing.md),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Text(
-              loc.qadaCount(loc.number(dates.length)),
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+      itemCount: dates.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Card(
+            margin: const EdgeInsets.all(AppSpacing.md),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(
+                loc.qadaCount(loc.number(dates.length)),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ),
+          );
+        }
+        final date = dates[index - 1];
+        return ListTile(
+          title: Text(months.formatMediumDate(date)),
+          trailing: IconButton(
+            tooltip: loc.libraryDelete,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => _delete(context, date),
           ),
-        ),
-        for (final date in dates)
-          ListTile(
-            title: Text(months.formatMediumDate(date)),
-            trailing: IconButton(
-              tooltip: loc.libraryDelete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _delete(context, date),
-            ),
-          ),
-      ],
+        );
+      },
     );
   }
 

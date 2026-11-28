@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- No plugin boot receiver on purpose: it re-arms the STORED instants, so
          a phone that was off across a few alarms fires them all at boot. The
          background re-plan (lib/app/reminder_background_task.dart) rebuilds the

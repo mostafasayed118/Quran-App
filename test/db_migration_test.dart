@@ -15,7 +15,7 @@ void main() {
     await db.close();
   });
 
-  test('v1 schema creates all 8 tables and surah rows roundtrip', () async {
+  test('current schema (v4) creates all 11 tables and surah rows roundtrip', () async {
     // w2a: + reciters (PM grant) · 2026-10-25 owner-approved: + hadith_entries
     expect(db.allTables.length, 11);
 
