@@ -6,6 +6,11 @@ analyzer:
     - android/**
     - ios/**
     - coverage/**
+    # Standalone Dart package with its own pubspec and analysis_options.yaml.
+    # The app analyzer cannot resolve its dependencies (dart_mcp, sqlite3,
+    # test); it is analyzed and tested from tools/quran_mcp instead:
+    #   dart analyze && dart test
+    - tools/quran_mcp/**
     - "**/*.g.dart"
     - "**/*.freezed.dart"
   language:
