@@ -50,7 +50,7 @@ const _row = ReciterRow(
   id: '51-53',
   reciterName: 'عبدالباسط عبدالصمد',
   moshafName: 'حفص مرتل',
-  server: 'https://server.example/mp3',
+  server: 'https://server.mp3quran.net/mp3',
   surahList: '1,2',
   surahTotal: 114,
 );

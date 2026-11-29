@@ -46,6 +46,22 @@ void main() {
     expect(find.byType(ListTile), findsNWidgets(2));
   });
 
+  testWidgets('the list builds lazily (builder delegate, not a child list)', (
+    tester,
+  ) async {
+    final cubit = QadaCubit(
+      source: _Source([DateTime(2027, 3, 1), DateTime(2027, 3, 2)]),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+
+    await tester.pumpWidget(_app(cubit));
+    await tester.pump();
+
+    final listView = tester.widget<ListView>(find.byType(ListView));
+    expect(listView.childrenDelegate, isA<SliverChildBuilderDelegate>());
+  });
+
   testWidgets('an empty set renders the empty state', (tester) async {
     final cubit = QadaCubit(source: _Source([]));
     addTearDown(cubit.close);

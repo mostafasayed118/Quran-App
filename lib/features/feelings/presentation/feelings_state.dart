@@ -15,7 +15,7 @@ sealed class FeelingsState with _$FeelingsState {
   const factory FeelingsState.ready({
     required List<Feeling> feelings,
     required String heroExcerpt,
-    required int savedCount,
+    required int savedVerseCount,
   }) = FeelingsReady;
 }
 

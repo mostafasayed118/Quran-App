@@ -84,7 +84,7 @@ void main() {
             id: 'row-1',
             reciterName: 'عبدالباسط عبدالصمد',
             moshafName: 'حفص مرتل',
-            server: 'https://server.example/mp3',
+            server: 'https://server.mp3quran.net/mp3',
             surahList: '1,2,113,114',
             surahTotal: 114,
           ),

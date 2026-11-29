@@ -23,7 +23,7 @@ class _OneReciter implements ReciterInfoSource {
     id: '1-1',
     reciterName: 'القارئ',
     moshafName: 'حفص',
-    server: 'https://server.example/mp3',
+    server: 'https://server.mp3quran.net/mp3',
     surahList: '1',
     surahTotal: 114,
   );
@@ -116,7 +116,7 @@ void main() {
         id: '1-1',
         reciterName: 'القارئ',
         moshafName: 'حفص',
-        server: 'https://server.example/mp3',
+        server: 'https://server.mp3quran.net/mp3',
         surahList: '1',
         surahTotal: 114,
       ),

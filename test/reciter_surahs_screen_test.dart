@@ -31,7 +31,7 @@ void main() {
             id: '51-53',
             reciterName: 'عبدالباسط عبدالصمد',
             moshafName: 'حفص عن عاصم - مرتل',
-            server: 'PLACEHOLDER',
+            server: 'https://server.mp3quran.net/mp3',
             surahList: '1,2',
             surahTotal: 114,
           ),
@@ -184,7 +184,7 @@ class _StaticReciterRepository extends ReciterRepository {
     id: '51-53',
     reciterName: 'عبدالباسط عبدالصمد',
     moshafName: 'حفص عن عاصم - مرتل',
-    server: 'PLACEHOLDER',
+    server: 'https://server.mp3quran.net/mp3',
     surahList: '1,2',
     surahTotal: 114,
   );
