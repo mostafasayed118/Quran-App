@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'package:quran_yahdi/app/di/injector.dart';
+import 'package:quran_yahdi/app/onboarding_gate.dart';
+
 import 'app_harness.dart';
 
 // Arabic UI copy pinned from lib/l10n/app_ar.arb, assets/data/azkar.json
@@ -9,7 +12,6 @@ import 'app_harness.dart';
 const String azkarTile = 'الأذكار';
 const String morningCollection = 'أذكار الصباح';
 const String firstCounter = '١';
-
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -17,6 +19,10 @@ void main() {
     'the first morning-zikr counter advances on tap and resolves when done',
     (tester) async {
       await bootApp(tester);
+      // CI starts from a fresh install: complete the first-run gate so the
+      // journey reaches the feature it exercises (the gate is app state,
+      // not the behavior under test).
+      await getIt<OnboardingGate>().complete();
 
       // Home → «الأذكار» tile → collections list.
       await tester.tap(find.text(azkarTile));
