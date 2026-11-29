@@ -34,7 +34,7 @@ class FeelingsScreen extends StatelessWidget {
               loc,
               onRetry: context.read<FeelingsCubit>().start,
             ),
-            FeelingsReady(:final feelings, :final savedCount) => ListView(
+            FeelingsReady(:final feelings, :final savedVerseCount) => ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
                 Text(loc.feelingsSubtitle),
@@ -71,7 +71,7 @@ class FeelingsScreen extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => context.push(AppRoutes.feelingsSaved),
                   icon: const Icon(Icons.bookmark_border),
-                  label: Text(loc.feelingsSavedCount(savedCount)),
+                  label: Text(loc.feelingsSavedCount(savedVerseCount)),
                 ),
               ],
             ),

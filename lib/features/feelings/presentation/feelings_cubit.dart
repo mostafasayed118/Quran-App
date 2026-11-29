@@ -20,11 +20,11 @@ class FeelingsCubit extends Cubit<FeelingsState> {
 
   Future<void> start() async {
     try {
-      final count = await _repo.savedCount();
+      final count = (await _repo.watchSaved().first).length;
       emit(
         FeelingsState.ready(
           feelings: FeelingsCatalog.ordered,
-          savedCount: count,
+          savedVerseCount: count,
         ),
       );
     } on Object catch (error, stackTrace) {

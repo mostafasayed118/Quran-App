@@ -254,7 +254,7 @@ class _DownloadRow extends StatelessWidget {
       subtitle: Text(
         subtitle,
         style: AppTheme.caption.copyWith(color: colors.onSurfaceVariant),
-        textAlign: TextAlign.right,
+        textAlign: TextAlign.start,
       ),
       trailing: IconButton(
         tooltip: loc.libraryDelete,

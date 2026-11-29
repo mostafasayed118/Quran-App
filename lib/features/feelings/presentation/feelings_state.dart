@@ -14,7 +14,7 @@ sealed class FeelingsState with _$FeelingsState {
   const factory FeelingsState.failed() = FeelingsFailed;
   const factory FeelingsState.ready({
     required List<Feeling> feelings,
-    required int savedCount,
+    required int savedVerseCount,
   }) = FeelingsReady;
 }
 

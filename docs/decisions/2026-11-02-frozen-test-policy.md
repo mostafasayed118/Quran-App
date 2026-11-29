@@ -76,6 +76,10 @@ philosophy.
 | `test/db_migration_v2_v3_test.dart` | terminal schema-version literals only; the historical v2 to v3 step assertions stay Class A |
 | `test/home_dashboard_visual_test.dart` | additions to the dashboard destination label set only (no section header is edited) |
 | `test/home_quality_probe_test.dart` | service-tile count |
+| `test/notification_ids_pin_test.dart` | the reserved notification ids, frozen numerically |
+| `test/design_token_values_test.dart` | every W1 design token's shipped literal value |
+| `test/plugin_version_pin_test.dart` | the locked flutter_local_notifications version the alarm probe depends on |
+| `test/recitation_domain_mapping_test.dart` | the featured-reciter id set (`isFeaturedReciterInfo follows the pinned featured ids`) |
 
 Anything not in this table is Class A by default. Adding a file to this table is itself a
 Class B edit (append-only, no removal): a pin only graduates to Class B when it asserts a set

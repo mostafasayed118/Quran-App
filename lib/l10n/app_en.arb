@@ -112,6 +112,11 @@
   "searchQuranHint": "Search the verses…",
   "searchQuranPrompt": "Type at least two characters to search the verses",
   "searchQuranResultsCount": "Results: {count}",
+  "@searchQuranResultsCount": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
   "revelationMakkah": "Meccan",
   "revelationMadinah": "Medinan",
   "ayatCount": "{count} verses",
@@ -286,6 +291,11 @@
   "duasTab": "Duas",
   "ruqyahTab": "Ruqyah",
   "duaRepeat": "×{count}",
+  "@duaRepeat": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
   "namePosition": "Name {n} of 99",
   "@namePosition": {
     "placeholders": {
@@ -308,6 +318,11 @@
   "trackerDotYesterday": "Yesterday",
   "trackerDotTwoDaysAgo": "2 days ago",
   "trackerDotDaysAgo": "{days} days ago",
+  "@trackerDotDaysAgo": {
+    "placeholders": {
+      "days": { "type": "String" }
+    }
+  },
   "trackerDotMarked": "Logged",
   "trackerDotUnmarked": "Not logged",
   "goldGrams": "Gold (grams)",
@@ -752,6 +767,9 @@
   "downloadsTitle": "Downloads",
   "downloadsEmpty": "No downloaded recitations yet",
   "downloadsNoSpace": "Not enough space on this device. Free some space, then try again.",
+  "@downloadsNoSpace": {
+    "description": "Shown when a download fails because the device storage is full."
+  },
   "downloadsDeleteBody": "This file will be removed from your device.",
   "downloadsTotal": "Storage used: {size} MB",
   "@downloadsTotal": {

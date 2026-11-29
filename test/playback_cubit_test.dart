@@ -33,7 +33,7 @@ void main() {
   Future<ReciterRow> seedRow({
     required String id,
     required String name,
-    String server = 'https://server.example/mp3',
+    String server = 'https://server.mp3quran.net/mp3',
   }) async {
     await db
         .into(db.reciters)
@@ -95,7 +95,7 @@ void main() {
     final row = await seedRow(
       id: '55-55',
       name: 'ماهر المعيقلي',
-      server: 'https://s.example/a',
+      server: 'https://server.mp3quran.net/mp3',
     );
     service = ControllablePlaybackService();
     cubit = buildCubit(service);

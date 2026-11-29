@@ -188,7 +188,7 @@ class _SurahDownloadRow extends StatelessWidget {
                 fontSize: AppType.caption,
                 color: colors.onSurfaceVariant,
               ),
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.start,
               textDirection: TextDirection.rtl,
             ),
       // One surah's download item only: a progress tick for another surah

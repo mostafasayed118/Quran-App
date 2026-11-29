@@ -7,7 +7,8 @@ import 'package:quran_yahdi/core/utils/app_log.dart';
 import '../../../../core/domain/quran_limits.dart';
 import '../../data/audio_downloader.dart';
 import '../../data/reciter_info_source.dart';
-import '../../data/reciter_repository.dart' show surahAudioUrl;
+import '../../data/reciter_repository.dart'
+    show isTrustedAudioServer, surahAudioUrl;
 import '../../data/surah_name_source.dart';
 import '../../domain/reciter_info.dart';
 import '../../playback/background_init_guard.dart';
@@ -200,6 +201,15 @@ class PlaybackCubit extends Cubit<PlaybackState> {
     String surahName,
   ) async {
     if (isClosed) return;
+    // A stored server bypassed the catalog allowlist (old or edited row):
+    // never stream from it and never touch the downloader for it.
+    if (!isTrustedAudioServer(server)) {
+      appLog(
+        'untrusted reciter server rejected at playback',
+        name: 'quran_yahdi/playback',
+      );
+      return;
+    }
     final episode = ++_episode;
     _lastDuration = Duration.zero;
     _reciterName = reciterName;

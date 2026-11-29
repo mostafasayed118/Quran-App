@@ -1,5 +1,9 @@
 part of '../router.dart';
 
+String _feelingsInvalidVersePath(int surah, int ayah) =>
+    '${AppRoutes.feelingsVerse}?${AppRouteQuery.surah}=$surah'
+    '&${AppRouteQuery.ayah}=$ayah&${AppRouteQuery.feeling}=nope';
+
 /// Q43–Q46: feelings picker, verse list, verse detail and saved verses.
 List<RouteBase> _feelingsRoutes() => [
   GoRoute(
@@ -34,6 +38,23 @@ List<RouteBase> _feelingsRoutes() => [
   ),
   GoRoute(
     path: AppRoutes.feelingsVerse,
+    // The ayah count is read asynchronously from the surahs/ayahs tables, so
+    // the sync builder cannot range-check. Redirect out-of-range links to the
+    // shipped invalid-params UI (an unrecognised feeling key) instead of
+    // opening a verse that does not exist.
+    redirect: (context, state) async {
+      final params = state.uri.queryParameters;
+      final key = FeelingKey.fromValue(params[AppRouteQuery.feeling]);
+      final surah = int.tryParse(params[AppRouteQuery.surah] ?? '');
+      final ayah = int.tryParse(params[AppRouteQuery.ayah] ?? '');
+      if (key == null || surah == null || ayah == null) return null;
+      if (surah < 1 || surah > kSurahCount || ayah < 1) {
+        return _feelingsInvalidVersePath(surah, ayah);
+      }
+      final count = (await getIt<AyahRepository>().surahAyahs(surah)).length;
+      if (ayah > count) return _feelingsInvalidVersePath(surah, ayah);
+      return null;
+    },
     builder: (context, state) {
       final params = state.uri.queryParameters;
       final key = FeelingKey.fromValue(params[AppRouteQuery.feeling]);

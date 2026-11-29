@@ -168,11 +168,6 @@ class Reciters extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Hadith rows imported from an installed hadith pack.
-///
-/// The pack JSON stays the canonical downloaded artifact; this table is a
-/// derived read index so a browse page can use SQL LIMIT/OFFSET instead of
-/// retaining the whole decoded pack in memory.
 /// Feelings feature: one row per ayah saved from a feelings screen.
 ///
 /// Mirrors [Bookmarks] (global ayah id, write-time default) plus the stable
@@ -191,6 +186,11 @@ class FeelingSavedVerses extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+/// Hadith rows imported from an installed hadith pack.
+///
+/// The pack JSON stays the canonical downloaded artifact; this table is a
+/// derived read index so a browse page can use SQL LIMIT/OFFSET instead of
+/// retaining the whole decoded pack in memory.
 class HadithEntries extends Table {
   /// Catalog id of the owning hadith pack.
   TextColumn get packId => text()();

@@ -112,10 +112,10 @@ class _PlaybackStrip extends StatelessWidget {
       color: colors.surface,
       elevation: 4,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           14,
           AppSpacing.xs,
-          AppSpacing.xs,
+          14,
           AppSpacing.xs + appBottomInset(context),
         ),
         child: Row(
