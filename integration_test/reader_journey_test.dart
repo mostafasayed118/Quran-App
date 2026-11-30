@@ -28,6 +28,16 @@ String? _firstToggleTooltip() {
   return (elements.first.widget as IconButton).tooltip;
 }
 
+
+/// Opens the first ayah's action row (the U-1 audit collapsed it; a tap is the
+/// production affordance) and waits for the bookmark toggle it reveals.
+Future<void> _openFirstAyahActions(WidgetTester tester) async {
+  final firstAyah = find.textContaining('بِسْمِ');
+  await waitFor(tester, firstAyah);
+  await tester.tap(firstAyah.first);
+  await waitFor(tester, _bookmarkToggles);
+}
+
 /// Bounded wait until the topmost toggle flips away from [before].
 Future<void> _waitForToggleFlip(WidgetTester tester, String before) async {
   final deadline = DateTime.now().add(const Duration(seconds: 15));
@@ -73,7 +83,7 @@ void main() {
 
       // Index → «الفاتحة» → reader (defaults to the verses list).
       await tester.tap(find.text(surahFatiha));
-      await waitFor(tester, _bookmarkToggles);
+      await _openFirstAyahActions(tester);
 
       final before = _firstToggleTooltip();
       if (before == null) fail('no bookmark toggle rendered on the first ayah');
@@ -91,7 +101,7 @@ void main() {
       await _waitUntilGone(tester, _bookmarkToggles);
       await waitFor(tester, find.text(surahFatiha));
       await tester.tap(find.text(surahFatiha));
-      await waitFor(tester, _bookmarkToggles);
+      await _openFirstAyahActions(tester);
 
       // Persistence proof: the first ayah's toggle survived the round-trip.
       expect(_firstToggleTooltip(), after);
