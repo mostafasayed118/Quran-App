@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'package:quran_yahdi/app/di/injector.dart';
+import 'package:quran_yahdi/app/onboarding_gate.dart';
+
 import 'app_harness.dart';
 
 // Arabic UI copy pinned from lib/l10n/app_ar.arb and the reader surface.
@@ -56,6 +59,10 @@ void main() {
     'open Al-Fatiha, toggle the first ayah bookmark, reopen, state persisted',
     (tester) async {
       await bootApp(tester);
+      // CI starts from a fresh install: complete the first-run gate so the
+      // journey reaches the Quran index (the gate is app state, not the
+      // behavior under test).
+      await getIt<OnboardingGate>().complete();
 
       // Home → Quran feature tile → surah index. Gate on the home route
       // going offstage so home's last-read card cannot false-match the
