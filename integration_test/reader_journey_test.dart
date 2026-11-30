@@ -28,7 +28,6 @@ String? _firstToggleTooltip() {
   return (elements.first.widget as IconButton).tooltip;
 }
 
-
 /// Opens the first ayah's action row (the U-1 audit collapsed it; a tap is the
 /// production affordance) and waits for the bookmark toggle it reveals.
 Future<void> _openFirstAyahActions(WidgetTester tester) async {
