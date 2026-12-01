@@ -32,7 +32,7 @@ android {
     namespace = "com.mostafasayed.quranyahdi"
     // Pinned deliberately: the store artifact must not inherit the SDK levels
     // of whichever Flutter install happens to be on the build machine.
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
