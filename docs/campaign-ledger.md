@@ -1795,3 +1795,4 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Class A-adjacent test adaptation (disclosed):** `test/ayah_number_size_test.dart` now `ensureVisible`s the first verse before tapping its action row, because the approved intro header legitimately sits above it. The assertion set (badge + four actions at 320 dp × 2.0 × 2.0) is unchanged.
 - **Gates (final tree):** `flutter analyze` 0; all 28 reader files pass; full `flutter test` **2022 passed / 0 failed**, exit 0.
 - **Landed locally as `4ec0c8d7`**; not pushed (no PR / merge / tag).
+- **Device pass follow-up:** the first W4 build shrink-wrapped the intro card to its content on the phone; `04f797c1` stretches the header column so the cartouche fills the list width. The corrected rendering was verified on the Infinix X6882.
