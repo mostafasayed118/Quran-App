@@ -64,7 +64,15 @@ class _VersesListState extends State<_VersesList> {
         ? state.ayahs.indexWhere((a) => a.id == anchor)
         : state.ayahs.indexWhere((a) => a.numberInSurah == state.initialAyah);
     _initialAyahIndex = index > 0 ? index : 0;
-    _initialListIndex = state.initialAyah > 0 ? _initialAyahIndex + 1 : 0;
+    // The intro is the entry point of a fresh open only. On a mode switch
+    // (verses -> mushaf -> verses) the cubit has already moved
+    // `currentAyahId` to the live anchor, so the list must start on that
+    // ayah, not on the intro.
+    final atFirstAyah =
+        state.ayahs.isNotEmpty && state.ayahs.first.id == state.currentAyahId;
+    _initialListIndex = (state.initialAyah > 0 || !atFirstAyah)
+        ? _initialAyahIndex + 1
+        : 0;
     _positions.itemPositions.addListener(_reportFirstVisible);
   }
 
@@ -92,8 +100,14 @@ class _VersesListState extends State<_VersesList> {
     if (visible.isEmpty) return;
     visible.sort((a, b) => a.itemLeadingEdge.compareTo(b.itemLeadingEdge));
     final listIndex = visible.first.index;
-    // Item 0 is the intro/basmala block, not an ayah.
-    if (listIndex == 0) return;
+    // Item 0 is the intro/basmala block, not an ayah. Seeing it first is the
+    // legitimate fresh-open state, so consume the initial-report guard here;
+    // otherwise the first scroll past it would still be treated as the
+    // initial layout and be ignored.
+    if (listIndex == 0) {
+      _lastReportedIndex ??= _initialAyahIndex;
+      return;
+    }
     final index = listIndex - 1;
     if (index == _lastReportedIndex) return;
     final state = widget.state;
