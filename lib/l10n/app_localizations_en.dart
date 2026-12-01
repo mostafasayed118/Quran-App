@@ -1169,6 +1169,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSectionMore => 'More';
 
   @override
+  String get homeBlessedDay => 'Blessed day';
+
+  @override
+  String get homeGreeting => 'Peace be upon you and Allah\'s mercy';
+
+  @override
+  String get homeGreetingBody =>
+      'May Allah accept your worship and bless your day and your efforts.';
+
+  @override
+  String homeHijriDate(String day, String month, String year) {
+    return '$day $month $year AH';
+  }
+
+  @override
+  String get homeQuickAccess => 'Quick access';
+
+  @override
+  String get homeQuickSurahIndex => 'Surah index';
+
+  @override
+  String homeQuickSurahIndexHint(String count) {
+    return '$count surahs';
+  }
+
+  @override
+  String get homeQuickAzkar => 'Daily adhkar';
+
+  @override
+  String get homeQuickAzkarHint => 'Hisn al-Muslim and dua';
+
+  @override
+  String get homeQuickQibla => 'Qibla direction';
+
+  @override
+  String get homeQuickQiblaHint => 'A precise, live compass';
+
+  @override
+  String get homeQuickKhatma => 'Quran khatmas';
+
+  @override
+  String get homeQuickKhatmaHint => 'Track your daily portion and plan';
+
+  @override
   String get qiblaAligned => 'You are facing the Qibla';
 
   @override

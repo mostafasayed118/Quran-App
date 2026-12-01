@@ -2138,6 +2138,84 @@ abstract class AppLocalizations {
   /// **'المزيد'**
   String get homeSectionMore;
 
+  /// No description provided for @homeBlessedDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم المبارك'**
+  String get homeBlessedDay;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلام عليكم ورحمة الله'**
+  String get homeGreeting;
+
+  /// No description provided for @homeGreetingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله طاعتكم، وبورك في يومكم وسعيكم'**
+  String get homeGreetingBody;
+
+  /// No description provided for @homeHijriDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year} هـ'**
+  String homeHijriDate(String day, String month, String year);
+
+  /// No description provided for @homeQuickAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول السريع'**
+  String get homeQuickAccess;
+
+  /// No description provided for @homeQuickSurahIndex.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهرس السور'**
+  String get homeQuickSurahIndex;
+
+  /// No description provided for @homeQuickSurahIndexHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} سورة كريمة'**
+  String homeQuickSurahIndexHint(String count);
+
+  /// No description provided for @homeQuickAzkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار اليومية'**
+  String get homeQuickAzkar;
+
+  /// No description provided for @homeQuickAzkarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصن المسلم والدعاء'**
+  String get homeQuickAzkarHint;
+
+  /// No description provided for @homeQuickQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه القبلة'**
+  String get homeQuickQibla;
+
+  /// No description provided for @homeQuickQiblaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوصلة دقيقة ومباشرة'**
+  String get homeQuickQiblaHint;
+
+  /// No description provided for @homeQuickKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمات القرآن'**
+  String get homeQuickKhatma;
+
+  /// No description provided for @homeQuickKhatmaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الورد والجدول'**
+  String get homeQuickKhatmaHint;
+
   /// No description provided for @qiblaAligned.
   ///
   /// In ar, this message translates to:

@@ -750,6 +750,39 @@
   "homeSectionQuran": "القرآن والاستماع",
   "homeSectionWorship": "العبادة اليومية",
   "homeSectionMore": "المزيد",
+  "homeBlessedDay": "اليوم المبارك",
+  "homeGreeting": "السلام عليكم ورحمة الله",
+  "homeGreetingBody": "تقبّل الله طاعتكم، وبورك في يومكم وسعيكم",
+  "homeHijriDate": "{day} {month} {year} هـ",
+  "@homeHijriDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "homeQuickAccess": "الوصول السريع",
+  "homeQuickSurahIndex": "فهرس السور",
+  "homeQuickSurahIndexHint": "{count} سورة كريمة",
+  "@homeQuickSurahIndexHint": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeQuickAzkar": "الأذكار اليومية",
+  "homeQuickAzkarHint": "حصن المسلم والدعاء",
+  "homeQuickQibla": "اتجاه القبلة",
+  "homeQuickQiblaHint": "بوصلة دقيقة ومباشرة",
+  "homeQuickKhatma": "ختمات القرآن",
+  "homeQuickKhatmaHint": "متابعة الورد والجدول",
   "qiblaAligned": "أنت تواجه القبلة",
   "cardinalNorth": "شمال",
   "cardinalEast": "شرق",

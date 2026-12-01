@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../core/domain/prayer_name.dart';
+import '../../../core/domain/prayer_times.dart';
 
 part 'home_state.freezed.dart';
 
@@ -13,6 +13,9 @@ typedef LastReadCard = ({int surahId, String surahName, int ayahNumber});
 /// time with no place attached to it.
 typedef NextPrayerCard = ({PrayerName name, DateTime time, String cityName});
 
+/// Today's Hijri date, already shifted by the user's local correction.
+typedef HijriToday = ({int year, int month, int day});
+
 @freezed
 sealed class HomeState with _$HomeState {
   const factory HomeState.loading() = HomeLoading;
@@ -24,6 +27,8 @@ sealed class HomeState with _$HomeState {
   const factory HomeState.ready({
     @Default(null) LastReadCard? lastRead,
     @Default(null) NextPrayerCard? nextPrayer,
+    @Default(<PrayerChoice>[]) List<PrayerChoice> todayPrayers,
+    @Default(null) HijriToday? hijri,
     @Default(null) String? cityTimezone,
     @Default(null) String? cityNameEn,
   }) = HomeReady;

@@ -83,8 +83,10 @@ class _UnusedAyahs implements AyahSource {
 
 class _FakePrayerTimeService implements PrayerTimeService {
   @override
-  List<PrayerChoice> today(CityCoordinates c, DateTime dayLocal) =>
-      throw UnimplementedError();
+  List<PrayerChoice> today(CityCoordinates c, DateTime dayLocal) => [
+    PrayerChoice(PrayerName.fajr, DateTime(2026, 3, 16, 4, 45)),
+    PrayerChoice(PrayerName.dhuhr, DateTime(2026, 3, 16, 12, 5)),
+  ];
 
   @override
   PrayerChoice nextPrayer(CityCoordinates c, DateTime whenLocal) =>

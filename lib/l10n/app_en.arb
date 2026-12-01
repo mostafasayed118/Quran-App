@@ -744,6 +744,39 @@
   "homeSectionQuran": "Quran & listening",
   "homeSectionWorship": "Daily worship",
   "homeSectionMore": "More",
+  "homeBlessedDay": "Blessed day",
+  "homeGreeting": "Peace be upon you and Allah's mercy",
+  "homeGreetingBody": "May Allah accept your worship and bless your day and your efforts.",
+  "homeHijriDate": "{day} {month} {year} AH",
+  "@homeHijriDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "homeQuickAccess": "Quick access",
+  "homeQuickSurahIndex": "Surah index",
+  "homeQuickSurahIndexHint": "{count} surahs",
+  "@homeQuickSurahIndexHint": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeQuickAzkar": "Daily adhkar",
+  "homeQuickAzkarHint": "Hisn al-Muslim and dua",
+  "homeQuickQibla": "Qibla direction",
+  "homeQuickQiblaHint": "A precise, live compass",
+  "homeQuickKhatma": "Quran khatmas",
+  "homeQuickKhatmaHint": "Track your daily portion and plan",
   "qiblaAligned": "You are facing the Qibla",
   "cardinalNorth": "North",
   "cardinalEast": "East",
