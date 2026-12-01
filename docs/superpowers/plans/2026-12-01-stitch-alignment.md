@@ -56,7 +56,7 @@ All screens exist. The design HTML shows richer sectioning/copy than some app sc
 | W0 | Canvas cleanup + this plan | none (done) | — |
 | W1 | Typography decision + display-only Amiri (if approved) | format, analyze, full suite, typography guard | owner decision on Amiri vs HafsSmart |
 | W2 | Onboarding welcome/features + city/calculation step (Q02) | **done 2026-12-01** — analyze 0 · 24/24 targeted · 2018/2018 full | owner ruling received (ledger 2026-12-01) |
-| W3 | Home editorial hierarchy (Q03) | home visual/probe + full suite | frozen home pins ruling |
+| W3 | Home editorial hierarchy (Q03) | **done 2026-12-01 (additive)** — analyze 0 · 37/37 home · 2022/2022 full | — |
 | W4 | Reader intro card + action model (Q06/Q07) | reader suite + full suite | virtues content source |
 | W5 | Secondary screens audit then targeted waves (Q08–Q46) | per-screen suites | audit output |
 
@@ -99,3 +99,22 @@ The old `البداية` AppBar-title finder was replaced in the first test by t
 - Disk note: the first final-suite attempt died at 0 bytes free on `E:`; 5.72 GB of regenerable `.dart_tool/flutter_build` was removed from the master worktree and the suite was rerun on the untouched final tree.
 
 **Deferred to W5:** Q02's preset city chips and inline city search (needs a `CitySource` search/quick-pick widening).
+
+## 7. W3 execution record (2026-12-01)
+
+**Scope decision:** the Q03 mockup replaces the uniform grid with a curated hierarchy. The implementation keeps both: a curated top block (greeting, prayer strip, four shortcuts) above the existing three-section 16-tile grid. This delivers the design's reading order without editing a frozen home pin.
+
+**Implemented**
+
+- `home_cards.dart` — `_GreetingHeader` (Hijri + city, blessed-day eyebrow, greeting, blessing line), `_PrayerTimesStrip` (six times, next highlighted; each cell is one `RichText` so the hero's plain-text prayer name stays a single finder match), `_QuickAccess` (surah index, daily adhkar, qibla, khatmas).
+- `home_cubit.dart` / `home_state.dart` — `todayPrayers` + `hijri`; `PrayerTimesPort.today`; `RamadanCalendar` + a `Future<int> Function()` offset seam; a failed offset read hides the date instead of failing the dashboard.
+- `lib/core/l10n/hijri_months.dart` — AR/EN month names.
+- `router.dart` — injects `RamadanCalendar` and `HijriOffsetSource.loadOffsetDays`.
+- ARB AR/EN additions + regenerated files.
+- `test/home_header_test.dart` (4 tests) + the shared fake's default `today` schedule.
+
+**Frozen pins:** none edited. `home_dashboard_visual_test` and `home_quality_probe_test` pass unchanged.
+
+**Gates:** analyze 0 · home suites 37/37 · full `flutter test` 2022/2022.
+
+**Deferred:** ayah-of-the-day (needs a content source and an installed tafsir pack), last-recitation progress (no persisted playback progress; the continue-reading card is retained), and the design's bottom-tab label mapping (Mushaf/Juz vs the shipped Home/Quran/Prayer/Azkar tabs).
