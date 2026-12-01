@@ -107,9 +107,9 @@ The old `البداية` AppBar-title finder was replaced in the first test by t
 **Implemented**
 
 - `home_cards.dart` — `_GreetingHeader` (Hijri + city, blessed-day eyebrow, greeting, blessing line), `_PrayerTimesStrip` (six times, next highlighted; each cell is one `RichText` so the hero's plain-text prayer name stays a single finder match), `_QuickAccess` (surah index, daily adhkar, qibla, khatmas).
-- `home_cubit.dart` / `home_state.dart` — `todayPrayers` + `hijri`; `PrayerTimesPort.today`; `RamadanCalendar` + a `Future<int> Function()` offset seam; a failed offset read hides the date instead of failing the dashboard.
+- `home_cubit.dart` / `home_state.dart` — `todayPrayers` + `hijri`; `PrayerTimesPort.today`; a `RamadanCalendar` built per load from the saved offset; a failed build or conversion hides the date instead of failing the dashboard.
 - `lib/core/l10n/hijri_months.dart` — AR/EN month names.
-- `router.dart` — injects `RamadanCalendar` and `HijriOffsetSource.loadOffsetDays`.
+- `router.dart` — injects a per-Home `HijriService` built from `HijriOffsetSource.loadOffsetDays`.
 - ARB AR/EN additions + regenerated files.
 - `test/home_header_test.dart` (4 tests) + the shared fake's default `today` schedule.
 
@@ -136,3 +136,14 @@ The old `البداية` AppBar-title finder was replaced in the first test by t
 **Gates:** analyze 0 · all 28 reader files · full `flutter test` 2022/2022.
 
 **Deferred:** the virtues section (content source still pending) and any rework of the reader action model beyond the shipped collapsed row.
+
+## 9. Review-fix pass (2026-12-01)
+
+Owner approved the four end-of-work review findings.
+
+- **F1** (Home double-applied the Hijri offset) → Home gets a per-load `HijriService` built from the saved offset; the shared singleton is no longer involved.
+- **F2** (reader lost its anchor on a mode switch) → the verse list starts from `currentAyahId` and shows the intro only on a fresh open.
+- **F3** (coordinates hard-coded N/E) → the hemispheres are derived from the sign.
+- **F5** (docs claim a failed offset read hides the date) → the docs now match the per-load/failed-build behaviour.
+
+Gates: analyze 0 · reader 57/57 · full suite 2026/2026.
