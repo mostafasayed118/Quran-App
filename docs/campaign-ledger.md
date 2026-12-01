@@ -1813,3 +1813,9 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **F5 — docs/behaviour mismatch:** the W3 ledger line and the plan now state that the per-load calendar owns the correction and a failed build/conversion hides the date; the code matches.
 - **Gates (final tree):** `flutter analyze` 0; reader suites 57/57; targeted onboarding/home tests 16/16; batched full suite **534 + 443 + 490 + 559 = 2026 passed / 0 failed**.
 - No push (no PR / merge / tag).
+
+### 2026-12-02 (merge train — #81 then #90)
+
+- **#81** (`fix/audit-r2-mediums-2026-11-26`, the M1–M8 fixes + the integration journeys) was updated with `origin/main` (`4f82a261`), passed analyze-test **8m28s** and integration-test **10m23s**, and merged into `main` as `b711630c`.
+- **#90** (this branch) was updated with that main (`efcc2400`); the merged support fakes were adapted (`292cbcf7`); CI caught a host/UTC date-boundary assertion in the new Hijri test, fixed by the Copilot agent as `887208c4` (the assertion now uses the selected city's zone, like the cubit). The local full suite on the merged tree is **2034/2034**.
+- The integration-test job now exists on the branch (from #81) and passed on #90's merge candidate; analyze-test/CI is being re-triggered by this docs commit.
