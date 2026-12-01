@@ -162,6 +162,7 @@ class _SurahIntroHeader extends StatelessWidget {
               ? loc.revelationMadinah
               : loc.revelationMakkah);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
