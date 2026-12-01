@@ -156,6 +156,9 @@ abstract final class AppType {
   /// The share card's Latin footer.
   static const double shareFooterTracking = 0.4;
 
+  /// The spread letters of a small ornament badge («مكية»).
+  static const double badgeTracking = 2.5;
+
   // --- weights ------------------------------------------------------------
 
   /// The only weights Cairo ships. Anything else renders as 400.

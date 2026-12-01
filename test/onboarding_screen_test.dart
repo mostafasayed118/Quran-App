@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/onboarding_status.dart';
+import 'package:quran_yahdi/core/domain/prayer_config.dart';
 import 'package:quran_yahdi/core/domain/reminders.dart';
 import 'package:quran_yahdi/core/theme/app_theme.dart';
 import 'package:quran_yahdi/core/utils/app_routes.dart';
@@ -58,12 +59,42 @@ class _Scheduler implements ReminderSchedulerPort {
   Future<void> scheduleAll(List<ScheduledReminder> reminders) async {}
 }
 
+class _Config implements PrayerConfigSource {
+  _Config();
+
+  PrayerConfig config = PrayerConfig.egyptian;
+  int saves = 0;
+
+  @override
+  PrayerConfig get current => config;
+
+  @override
+  Stream<PrayerConfig> get changes => const Stream<PrayerConfig>.empty();
+
+  @override
+  Future<PrayerConfig> load() async => config;
+
+  @override
+  Future<void> save(PrayerConfig value) async {
+    saves++;
+    config = value;
+  }
+}
+
 const _cairo = City(
   id: 'cairo',
   nameAr: 'القاهرة',
   nameEn: 'Cairo',
   lat: 30.0444,
   lng: 31.2357,
+);
+
+const _saoPaulo = City(
+  id: 'br-sao-paulo',
+  nameAr: 'ساو باولو',
+  nameEn: 'Sao Paulo',
+  lat: -23.5505,
+  lng: -46.6333,
 );
 
 /// A tiny router so the screen can push the city picker and pop on finish.
@@ -98,33 +129,82 @@ Widget _host({required Widget home, double? textScale}) {
   );
 }
 
+Future<void> _pump(
+  WidgetTester tester,
+  OnboardingCubit cubit, {
+  double? textScale,
+}) async {
+  await tester.pumpWidget(
+    _host(
+      textScale: textScale,
+      home: BlocProvider<OnboardingCubit>.value(
+        value: cubit,
+        child: const OnboardingScreen(),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle(
+    const Duration(milliseconds: 100),
+    EnginePhase.sendSemanticsUpdate,
+    const Duration(seconds: 10),
+  );
+}
+
+/// Brings [finder] fully on screen. The list builds a cache extent past the
+/// viewport, so a target can already be in the tree while still untappable.
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle(
+    const Duration(milliseconds: 100),
+    EnginePhase.sendSemanticsUpdate,
+    const Duration(seconds: 10),
+  );
+}
+
+/// The welcome page is longer than the test viewport, so the CTA is reached
+/// the same way a user reaches it: by scrolling.
+Future<void> _openSetup(WidgetTester tester) async {
+  await _scrollTo(tester, find.text('متابعة'));
+  await tester.tap(find.text('متابعة'));
+  await tester.pumpAndSettle(
+    const Duration(milliseconds: 100),
+    EnginePhase.sendSemanticsUpdate,
+    const Duration(seconds: 10),
+  );
+}
+
 void main() {
-  testWidgets('the flow shows both steps and the start button', (tester) async {
+  testWidgets('the welcome step leads to the setup step', (tester) async {
     final cubit = OnboardingCubit(
       city: _City(null),
       status: _Status(),
       reminders: _Scheduler(),
+      prayerConfig: _Config(),
     );
     addTearDown(cubit.close);
     await cubit.start();
 
-    await tester.pumpWidget(
-      _host(
-        home: BlocProvider<OnboardingCubit>.value(
-          value: cubit,
-          child: const OnboardingScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
+    await _pump(tester, cubit);
 
-    expect(find.text('البداية'), findsOneWidget);
+    expect(find.text('الخطوة ١ من ٢'), findsOneWidget);
+    expect(find.text('أهلاً بك في قرآن يهدي'), findsOneWidget);
+    expect(find.text('مصحف مريح بدقة عالية'), findsOneWidget);
+
+    await _openSetup(tester);
+
+    expect(find.text('الخطوة ٢ من ٢'), findsOneWidget);
     expect(find.text('اختر مدينتك'), findsOneWidget);
     expect(find.text('تفعيل تذكير الصلوات'), findsOneWidget);
+    expect(find.text('طريقة حساب المواقيت'), findsOneWidget);
+
+    await _scrollTo(tester, find.text('ابدأ الاستخدام'));
     expect(find.text('ابدأ الاستخدام'), findsOneWidget);
   });
 
@@ -135,23 +215,13 @@ void main() {
       city: _City(null),
       status: _Status(),
       reminders: _Scheduler(),
+      prayerConfig: _Config(),
     );
     addTearDown(cubit.close);
     await cubit.start();
 
-    await tester.pumpWidget(
-      _host(
-        home: BlocProvider<OnboardingCubit>.value(
-          value: cubit,
-          child: const OnboardingScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
+    await _pump(tester, cubit);
+    await _openSetup(tester);
 
     await tester.tap(find.text('اختر مدينتك'));
     await tester.pumpAndSettle(
@@ -172,24 +242,14 @@ void main() {
       city: _City(null),
       status: status,
       reminders: _Scheduler(),
+      prayerConfig: _Config(),
     );
     addTearDown(cubit.close);
     await cubit.start();
 
-    await tester.pumpWidget(
-      _host(
-        home: BlocProvider<OnboardingCubit>.value(
-          value: cubit,
-          child: const OnboardingScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
-
+    await _pump(tester, cubit);
+    await _openSetup(tester);
+    await _scrollTo(tester, find.text('ابدأ الاستخدام'));
     await tester.tap(find.text('ابدأ الاستخدام'));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
@@ -207,23 +267,12 @@ void main() {
       city: _City(null),
       status: status,
       reminders: _Scheduler(),
+      prayerConfig: _Config(),
     );
     addTearDown(cubit.close);
     await cubit.start();
 
-    await tester.pumpWidget(
-      _host(
-        home: BlocProvider<OnboardingCubit>.value(
-          value: cubit,
-          child: const OnboardingScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
+    await _pump(tester, cubit);
 
     await tester.tap(find.text('تخطّي'));
     await tester.pumpAndSettle(
@@ -242,26 +291,40 @@ void main() {
       city: _City(_cairo),
       status: _Status(),
       reminders: _Scheduler(),
+      prayerConfig: _Config(),
     );
     addTearDown(cubit.close);
     await cubit.start();
 
-    await tester.pumpWidget(
-      _host(
-        home: BlocProvider<OnboardingCubit>.value(
-          value: cubit,
-          child: const OnboardingScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
+    await _pump(tester, cubit);
+    await _openSetup(tester);
 
     expect(find.text('المدينة: القاهرة'), findsOneWidget);
     expect(find.text('تغيير المدينة'), findsOneWidget);
+
+    // The coordinates are a Latin/number run: without an explicit LTR
+    // direction RTL bidi reorders the N/E and the two values on screen.
+    final coordinates = tester
+        .widgetList<Text>(find.byType(Text))
+        .firstWhere((text) => (text.data ?? '').contains('° N'));
+    expect(coordinates.textDirection, TextDirection.ltr);
+  });
+
+  testWidgets('southern and western coordinates keep their hemisphere', (
+    tester,
+  ) async {
+    final cubit = OnboardingCubit(
+      city: _City(_saoPaulo),
+      status: _Status(),
+      reminders: _Scheduler(),
+      prayerConfig: _Config(),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+    await _pump(tester, cubit);
+    await _openSetup(tester);
+
+    expect(find.text('٢٣.٥٥٠٥° S، ٤٦.٦٣٣٣° W'), findsOneWidget);
   });
 
   testWidgets('the reminder action asks through the scheduler seam', (
@@ -272,23 +335,13 @@ void main() {
       city: _City(null),
       status: _Status(),
       reminders: scheduler,
+      prayerConfig: _Config(),
     );
     addTearDown(cubit.close);
     await cubit.start();
 
-    await tester.pumpWidget(
-      _host(
-        home: BlocProvider<OnboardingCubit>.value(
-          value: cubit,
-          child: const OnboardingScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
+    await _pump(tester, cubit);
+    await _openSetup(tester);
 
     await tester.tap(find.text('تفعيل'));
     await tester.pumpAndSettle(
@@ -299,6 +352,42 @@ void main() {
 
     expect(scheduler.requests, 1);
     expect(find.text('التنبيهات مفعّلة'), findsOneWidget);
+  });
+
+  testWidgets('the method card opens the sheet and persists the selection', (
+    tester,
+  ) async {
+    final config = _Config();
+    final cubit = OnboardingCubit(
+      city: _City(null),
+      status: _Status(),
+      reminders: _Scheduler(),
+      prayerConfig: config,
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+
+    await _pump(tester, cubit);
+    await _openSetup(tester);
+
+    expect(find.text('الهيئة المصرية العامة للمساحة'), findsOneWidget);
+
+    await tester.tap(find.text('تغيير'));
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
+    await tester.tap(find.text('رابطة العالم الإسلامي'));
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
+
+    expect(config.saves, 1);
+    expect(config.config.method, PrayerCalculationMethod.muslimWorldLeague);
+    expect(find.text('رابطة العالم الإسلامي'), findsOneWidget);
   });
 
   testWidgets('320 dp at textScale 2.0 keeps the step action intact', (
@@ -312,33 +401,20 @@ void main() {
       city: _City(_cairo),
       status: _Status(),
       reminders: _Scheduler(),
+      prayerConfig: _Config(),
     );
     addTearDown(cubit.close);
     await cubit.start();
 
-    await tester.pumpWidget(
-      _host(
-        textScale: 2.0,
-        home: BlocProvider<OnboardingCubit>.value(
-          value: cubit,
-          child: const OnboardingScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
-
+    await _pump(tester, cubit, textScale: 2.0);
     expect(tester.takeException(), isNull);
+
+    await _openSetup(tester);
+    await _scrollTo(tester, find.text('تغيير المدينة'));
     expect(find.text('تغيير المدينة'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('ابدأ الاستخدام'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollTo(tester, find.text('ابدأ الاستخدام'));
+    expect(tester.takeException(), isNull);
     expect(find.text('ابدأ الاستخدام'), findsOneWidget);
   });
 }

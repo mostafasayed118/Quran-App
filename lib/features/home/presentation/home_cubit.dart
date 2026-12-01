@@ -6,6 +6,7 @@ import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/last_read.dart';
 import 'package:quran_yahdi/core/domain/prayer_config.dart';
 import 'package:quran_yahdi/core/domain/prayer_times.dart';
+import 'package:quran_yahdi/core/domain/ramadan_calendar.dart';
 import 'package:quran_yahdi/core/l10n/app_localizations_digits.dart';
 import 'package:quran_yahdi/core/l10n/platform_localizations.dart';
 import 'package:quran_yahdi/core/l10n/prayer_names.dart';
@@ -16,7 +17,17 @@ import 'package:quran_yahdi/core/utils/city_clock.dart';
 
 import 'home_state.dart';
 
-/// The home screen's two cards: the last-read ayah and the next prayer.
+/// Everything the dashboard needs from the day: the next prayer, the full
+/// schedule, the Hijri date and the selected city.
+typedef _PrayerDay = ({
+  NextPrayerCard? next,
+  List<PrayerChoice> today,
+  HijriToday? hijri,
+  City? city,
+});
+
+/// The home screen's cards: the last-read ayah, the next prayer, today's
+/// schedule and the Hijri date.
 class HomeCubit extends Cubit<HomeState> {
   /// Creates the cubit; the constructor is side-effect free and does no
   /// work — [start] performs the first load.
@@ -25,12 +36,14 @@ class HomeCubit extends Cubit<HomeState> {
     required AyahLookup ayahs,
     required PrayerTimesPort prayer,
     required CitySource city,
+    Future<RamadanCalendar> Function()? hijriCalendar,
     Stream<PrayerConfig>? configChanges,
     HomeWidgetUpdater? widgetUpdater,
   }) : _lastRead = lastRead,
        _ayahs = ayahs,
        _prayer = prayer,
        _city = city,
+       _hijriCalendar = hijriCalendar,
        _configChanges = configChanges,
        _widgetUpdater = widgetUpdater,
        super(const HomeState.loading());
@@ -51,6 +64,7 @@ class HomeCubit extends Cubit<HomeState> {
   final AyahLookup _ayahs;
   final PrayerTimesPort _prayer;
   final CitySource _city;
+  final Future<RamadanCalendar> Function()? _hijriCalendar;
   final Stream<PrayerConfig>? _configChanges;
   final HomeWidgetUpdater? _widgetUpdater;
   StreamSubscription<PrayerConfig>? _configSub;
@@ -77,16 +91,19 @@ class HomeCubit extends Cubit<HomeState> {
       // can never surface as an unhandled async error.
       final results = await Future.wait<Object?>([
         _loadLastReadCard(),
-        _loadNextPrayerCard(),
+        _loadPrayerDay(),
       ]);
       final lastReadCard = results[0] as LastReadCard?;
-      final nextPrayerCard = results[1] as NextPrayerCard?;
-      final selected = await _city.selectedCity();
+      final prayerDay = results[1] as _PrayerDay;
+      final nextPrayerCard = prayerDay.next;
+      final selected = prayerDay.city;
       if (isClosed || seq != _reloadSeq) return;
       emit(
         HomeState.ready(
           lastRead: lastReadCard,
           nextPrayer: nextPrayerCard,
+          todayPrayers: prayerDay.today,
+          hijri: prayerDay.hijri,
           cityTimezone: selected?.timezone,
           cityNameEn: selected?.nameEn,
         ),
@@ -119,16 +136,52 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  Future<NextPrayerCard?> _loadNextPrayerCard() async {
+  Future<_PrayerDay> _loadPrayerDay() async {
     final selected = await _city.selectedCity();
-    if (selected == null) return null;
     // Build the schedule from the city's calendar date, not the device's:
     // near midnight the two differ and the device date is up to 24 h off.
     // cityWallClock keeps the real instant (for the isAfter comparison) while
     // giving the city's year/month/day (for the day the schedule is built for).
-    final cityNow = cityWallClock(DateTime.now(), selected.timezone);
+    final cityNow = cityWallClock(DateTime.now(), selected?.timezone);
+    final hijri = await _loadHijri(cityNow);
+    if (selected == null) {
+      return (
+        next: null,
+        today: const <PrayerChoice>[],
+        hijri: hijri,
+        city: null,
+      );
+    }
     final next = _prayer.nextPrayer(selected.coordinates, cityNow);
-    return (name: next.name, time: next.time, cityName: selected.nameAr);
+    return (
+      next: (name: next.name, time: next.time, cityName: selected.nameAr),
+      today: _prayer.today(selected.coordinates, cityNow),
+      hijri: hijri,
+      city: selected,
+    );
+  }
+
+  /// The Hijri date at [cityNow].
+  ///
+  /// [hijriCalendar] builds a conversion instance that already carries the
+  /// saved local correction, so Home never applies the offset on top of a
+  /// shared service. A failed build or conversion hides the date instead of
+  /// failing the whole dashboard.
+  Future<HijriToday?> _loadHijri(DateTime cityNow) async {
+    final build = _hijriCalendar;
+    if (build == null) return null;
+    try {
+      final calendar = await build();
+      return calendar.hijriDate(cityNow);
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'home hijri date failed',
+        name: 'quran_yahdi/home',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
   }
 
   /// Mirrors the next prayer into the Android home-screen widget.

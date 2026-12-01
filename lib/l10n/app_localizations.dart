@@ -488,6 +488,24 @@ abstract class AppLocalizations {
   /// **'مدنية'**
   String get revelationMadinah;
 
+  /// No description provided for @readerSurahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُورَةُ {name}'**
+  String readerSurahTitle(String name);
+
+  /// No description provided for @readerAyahCountMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيَاتُهَا {count}'**
+  String readerAyahCountMeta(String count);
+
+  /// No description provided for @readerSurahOrderMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'تَرْتِيبُهَا {order}'**
+  String readerSurahOrderMeta(String order);
+
   /// No description provided for @ayatCount.
   ///
   /// In ar, this message translates to:
@@ -883,6 +901,125 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تخطّي'**
   String get onboardingSkip;
+
+  /// No description provided for @onboardingStepOneOfTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة ١ من ٢'**
+  String get onboardingStepOneOfTwo;
+
+  /// No description provided for @onboardingStepTwoOfTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة ٢ من ٢'**
+  String get onboardingStepTwoOfTwo;
+
+  /// No description provided for @onboardingWelcomeEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجربة إيمانية متكاملة'**
+  String get onboardingWelcomeEyebrow;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك في قرآن يهدي'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق إسلامي مصمم بعناية فائقة، يعمل بالكامل بدون إنترنت وبلا إعلانات لنقاء خلوتك وقراءتك.'**
+  String get onboardingWelcomeBody;
+
+  /// No description provided for @onboardingFeatureMushafTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف مريح بدقة عالية'**
+  String get onboardingFeatureMushafTitle;
+
+  /// No description provided for @onboardingFeatureMushafBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص حفص برسم المصحف العثماني مع التجويد الملون وقراءة هادئة دون حاجة للشبكة.'**
+  String get onboardingFeatureMushafBody;
+
+  /// No description provided for @onboardingFeatureRecitationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوات صوتية محملة'**
+  String get onboardingFeatureRecitationTitle;
+
+  /// No description provided for @onboardingFeatureRecitationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع لصفوة القراء العظام بترتيل نقي متاح للاستماع المباشر في أي مكان.'**
+  String get onboardingFeatureRecitationBody;
+
+  /// No description provided for @onboardingFeaturePrayerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة الدقيقة والأذكار'**
+  String get onboardingFeaturePrayerTitle;
+
+  /// No description provided for @onboardingFeaturePrayerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب دقيق لمواقيت الصلاة وأذكار الصباح والمساء وفق إحداثيات موقعك الجغرافي محلياً.'**
+  String get onboardingFeaturePrayerBody;
+
+  /// No description provided for @onboardingCitySectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد المدينة والمواقيت'**
+  String get onboardingCitySectionTitle;
+
+  /// No description provided for @onboardingFeatureCityBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مدينتك لتطبيق معادلات الأذان ومواقيت الصلوات بدقة متناهية بدون استهلاك للبيانات.'**
+  String get onboardingFeatureCityBody;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingCityPrecision.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة فلكية'**
+  String get onboardingCityPrecision;
+
+  /// No description provided for @onboardingChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get onboardingChange;
+
+  /// No description provided for @onboardingCoordinates.
+  ///
+  /// In ar, this message translates to:
+  /// **'{lat}° N، {lng}° E'**
+  String onboardingCoordinates(String lat, String lng);
+
+  /// No description provided for @onboardingCoordinatesHemis.
+  ///
+  /// In ar, this message translates to:
+  /// **'{lat}° {latDir}، {lng}° {lngDir}'**
+  String onboardingCoordinatesHemis(
+    String lat,
+    String latDir,
+    String lng,
+    String lngDir,
+  );
+
+  /// No description provided for @onboardingFootnote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك دائماً تعديل المدينة وطريقة الحساب لاحقاً من شاشة الإعدادات'**
+  String get onboardingFootnote;
 
   /// No description provided for @searchCity.
   ///
@@ -2029,6 +2166,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get homeSectionMore;
+
+  /// No description provided for @homeBlessedDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم المبارك'**
+  String get homeBlessedDay;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلام عليكم ورحمة الله'**
+  String get homeGreeting;
+
+  /// No description provided for @homeGreetingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله طاعتكم، وبورك في يومكم وسعيكم'**
+  String get homeGreetingBody;
+
+  /// No description provided for @homeHijriDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year} هـ'**
+  String homeHijriDate(String day, String month, String year);
+
+  /// No description provided for @homeQuickAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول السريع'**
+  String get homeQuickAccess;
+
+  /// No description provided for @homeQuickSurahIndex.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهرس السور'**
+  String get homeQuickSurahIndex;
+
+  /// No description provided for @homeQuickSurahIndexHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} سورة كريمة'**
+  String homeQuickSurahIndexHint(String count);
+
+  /// No description provided for @homeQuickAzkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار اليومية'**
+  String get homeQuickAzkar;
+
+  /// No description provided for @homeQuickAzkarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصن المسلم والدعاء'**
+  String get homeQuickAzkarHint;
+
+  /// No description provided for @homeQuickQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه القبلة'**
+  String get homeQuickQibla;
+
+  /// No description provided for @homeQuickQiblaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوصلة دقيقة ومباشرة'**
+  String get homeQuickQiblaHint;
+
+  /// No description provided for @homeQuickKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمات القرآن'**
+  String get homeQuickKhatma;
+
+  /// No description provided for @homeQuickKhatmaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الورد والجدول'**
+  String get homeQuickKhatmaHint;
 
   /// No description provided for @qiblaAligned.
   ///

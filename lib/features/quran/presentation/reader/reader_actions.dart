@@ -24,7 +24,10 @@ class ReaderView extends StatelessWidget {
         builder: (context) {
           final content = Column(
             children: [
-              if (state.showBasmala)
+              // Verse mode carries the basmala inside its first list item,
+              // below the surah intro; the mushaf pager keeps it fixed above
+              // the page it belongs to.
+              if (state.showBasmala && !isVerses)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Text(

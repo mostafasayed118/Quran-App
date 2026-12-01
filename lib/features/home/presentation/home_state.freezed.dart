@@ -123,12 +123,12 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function()?  failed,TResult Function( LastReadCard? lastRead,  NextPrayerCard? nextPrayer,  String? cityTimezone,  String? cityNameEn)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function()?  failed,TResult Function( LastReadCard? lastRead,  NextPrayerCard? nextPrayer,  List<PrayerChoice> todayPrayers,  HijriToday? hijri,  String? cityTimezone,  String? cityNameEn)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case HomeLoading() when loading != null:
 return loading();case HomeFailed() when failed != null:
 return failed();case HomeReady() when ready != null:
-return ready(_that.lastRead,_that.nextPrayer,_that.cityTimezone,_that.cityNameEn);case _:
+return ready(_that.lastRead,_that.nextPrayer,_that.todayPrayers,_that.hijri,_that.cityTimezone,_that.cityNameEn);case _:
   return orElse();
 
 }
@@ -146,12 +146,12 @@ return ready(_that.lastRead,_that.nextPrayer,_that.cityTimezone,_that.cityNameEn
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function()  failed,required TResult Function( LastReadCard? lastRead,  NextPrayerCard? nextPrayer,  String? cityTimezone,  String? cityNameEn)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function()  failed,required TResult Function( LastReadCard? lastRead,  NextPrayerCard? nextPrayer,  List<PrayerChoice> todayPrayers,  HijriToday? hijri,  String? cityTimezone,  String? cityNameEn)  ready,}) {final _that = this;
 switch (_that) {
 case HomeLoading():
 return loading();case HomeFailed():
 return failed();case HomeReady():
-return ready(_that.lastRead,_that.nextPrayer,_that.cityTimezone,_that.cityNameEn);}
+return ready(_that.lastRead,_that.nextPrayer,_that.todayPrayers,_that.hijri,_that.cityTimezone,_that.cityNameEn);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -165,12 +165,12 @@ return ready(_that.lastRead,_that.nextPrayer,_that.cityTimezone,_that.cityNameEn
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function()?  failed,TResult? Function( LastReadCard? lastRead,  NextPrayerCard? nextPrayer,  String? cityTimezone,  String? cityNameEn)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function()?  failed,TResult? Function( LastReadCard? lastRead,  NextPrayerCard? nextPrayer,  List<PrayerChoice> todayPrayers,  HijriToday? hijri,  String? cityTimezone,  String? cityNameEn)?  ready,}) {final _that = this;
 switch (_that) {
 case HomeLoading() when loading != null:
 return loading();case HomeFailed() when failed != null:
 return failed();case HomeReady() when ready != null:
-return ready(_that.lastRead,_that.nextPrayer,_that.cityTimezone,_that.cityNameEn);case _:
+return ready(_that.lastRead,_that.nextPrayer,_that.todayPrayers,_that.hijri,_that.cityTimezone,_that.cityNameEn);case _:
   return null;
 
 }
@@ -246,11 +246,19 @@ String toString() {
 
 
 class HomeReady implements HomeState {
-  const HomeReady({this.lastRead = null, this.nextPrayer = null, this.cityTimezone = null, this.cityNameEn = null});
+  const HomeReady({this.lastRead = null, this.nextPrayer = null,  List<PrayerChoice> todayPrayers = const <PrayerChoice>[], this.hijri = null, this.cityTimezone = null, this.cityNameEn = null}): _todayPrayers = todayPrayers;
   
 
 @JsonKey() final  LastReadCard? lastRead;
 @JsonKey() final  NextPrayerCard? nextPrayer;
+ final  List<PrayerChoice> _todayPrayers;
+@JsonKey() List<PrayerChoice> get todayPrayers {
+  if (_todayPrayers is EqualUnmodifiableListView) return _todayPrayers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_todayPrayers);
+}
+
+@JsonKey() final  HijriToday? hijri;
 @JsonKey() final  String? cityTimezone;
 @JsonKey() final  String? cityNameEn;
 
@@ -264,18 +272,18 @@ $HomeReadyCopyWith<HomeReady> get copyWith => _$HomeReadyCopyWithImpl<HomeReady>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeReady&&(identical(other.lastRead, lastRead) || other.lastRead == lastRead)&&(identical(other.nextPrayer, nextPrayer) || other.nextPrayer == nextPrayer)&&(identical(other.cityTimezone, cityTimezone) || other.cityTimezone == cityTimezone)&&(identical(other.cityNameEn, cityNameEn) || other.cityNameEn == cityNameEn));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeReady&&(identical(other.lastRead, lastRead) || other.lastRead == lastRead)&&(identical(other.nextPrayer, nextPrayer) || other.nextPrayer == nextPrayer)&&const DeepCollectionEquality().equals(other.todayPrayers, _todayPrayers)&&(identical(other.hijri, hijri) || other.hijri == hijri)&&(identical(other.cityTimezone, cityTimezone) || other.cityTimezone == cityTimezone)&&(identical(other.cityNameEn, cityNameEn) || other.cityNameEn == cityNameEn));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,lastRead,nextPrayer,cityTimezone,cityNameEn);
+    return Object.hash(runtimeType,lastRead,nextPrayer,const DeepCollectionEquality().hash(_todayPrayers),hijri,cityTimezone,cityNameEn);
 }
 
 @override
 String toString() {
-    return 'HomeState.ready(lastRead: $lastRead, nextPrayer: $nextPrayer, cityTimezone: $cityTimezone, cityNameEn: $cityNameEn)';
+    return 'HomeState.ready(lastRead: $lastRead, nextPrayer: $nextPrayer, todayPrayers: $todayPrayers, hijri: $hijri, cityTimezone: $cityTimezone, cityNameEn: $cityNameEn)';
 }
 
 
@@ -286,7 +294,7 @@ abstract mixin class $HomeReadyCopyWith<$Res> implements $HomeStateCopyWith<$Res
   factory $HomeReadyCopyWith(HomeReady value, $Res Function(HomeReady) _then) = _$HomeReadyCopyWithImpl;
 @useResult
 $Res call({
- LastReadCard? lastRead, NextPrayerCard? nextPrayer, String? cityTimezone, String? cityNameEn
+ LastReadCard? lastRead, NextPrayerCard? nextPrayer, List<PrayerChoice> todayPrayers, HijriToday? hijri, String? cityTimezone, String? cityNameEn
 });
 
 
@@ -303,11 +311,13 @@ class _$HomeReadyCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? lastRead = freezed,Object? nextPrayer = freezed,Object? cityTimezone = freezed,Object? cityNameEn = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? lastRead = freezed,Object? nextPrayer = freezed,Object? todayPrayers = null,Object? hijri = freezed,Object? cityTimezone = freezed,Object? cityNameEn = freezed,}) {
   return _then(HomeReady(
 lastRead: freezed == lastRead ? _self.lastRead : lastRead // ignore: cast_nullable_to_non_nullable
 as LastReadCard?,nextPrayer: freezed == nextPrayer ? _self.nextPrayer : nextPrayer // ignore: cast_nullable_to_non_nullable
-as NextPrayerCard?,cityTimezone: freezed == cityTimezone ? _self.cityTimezone : cityTimezone // ignore: cast_nullable_to_non_nullable
+as NextPrayerCard?,todayPrayers: null == todayPrayers ? _self._todayPrayers : todayPrayers // ignore: cast_nullable_to_non_nullable
+as List<PrayerChoice>,hijri: freezed == hijri ? _self.hijri : hijri // ignore: cast_nullable_to_non_nullable
+as HijriToday?,cityTimezone: freezed == cityTimezone ? _self.cityTimezone : cityTimezone // ignore: cast_nullable_to_non_nullable
 as String?,cityNameEn: freezed == cityNameEn ? _self.cityNameEn : cityNameEn // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

@@ -140,6 +140,14 @@ void main() {
       size: const Size(320, 800),
     );
 
+    // The surah intro sits above the first verse now; bring the verse into
+    // the viewport before driving its action row.
+    await tester.ensureVisible(find.text('آيَةٌ 1'));
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
     await tester.tap(find.text('آيَةٌ 1'));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),

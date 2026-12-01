@@ -1757,4 +1757,65 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Top 5 (round 1):** merged via **PR #78** as `bd2bb74102ee41559b71a04df6432af82d679943` (branch `fix/audit-top5-2026-11-25`, commit `a8c5b737`).
 - **Runners-up R1–R11 (round 1):** merged via **PR #79** as `c0fdfe7dcba2e340b6f4db332f890805988c5be8` (branch `fix/audit-runners-up-2026-11-25`, commits `224fd890`, `8613540f`, `6a329a06`).
 - **H1 (round 2, High):** the manual RTL chevron flip cancelled Flutter's own mirroring, inverting the rendered direction in Arabic; fixed by returning the logical chevron and relying on the framework. Merged via **PR #80** as `78a4325f72b63cec986565e5473b0cbefa84d096` (commit `40b5250a`, 10 files, +129/−50).
-- **Round-2 Mediums M1–M8:** fixed on `fix/audit-r2-mediums-2026-11-26` (local branch only — no push / PR / merge / tag).
+- **Round-2 Mediums M1–M8 + the integration journeys:** merged via **PR #81** as `b711630cb36283041085952c4c09e294bc15af5a` (the onboarding-gate fixes for the azkar/prayer/reader journeys plus the M1–M8 fixes).
+### 2026-12-01 (W2 — Stitch Q02 onboarding alignment, owner-ruled Class A edit)
+
+- **Owner ruling (2026-12-01, explicit in-session approval):** authorized the W2 redesign of the first-run flow and the matching edit of `test/onboarding_screen_test.dart` (Class A — not in the Class B registry) so its behaviour pins describe the new two-step surface. Intent preserved; no assertion was weakened or deleted to hide a defect.
+- **Surface:** `OnboardingScreen` is now a two-step wizard. Step 1 = welcome/features (step indicator, Q02 eyebrow/title/body, four feature rows: mushaf, recitations, prayer times, city). Step 2 = city card (section title + «دقة فلكية» badge + body + selected city with coordinates), calculation-method card (bottom sheet with the nine existing methods, persisted through `PrayerConfigSource`), the existing reminder card, `onboardingStart`, and the settings footnote. The reminder step is retained (it is not in Q02) so no shipped capability is lost.
+- **State/cubit:** `OnboardingReady` gained `step`, `city` and `method`; `OnboardingCubit` gained `next()`, `back()` and `setMethod()`, reads the stored method on `start()`, and keeps the stored selection when a write fails. `PrayerConfigSource` is injected by `settings_routes.dart`. `prayerMethodLabel()` was extracted to `lib/core/l10n/prayer_methods.dart` and is now shared with the prayer settings screen (no duplicated switch).
+- **Class A delta (`test/onboarding_screen_test.dart`):** `the flow shows both steps and the start button` became `the welcome step leads to the setup step` — step-1 welcome copy is asserted, then step 2 shows city/reminders/method and the start action after scrolling. The picker-route, start-writes-flag, skip, selected-city, reminder-seam and 320 dp/textScale 2.0 tests keep their assertions and now reach step 2 first. One assertion was replaced rather than kept: the old `البداية` AppBar-title finder (the title is still rendered by the screen; the new first-step welcome-title assertion occupies that slot). A new `the method card opens the sheet and persists the selection` test was added.
+- **Cubit tests:** +6 — step navigation, stored-method read, unreadable-config fallback, persist-and-emit, failed-write retention, completed-flow guard.
+- **Gates (final tree):** `flutter analyze` → No issues found; `dart format` on changed files → 0 changed; `flutter gen-l10n` + `dart run build_runner build` regenerated in the working tree; targeted `onboarding_cubit_test` + `onboarding_screen_test` → 24/24; full `flutter test` → **2018 passed / 0 failed / 2018 discovered** (`13:24 +2018: All tests passed!`), exit 0.
+- **Environment note:** the first final-suite attempt died at 0 bytes free on `E:`. Reclaimed **5.72 GB** by deleting only the regenerable `.dart_tool/flutter_build` cache in the master worktree (no APK/output/user file touched), then reran the full suite on the untouched final tree.
+- **Deferred (disclosed):** Q02's preset city chips and search-inside-onboarding remain in the existing city picker; they need a `CitySource` widening and stay on the W5 list. No Stitch canvas change in this wave (still 46 Light + 46 Dark).
+- **Landed locally as `c3bced75`** on `feat/stitch-alignment-2026-12-01`; not pushed (no PR / merge / tag).
+
+### 2026-12-01 (W3 — Stitch Q03 home hierarchy, additive)
+
+- **Owner direction:** «كمل» after the approved alignment plan. W3's scope was reduced from a structural replacement to an additive hierarchy so no frozen home pin had to be edited.
+- **Surface:** the dashboard now opens with a greeting block (Hijri date • city, «اليوم المبارك», «السلام عليكم ورحمة الله», the blessing line), keeps the existing next-prayer + continue-reading panel, adds today's six-time strip (next prayer highlighted), and adds four curated shortcuts (surah index, daily adhkar, qibla, khatmas). The full 16-tile inventory and its three section headers remain below, so every destination stays reachable.
+- **Data:** `HomeState` gained `todayPrayers` and `hijri`; `HomeCubit` reads `PrayerTimesPort.today` and a `RamadanCalendar` built per load from the saved Hijri offset (the home feature does not import the Hijri feature's data layer). The conversion instance owns the correction; a failed build or conversion hides the date instead of failing the dashboard. `hijriMonthName()` in `lib/core/l10n/hijri_months.dart` gives AR/EN names outside the calendar feature.
+- **Frozen tests:** none edited. `home_dashboard_visual_test` (3 headers, 16 labels, hero city/time) and `home_quality_probe_test` (16 tiles, 320 dp, 1024 cap, 2.0 scale) pass unchanged.
+- **Tests:** new `home_header_test.dart` (4: greeting/Hijri/city, strip without shadowing the hero, four shortcuts, no-city state). The shared `FakePrayerTimeService` now has a default `today` schedule; the local fake in `home_load_parallelism_test` was completed the same way.
+- **Deferred (disclosed):** the Q03 ayah-of-the-day editorial card (needs a curated content source and an installed tafsir pack; the existing ayah sheet only reads installed packs); last-recitation progress (the app persists last-read, not playback progress, so the continue-reading card is retained); the design's bottom-tab labels (Mushaf/Juz) differ from the shipped Home/Quran/Prayer/Azkar tabs and were not changed.
+- **Gates (final tree):** `flutter analyze` → No issues found; `dart format` on changed files → 0 changed; home suites 37/37; full `flutter test` → **2022 passed / 0 failed**, exit 0.
+- **Landed locally as `48b1a761`** on `feat/stitch-alignment-2026-12-01`; not pushed (no PR / merge / tag).
+
+### 2026-12-01 (device visual pass — W2/W3 on Infinix X6882)
+
+- **Device:** Infinix X6882 (`13372704AR007777`, Android 14). The installed release app `com.mostafasayed.quranyahdi` (v1.0.0, versionCode 2008) was left untouched; the debug-suffixed build `com.mostafasayed.quranyahdi.debug` (v1.0.0-debug, versionCode 4) was installed alongside it.
+- **Covered:** onboarding step 1 and 2, city picker, calculation-method sheet, the notification/exact-alarm permission detour, Home in light and dark, the next-prayer strip, quick access, and the bottom navigation.
+- **Fixed in `c17138b1`:** (1) step 2 showed the second progress segment as an inactive dot and the active bar used a near-invisible `primaryContainer` — the current step is now wide and `primary`; (2) the coordinates row bidi-reordered the N/E runs in RTL — the text renders in an explicit LTR direction, pinned by an assertion in `onboarding_screen_test.dart`; (3) the reminder card's title wrapped because the title `Expanded` and the action `Flexible` split the row 50/50 — the action is now intrinsic and the title takes the remaining width.
+- **Confirmed, not changed:** the countdown is positive and ticks correctly (the apparent leading minus was the Arabic-Indic zero); the Maghrib cell is highlighted in the strip; dark-mode contrast is sound; the notification permission followed by Android 14's "Alarms & Reminders" special-access screen is expected platform behavior.
+- **Caveat (disclosed):** the device was switching apps while the pass ran, so the final coordinates screenshot was not captured; the LTR contract is covered by the widget assertion instead.
+- **Gates (final tree):** `flutter analyze` 0; the affected suites 28/28; full `flutter test` **2022 passed / 0 failed**, exit 0.
+- **Landed locally as `c17138b1`**; not pushed (no PR / merge / tag).
+
+### 2026-12-01 (W4 — Reader surah intro cartouche, Q06)
+
+- **Owner choice:** after an HTML preview of both placements, the owner picked **A — the intro inside the reading scroll**.
+- **Data:** `ReaderReady` gained `ayahCount` and `revelationType`, both read from the already-loaded `Surahs` row (no new query, no guessing).
+- **Reader:** `_VersesList` now has `itemCount = ayahs.length + 1`; item 0 is `_SurahIntroHeader` (the cartouche and the basmala). A fresh open starts on the intro; a deep link to an ayah starts on that ayah with the intro above it. `_reportFirstVisible` skips item 0 and maps list indices back to ayah indices. `ReaderView` keeps the fixed basmala for the mushaf pager only.
+- **Intro copy:** `readerSurahTitle` («سُورَةُ {name}»), `readerAyahCountMeta` («آيَاتُهَا {count}»), `readerSurahOrderMeta` («تَرْتِيبُهَا {order}»), plus the existing `revelationMakkah`/`revelationMadinah`; AR + EN. The virtues section is **not** included — it still needs a content source.
+- **Tokens:** added `AppType.badgeTracking` (2.5) and reused `AppAlphas.outlineFaint` / `chipTint` and `AppIconSize.inline`; the design-token guard reports no new residuals.
+- **Class A-adjacent test adaptation (disclosed):** `test/ayah_number_size_test.dart` now `ensureVisible`s the first verse before tapping its action row, because the approved intro header legitimately sits above it. The assertion set (badge + four actions at 320 dp × 2.0 × 2.0) is unchanged.
+- **Gates (final tree):** `flutter analyze` 0; all 28 reader files pass; full `flutter test` **2022 passed / 0 failed**, exit 0.
+- **Landed locally as `4ec0c8d7`**; not pushed (no PR / merge / tag).
+- **Device pass follow-up:** the first W4 build shrink-wrapped the intro card to its content on the phone; `04f797c1` stretches the header column so the cartouche fills the list width. The corrected rendering was verified on the Infinix X6882.
+- **Final-tree gate (batched):** after the width fix the full suite was run as four file batches (128/128/128/127 files): **534 + 440 + 494 + 554 = 2022 passed / 0 failed**, every batch exit 0. The earlier single-process run was killed by an environmental isolate shutdown at test 1594; the 1594 tests that had run were green.
+
+### 2026-12-01 (review fixes — F1/F2/F3/F5, owner-approved)
+
+- **Owner approved** the four findings from the end-of-work debate review (main lane; the debate lane crashed, disclosed).
+- **F1 — Home double-applied the Hijri offset:** Home no longer applies the saved offset itself. The router hands it a **per-load `HijriService` built from `HijriOffsetSource.loadOffsetDays`**, so the shared singleton's offset (set by the Hijri screen) can never be applied twice. Tests: the correction is applied exactly once, and a failed build hides the date instead of failing the dashboard.
+- **F2 — the reader lost its anchor on a mode switch:** `_VersesList` starts at `currentAyahId` after a mode switch and shows the intro only for a fresh open (`initialAyah == 0` and the anchor is the first ayah). The first listener report that sees the header now consumes the initial-report guard, so the first scroll past the header is reported. New widget test: verses → mushaf → verses keeps the anchor.
+- **F3 — the onboarding coordinates hard-coded N/E:** the card derives N/S and E/W from the sign and formats absolute values (new ARB key `onboardingCoordinatesHemis`). A São Paulo test pins `٢٣.٥٥٠٥° S، ٤٦.٣٣٣٣° W`.
+- **F5 — docs/behaviour mismatch:** the W3 ledger line and the plan now state that the per-load calendar owns the correction and a failed build/conversion hides the date; the code matches.
+- **Gates (final tree):** `flutter analyze` 0; reader suites 57/57; targeted onboarding/home tests 16/16; batched full suite **534 + 443 + 490 + 559 = 2026 passed / 0 failed**.
+- No push (no PR / merge / tag).
+
+### 2026-12-02 (merge train — #81 then #90)
+
+- **#81** (`fix/audit-r2-mediums-2026-11-26`, the M1–M8 fixes + the integration journeys) was updated with `origin/main` (`4f82a261`), passed analyze-test **8m28s** and integration-test **10m23s**, and merged into `main` as `b711630c`.
+- **#90** (this branch) was updated with that main (`efcc2400`); the merged support fakes were adapted (`292cbcf7`); CI caught a host/UTC date-boundary assertion in the new Hijri test, fixed by the Copilot agent as `887208c4` (the assertion now uses the selected city's zone, like the cubit). The local full suite on the merged tree is **2034/2034**.
+- The integration-test job now exists on the branch (from #81) and passed on #90's merge candidate; analyze-test/CI is being re-triggered by this docs commit.

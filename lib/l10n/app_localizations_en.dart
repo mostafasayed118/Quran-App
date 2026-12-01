@@ -225,6 +225,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revelationMadinah => 'Medinan';
 
   @override
+  String readerSurahTitle(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String readerAyahCountMeta(String count) {
+    return 'Ayahs: $count';
+  }
+
+  @override
+  String readerSurahOrderMeta(String order) {
+    return 'Order: $order';
+  }
+
+  @override
   String ayatCount(int count) {
     return '$count verses';
   }
@@ -443,6 +458,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStepOneOfTwo => 'Step 1 of 2';
+
+  @override
+  String get onboardingStepTwoOfTwo => 'Step 2 of 2';
+
+  @override
+  String get onboardingWelcomeEyebrow => 'A complete experience';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Quran Yahdi';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'A carefully crafted Islamic app that works fully offline, with no ads, so your reading stays undistracted.';
+
+  @override
+  String get onboardingFeatureMushafTitle => 'A comfortable, precise mushaf';
+
+  @override
+  String get onboardingFeatureMushafBody =>
+      'Hafs text in the Uthmani script with colour-coded tajweed and quiet reading — no network needed.';
+
+  @override
+  String get onboardingFeatureRecitationTitle => 'Downloaded recitations';
+
+  @override
+  String get onboardingFeatureRecitationBody =>
+      'Listen to renowned reciters with clear recitation, available anywhere.';
+
+  @override
+  String get onboardingFeaturePrayerTitle => 'Accurate prayer times and adhkar';
+
+  @override
+  String get onboardingFeaturePrayerBody =>
+      'Precise prayer times and morning and evening adhkar computed locally from your coordinates.';
+
+  @override
+  String get onboardingCitySectionTitle => 'City and prayer times';
+
+  @override
+  String get onboardingFeatureCityBody =>
+      'Pick your city to apply the adhan equations with high precision, without using data.';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingCityPrecision => 'Astronomical precision';
+
+  @override
+  String get onboardingChange => 'Change';
+
+  @override
+  String onboardingCoordinates(String lat, String lng) {
+    return '$lat° N, $lng° E';
+  }
+
+  @override
+  String onboardingCoordinatesHemis(
+    String lat,
+    String latDir,
+    String lng,
+    String lngDir,
+  ) {
+    return '$lat° $latDir, $lng° $lngDir';
+  }
+
+  @override
+  String get onboardingFootnote =>
+      'You can always change the city and calculation method later in Settings.';
 
   @override
   String get searchCity => 'Search a city…';
@@ -1105,6 +1192,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSectionMore => 'More';
+
+  @override
+  String get homeBlessedDay => 'Blessed day';
+
+  @override
+  String get homeGreeting => 'Peace be upon you and Allah\'s mercy';
+
+  @override
+  String get homeGreetingBody =>
+      'May Allah accept your worship and bless your day and your efforts.';
+
+  @override
+  String homeHijriDate(String day, String month, String year) {
+    return '$day $month $year AH';
+  }
+
+  @override
+  String get homeQuickAccess => 'Quick access';
+
+  @override
+  String get homeQuickSurahIndex => 'Surah index';
+
+  @override
+  String homeQuickSurahIndexHint(String count) {
+    return '$count surahs';
+  }
+
+  @override
+  String get homeQuickAzkar => 'Daily adhkar';
+
+  @override
+  String get homeQuickAzkarHint => 'Hisn al-Muslim and dua';
+
+  @override
+  String get homeQuickQibla => 'Qibla direction';
+
+  @override
+  String get homeQuickQiblaHint => 'A precise, live compass';
+
+  @override
+  String get homeQuickKhatma => 'Quran khatmas';
+
+  @override
+  String get homeQuickKhatmaHint => 'Track your daily portion and plan';
 
   @override
   String get qiblaAligned => 'You are facing the Qibla';

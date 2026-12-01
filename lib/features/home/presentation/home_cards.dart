@@ -397,3 +397,229 @@ class _ContinueRow extends StatelessWidget {
     );
   }
 }
+
+/// The dashboard's greeting block: Hijri date • city, the blessed-day
+/// eyebrow, the greeting and a short line.
+class _GreetingHeader extends StatelessWidget {
+  const _GreetingHeader({required this.hijri, required this.cityName});
+
+  final HijriToday? hijri;
+  final String? cityName;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final today = hijri;
+    final city = cityName;
+    final date = today == null
+        ? null
+        : loc.homeHijriDate(
+            loc.number(today.day),
+            hijriMonthName(today.month, loc.localeName),
+            loc.number(today.year),
+          );
+    final line = date == null ? null : [date, ?city].join(' • ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (line != null) ...[
+            Text(
+              line,
+              style: AppTheme.caption.copyWith(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          Text(
+            loc.homeBlessedDay,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: colors.secondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            loc.homeGreeting,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(loc.homeGreetingBody, style: AppTheme.mutedFootnote(context)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Today's six prayer/sunrise times, with the next one highlighted.
+///
+/// Each cell is one [RichText] with two styled lines: a single `Text` whose
+/// plain string equals a prayer name would make the dashboard's existing
+/// "next prayer" finder ambiguous.
+class _PrayerTimesStrip extends StatelessWidget {
+  const _PrayerTimesStrip({
+    required this.prayers,
+    required this.nextPrayer,
+    required this.timezone,
+  });
+
+  final List<PrayerChoice> prayers;
+  final NextPrayerCard? nextPrayer;
+  final String? timezone;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    return Card(
+      key: const Key('home-prayer-strip'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.md,
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final prayer in prayers)
+              _PrayerStripItem(
+                name: prayer.name.label(loc),
+                time: formatHm(
+                  cityWallClock(prayer.time, timezone),
+                  arabicIndic: loc.usesArabicIndicDigits,
+                ),
+                highlighted: prayer.name == nextPrayer?.name,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PrayerStripItem extends StatelessWidget {
+  const _PrayerStripItem({
+    required this.name,
+    required this.time,
+    required this.highlighted,
+  });
+
+  final String name;
+  final String time;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return RichText(
+      textAlign: TextAlign.center,
+      textScaler: MediaQuery.textScalerOf(context),
+      text: TextSpan(
+        style: AppTheme.caption.copyWith(color: colors.onSurfaceVariant),
+        children: [
+          TextSpan(text: name),
+          const TextSpan(text: '\n'),
+          TextSpan(
+            text: time,
+            style: TextStyle(
+              color: highlighted ? colors.primary : colors.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+typedef _QuickLink = ({
+  IconData icon,
+  String title,
+  String subtitle,
+  String route,
+});
+
+/// The design's curated shortcuts. The full tile inventory stays below this
+/// block, so every destination remains reachable.
+class _QuickAccess extends StatelessWidget {
+  const _QuickAccess();
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final links = <_QuickLink>[
+      (
+        icon: Icons.menu_book,
+        title: loc.homeQuickSurahIndex,
+        subtitle: loc.homeQuickSurahIndexHint(loc.number(114)),
+        route: AppRoutes.quran,
+      ),
+      (
+        icon: Icons.spa,
+        title: loc.homeQuickAzkar,
+        subtitle: loc.homeQuickAzkarHint,
+        route: AppRoutes.azkar,
+      ),
+      (
+        icon: Icons.explore,
+        title: loc.homeQuickQibla,
+        subtitle: loc.homeQuickQiblaHint,
+        route: AppRoutes.qibla,
+      ),
+      (
+        icon: Icons.history_edu,
+        title: loc.homeQuickKhatma,
+        subtitle: loc.homeQuickKhatmaHint,
+        route: AppRoutes.worship,
+      ),
+    ];
+    return Column(
+      children: [
+        for (var i = 0; i < links.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
+          _QuickLinkTile(link: links[i]),
+        ],
+      ],
+    );
+  }
+}
+
+class _QuickLinkTile extends StatelessWidget {
+  const _QuickLinkTile({required this.link});
+
+  final _QuickLink link;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        borderRadius: AppRadius.lgAll,
+        onTap: () => context.push(link.route),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              _IconBadge(icon: link.icon),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(link.title, style: AppTheme.cardTitle),
+                    const SizedBox(height: 2),
+                    Text(link.subtitle, style: AppTheme.mutedFootnote(context)),
+                  ],
+                ),
+              ),
+              const _Chevron(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

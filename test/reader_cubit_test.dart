@@ -109,6 +109,8 @@ void main() {
     final ready = await readyFuture as ReaderReady;
     expect(ready.showBasmala, isTrue);
     expect(ready.surahName, 'البقرة');
+    expect(ready.ayahCount, 2);
+    expect(ready.revelationType, 'madinah');
     expect(ready.mushafPages, isNotEmpty);
     await cubit.close();
 

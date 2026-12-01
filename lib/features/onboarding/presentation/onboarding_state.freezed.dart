@@ -120,11 +120,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( bool citySelected,  String? cityName,  bool remindersGranted,  bool completed)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( OnboardingStep step,  bool citySelected,  String? cityName,  City? city,  PrayerCalculationMethod method,  bool remindersGranted,  bool completed)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OnboardingLoading() when loading != null:
 return loading();case OnboardingReady() when ready != null:
-return ready(_that.citySelected,_that.cityName,_that.remindersGranted,_that.completed);case _:
+return ready(_that.step,_that.citySelected,_that.cityName,_that.city,_that.method,_that.remindersGranted,_that.completed);case _:
   return orElse();
 
 }
@@ -142,11 +142,11 @@ return ready(_that.citySelected,_that.cityName,_that.remindersGranted,_that.comp
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( bool citySelected,  String? cityName,  bool remindersGranted,  bool completed)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( OnboardingStep step,  bool citySelected,  String? cityName,  City? city,  PrayerCalculationMethod method,  bool remindersGranted,  bool completed)  ready,}) {final _that = this;
 switch (_that) {
 case OnboardingLoading():
 return loading();case OnboardingReady():
-return ready(_that.citySelected,_that.cityName,_that.remindersGranted,_that.completed);}
+return ready(_that.step,_that.citySelected,_that.cityName,_that.city,_that.method,_that.remindersGranted,_that.completed);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +160,11 @@ return ready(_that.citySelected,_that.cityName,_that.remindersGranted,_that.comp
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( bool citySelected,  String? cityName,  bool remindersGranted,  bool completed)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( OnboardingStep step,  bool citySelected,  String? cityName,  City? city,  PrayerCalculationMethod method,  bool remindersGranted,  bool completed)?  ready,}) {final _that = this;
 switch (_that) {
 case OnboardingLoading() when loading != null:
 return loading();case OnboardingReady() when ready != null:
-return ready(_that.citySelected,_that.cityName,_that.remindersGranted,_that.completed);case _:
+return ready(_that.step,_that.citySelected,_that.cityName,_that.city,_that.method,_that.remindersGranted,_that.completed);case _:
   return null;
 
 }
@@ -208,11 +208,14 @@ String toString() {
 
 
 class OnboardingReady implements OnboardingState {
-  const OnboardingReady({this.citySelected = false, this.cityName = null, this.remindersGranted = false, this.completed = false});
+  const OnboardingReady({this.step = OnboardingStep.welcome, this.citySelected = false, this.cityName = null, this.city = null, this.method = PrayerCalculationMethod.egyptian, this.remindersGranted = false, this.completed = false});
   
 
+@JsonKey() final  OnboardingStep step;
 @JsonKey() final  bool citySelected;
 @JsonKey() final  String? cityName;
+@JsonKey() final  City? city;
+@JsonKey() final  PrayerCalculationMethod method;
 @JsonKey() final  bool remindersGranted;
 @JsonKey() final  bool completed;
 
@@ -226,18 +229,18 @@ $OnboardingReadyCopyWith<OnboardingReady> get copyWith => _$OnboardingReadyCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingReady&&(identical(other.citySelected, citySelected) || other.citySelected == citySelected)&&(identical(other.cityName, cityName) || other.cityName == cityName)&&(identical(other.remindersGranted, remindersGranted) || other.remindersGranted == remindersGranted)&&(identical(other.completed, completed) || other.completed == completed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingReady&&(identical(other.step, step) || other.step == step)&&(identical(other.citySelected, citySelected) || other.citySelected == citySelected)&&(identical(other.cityName, cityName) || other.cityName == cityName)&&(identical(other.city, city) || other.city == city)&&(identical(other.method, method) || other.method == method)&&(identical(other.remindersGranted, remindersGranted) || other.remindersGranted == remindersGranted)&&(identical(other.completed, completed) || other.completed == completed));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,citySelected,cityName,remindersGranted,completed);
+    return Object.hash(runtimeType,step,citySelected,cityName,city,method,remindersGranted,completed);
 }
 
 @override
 String toString() {
-    return 'OnboardingState.ready(citySelected: $citySelected, cityName: $cityName, remindersGranted: $remindersGranted, completed: $completed)';
+    return 'OnboardingState.ready(step: $step, citySelected: $citySelected, cityName: $cityName, city: $city, method: $method, remindersGranted: $remindersGranted, completed: $completed)';
 }
 
 
@@ -248,7 +251,7 @@ abstract mixin class $OnboardingReadyCopyWith<$Res> implements $OnboardingStateC
   factory $OnboardingReadyCopyWith(OnboardingReady value, $Res Function(OnboardingReady) _then) = _$OnboardingReadyCopyWithImpl;
 @useResult
 $Res call({
- bool citySelected, String? cityName, bool remindersGranted, bool completed
+ OnboardingStep step, bool citySelected, String? cityName, City? city, PrayerCalculationMethod method, bool remindersGranted, bool completed
 });
 
 
@@ -265,11 +268,14 @@ class _$OnboardingReadyCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? citySelected = null,Object? cityName = freezed,Object? remindersGranted = null,Object? completed = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? step = null,Object? citySelected = null,Object? cityName = freezed,Object? city = freezed,Object? method = null,Object? remindersGranted = null,Object? completed = null,}) {
   return _then(OnboardingReady(
-citySelected: null == citySelected ? _self.citySelected : citySelected // ignore: cast_nullable_to_non_nullable
+step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
+as OnboardingStep,citySelected: null == citySelected ? _self.citySelected : citySelected // ignore: cast_nullable_to_non_nullable
 as bool,cityName: freezed == cityName ? _self.cityName : cityName // ignore: cast_nullable_to_non_nullable
-as String?,remindersGranted: null == remindersGranted ? _self.remindersGranted : remindersGranted // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as City?,method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
+as PrayerCalculationMethod,remindersGranted: null == remindersGranted ? _self.remindersGranted : remindersGranted // ignore: cast_nullable_to_non_nullable
 as bool,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

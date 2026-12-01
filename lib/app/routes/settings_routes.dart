@@ -75,6 +75,7 @@ List<RouteBase> _onboardingRoutes() => [
         city: getIt<CitySource>(),
         status: getIt<OnboardingStatusSource>(),
         reminders: getIt<ReminderSchedulerPort>(),
+        prayerConfig: getIt<PrayerConfigSource>(),
       ),
       identity: AppRoutes.onboarding,
       start: (cubit) => cubit.start(),

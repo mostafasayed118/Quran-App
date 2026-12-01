@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/domain/next_prayer_focus.dart';
+import '../../../../core/domain/prayer_times.dart';
 import '../../../../core/l10n/app_localizations_digits.dart';
+import '../../../../core/l10n/hijri_months.dart';
 import '../../../../core/l10n/prayer_names.dart';
 import '../../../../core/routing/route_observer.dart';
 import '../../../../core/theme/app_alphas.dart';
@@ -154,6 +156,8 @@ class _HomeScreenState extends State<HomeScreen>
             HomeReady(
               :final lastRead,
               :final nextPrayer,
+              :final todayPrayers,
+              :final hijri,
               :final cityTimezone,
               :final cityNameEn,
             ) =>
@@ -169,11 +173,19 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 children: [
                   // One Column child rather than a lazy list: the dashboard is a
-                  // fixed 14 tiles plus three cards, and eager building keeps
-                  // every label reachable at a 2.0 text scale.
+                  // fixed tile inventory plus the day cards, and eager building
+                  // keeps every label reachable at a 2.0 text scale.
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _GreetingHeader(
+                        hijri: hijri,
+                        cityName: nextPrayer == null
+                            ? null
+                            : (loc.localeName == 'ar'
+                                  ? nextPrayer.cityName
+                                  : cityNameEn),
+                      ),
                       if (nextPrayer != null)
                         _TodayPanel(
                           lastRead: lastRead,
@@ -188,6 +200,17 @@ class _HomeScreenState extends State<HomeScreen>
                           const SizedBox(height: AppSpacing.sm),
                         const _NoCityCard(),
                       ],
+                      if (todayPrayers.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        _PrayerTimesStrip(
+                          prayers: todayPrayers,
+                          nextPrayer: nextPrayer,
+                          timezone: cityTimezone,
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.lg),
+                      SectionHeader(title: loc.homeQuickAccess, inset: 0),
+                      const _QuickAccess(),
                       SectionHeader(title: loc.homeSectionQuran, inset: 0),
                       const _ServiceGrid(services: _quranServices),
                       SectionHeader(title: loc.homeSectionWorship, inset: 0),

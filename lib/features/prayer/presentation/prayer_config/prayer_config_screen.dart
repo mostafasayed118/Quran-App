@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/domain/prayer_config.dart';
 import '../../../../core/domain/prayer_name.dart';
 import '../../../../core/l10n/app_localizations_digits.dart';
+import '../../../../core/l10n/prayer_methods.dart';
 import '../../../../core/l10n/prayer_names.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/app_routes.dart';
@@ -66,7 +67,7 @@ class _Ready extends StatelessWidget {
         _SectionLabel(loc.prayerCalcMethod),
         for (final method in PrayerCalculationMethod.values)
           _ChoiceTile(
-            label: _methodLabel(loc, method),
+            label: prayerMethodLabel(loc, method),
             selected: config.method == method,
             onTap: () => cubit.setMethod(method),
           ),
@@ -263,20 +264,6 @@ class _PreAdhanChip extends StatelessWidget {
       onSelected: (_) => onTap(),
     );
   }
-}
-
-String _methodLabel(AppLocalizations loc, PrayerCalculationMethod method) {
-  return switch (method) {
-    PrayerCalculationMethod.egyptian => loc.methodEgyptian,
-    PrayerCalculationMethod.muslimWorldLeague => loc.methodMuslimWorldLeague,
-    PrayerCalculationMethod.karachi => loc.methodKarachi,
-    PrayerCalculationMethod.ummAlQura => loc.methodUmmAlQura,
-    PrayerCalculationMethod.dubai => loc.methodDubai,
-    PrayerCalculationMethod.kuwait => loc.methodKuwait,
-    PrayerCalculationMethod.qatar => loc.methodQatar,
-    PrayerCalculationMethod.turkey => loc.methodTurkey,
-    PrayerCalculationMethod.northAmerica => loc.methodNorthAmerica,
-  };
 }
 
 String _madhabLabel(AppLocalizations loc, PrayerMadhab madhab) {

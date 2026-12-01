@@ -224,6 +224,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get revelationMadinah => 'مدنية';
 
   @override
+  String readerSurahTitle(String name) {
+    return 'سُورَةُ $name';
+  }
+
+  @override
+  String readerAyahCountMeta(String count) {
+    return 'آيَاتُهَا $count';
+  }
+
+  @override
+  String readerSurahOrderMeta(String order) {
+    return 'تَرْتِيبُهَا $order';
+  }
+
+  @override
   String ayatCount(int count) {
     return '$count آيات';
   }
@@ -442,6 +457,78 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingSkip => 'تخطّي';
+
+  @override
+  String get onboardingStepOneOfTwo => 'الخطوة ١ من ٢';
+
+  @override
+  String get onboardingStepTwoOfTwo => 'الخطوة ٢ من ٢';
+
+  @override
+  String get onboardingWelcomeEyebrow => 'تجربة إيمانية متكاملة';
+
+  @override
+  String get onboardingWelcomeTitle => 'أهلاً بك في قرآن يهدي';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'تطبيق إسلامي مصمم بعناية فائقة، يعمل بالكامل بدون إنترنت وبلا إعلانات لنقاء خلوتك وقراءتك.';
+
+  @override
+  String get onboardingFeatureMushafTitle => 'مصحف مريح بدقة عالية';
+
+  @override
+  String get onboardingFeatureMushafBody =>
+      'نص حفص برسم المصحف العثماني مع التجويد الملون وقراءة هادئة دون حاجة للشبكة.';
+
+  @override
+  String get onboardingFeatureRecitationTitle => 'تلاوات صوتية محملة';
+
+  @override
+  String get onboardingFeatureRecitationBody =>
+      'استمع لصفوة القراء العظام بترتيل نقي متاح للاستماع المباشر في أي مكان.';
+
+  @override
+  String get onboardingFeaturePrayerTitle => 'مواقيت الصلاة الدقيقة والأذكار';
+
+  @override
+  String get onboardingFeaturePrayerBody =>
+      'حساب دقيق لمواقيت الصلاة وأذكار الصباح والمساء وفق إحداثيات موقعك الجغرافي محلياً.';
+
+  @override
+  String get onboardingCitySectionTitle => 'تحديد المدينة والمواقيت';
+
+  @override
+  String get onboardingFeatureCityBody =>
+      'اختر مدينتك لتطبيق معادلات الأذان ومواقيت الصلوات بدقة متناهية بدون استهلاك للبيانات.';
+
+  @override
+  String get onboardingContinue => 'متابعة';
+
+  @override
+  String get onboardingCityPrecision => 'دقة فلكية';
+
+  @override
+  String get onboardingChange => 'تغيير';
+
+  @override
+  String onboardingCoordinates(String lat, String lng) {
+    return '$lat° N، $lng° E';
+  }
+
+  @override
+  String onboardingCoordinatesHemis(
+    String lat,
+    String latDir,
+    String lng,
+    String lngDir,
+  ) {
+    return '$lat° $latDir، $lng° $lngDir';
+  }
+
+  @override
+  String get onboardingFootnote =>
+      'يمكنك دائماً تعديل المدينة وطريقة الحساب لاحقاً من شاشة الإعدادات';
 
   @override
   String get searchCity => 'ابحث عن مدينة…';
@@ -1101,6 +1188,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeSectionMore => 'المزيد';
+
+  @override
+  String get homeBlessedDay => 'اليوم المبارك';
+
+  @override
+  String get homeGreeting => 'السلام عليكم ورحمة الله';
+
+  @override
+  String get homeGreetingBody => 'تقبّل الله طاعتكم، وبورك في يومكم وسعيكم';
+
+  @override
+  String homeHijriDate(String day, String month, String year) {
+    return '$day $month $year هـ';
+  }
+
+  @override
+  String get homeQuickAccess => 'الوصول السريع';
+
+  @override
+  String get homeQuickSurahIndex => 'فهرس السور';
+
+  @override
+  String homeQuickSurahIndexHint(String count) {
+    return '$count سورة كريمة';
+  }
+
+  @override
+  String get homeQuickAzkar => 'الأذكار اليومية';
+
+  @override
+  String get homeQuickAzkarHint => 'حصن المسلم والدعاء';
+
+  @override
+  String get homeQuickQibla => 'اتجاه القبلة';
+
+  @override
+  String get homeQuickQiblaHint => 'بوصلة دقيقة ومباشرة';
+
+  @override
+  String get homeQuickKhatma => 'ختمات القرآن';
+
+  @override
+  String get homeQuickKhatmaHint => 'متابعة الورد والجدول';
 
   @override
   String get qiblaAligned => 'أنت تواجه القبلة';

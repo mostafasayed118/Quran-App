@@ -20,6 +20,12 @@ sealed class ReaderState with _$ReaderState {
     required int initialAyah,
     required List<Verse> ayahs,
 
+    /// The surah's ayah count and revelation place (`makkah`/`madinah`), when
+    /// the row is available. The intro card hides a missing badge rather than
+    /// printing a wrong one.
+    @Default(0) int ayahCount,
+    @Default('') String revelationType,
+
     /// The ayah the reader is on now. It survives a mode switch and is the
     /// anchor both modes start from; [initialAyah] is only the route request.
     @Default(0) int currentAyahId,
