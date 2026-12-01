@@ -1752,6 +1752,12 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Converged verdict:** the audit was reviewed and **ACCEPT WITH CORRECTIONS** (Muse + ChatGPT + River GLM-5.3-Flash). The corrections are documentation-only: the trend 7.80 → 7.28 → 8.33 is indicative, not a measured improvement unless identical criteria, weights and scope were used; the maintainability 7.4 → 7.2 adjustment is a reviewer scoring decision, not a mathematically derived penalty; and the dimension scores are reviewed estimates, not independently verified measurements. The runners-up remain investigation candidates, not fix tasks.
 - This entry is documentation-only; no push / PR / merge / tag was made.
 
+### 2026-11-26 (Code Quality Audit round 2 — merges of the fix waves)
+
+- **Top 5 (round 1):** merged via **PR #78** as `bd2bb74102ee41559b71a04df6432af82d679943` (branch `fix/audit-top5-2026-11-25`, commit `a8c5b737`).
+- **Runners-up R1–R11 (round 1):** merged via **PR #79** as `c0fdfe7dcba2e340b6f4db332f890805988c5be8` (branch `fix/audit-runners-up-2026-11-25`, commits `224fd890`, `8613540f`, `6a329a06`).
+- **H1 (round 2, High):** the manual RTL chevron flip cancelled Flutter's own mirroring, inverting the rendered direction in Arabic; fixed by returning the logical chevron and relying on the framework. Merged via **PR #80** as `78a4325f72b63cec986565e5473b0cbefa84d096` (commit `40b5250a`, 10 files, +129/−50).
+- **Round-2 Mediums M1–M8 + the integration journeys:** merged via **PR #81** as `b711630cb36283041085952c4c09e294bc15af5a` (the onboarding-gate fixes for the azkar/prayer/reader journeys plus the M1–M8 fixes).
 ### 2026-12-01 (W2 — Stitch Q02 onboarding alignment, owner-ruled Class A edit)
 
 - **Owner ruling (2026-12-01, explicit in-session approval):** authorized the W2 redesign of the first-run flow and the matching edit of `test/onboarding_screen_test.dart` (Class A — not in the Class B registry) so its behaviour pins describe the new two-step surface. Intent preserved; no assertion was weakened or deleted to hide a defect.

@@ -16,7 +16,7 @@ void main() {
 
   test('SDK levels and debug identity are pinned', () {
     final gradle = _read('android/app/build.gradle');
-    expect(gradle, contains('compileSdk = 36'));
+    expect(gradle, contains('compileSdk = 37'));
     expect(gradle, contains('minSdk = 24'));
     expect(gradle, contains('targetSdk = 36'));
     expect(gradle, contains('applicationIdSuffix = ".debug"'));

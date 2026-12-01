@@ -29,11 +29,13 @@ void main() {
     );
     expect(
       version,
-      '22.3.2',
+      '23.0.4',
       reason:
-          'the alarm probe identity was verified against 22.3.2 only. '
-          'Re-read getBroadcastPendingIntent() in the new plugin source, '
-          're-run the device probe, then update this pin.',
+          'the alarm probe identity was verified against 23.0.4: '
+          'getBroadcastPendingIntent() and its ScheduledNotificationReceiver '
+          'intent (no action or data) are byte-identical to 22.3.2, and the '
+          '23.0.4 debug build scheduled the expected alarms on the Infinix '
+          'device. Re-check on the next bump.',
     );
   });
 }

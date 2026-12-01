@@ -460,45 +460,38 @@ class _AyahActions extends StatelessWidget {
         ),
         // Only the buttons collapse; the ayah number is part of reading and
         // stays visible (the 2.0 probe reads its semantics label).
-        AnimatedSize(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          alignment: AlignmentDirectional.centerEnd,
-          child: open
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: loc.ayahSheetTitle,
-                      icon: const Icon(Icons.menu_book_outlined),
-                      onPressed: () => showAppSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        builder: (_) => AyahSheet(
-                          surahId: ayah.surahId,
-                          surahName: surahName,
-                          ayah: ayah.numberInSurah,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: bookmarked
-                          ? loc.bookmarkRemove
-                          : loc.bookmarkSave,
-                      icon: Icon(
-                        bookmarked ? Icons.bookmark : Icons.bookmark_border,
-                        color: bookmarked ? colors.secondary : null,
-                      ),
-                      onPressed: onToggle,
-                    ),
-                    _CopyAyahButton(ayah: ayah),
-                    _ShareAyahButton(ayah: ayah, surahName: surahName),
-                  ],
-                )
-              : const SizedBox.shrink(),
-        ),
+        // No AnimatedSize here: its layout-driven animation can re-dirty
+        // itself inside this Wrap and trips a RenderAnimatedSize assertion
+        // when the row opens; an instant reveal keeps the reader stable.
+        if (open)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: loc.ayahSheetTitle,
+                icon: const Icon(Icons.menu_book_outlined),
+                onPressed: () => showAppSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => AyahSheet(
+                    surahId: ayah.surahId,
+                    surahName: surahName,
+                    ayah: ayah.numberInSurah,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: bookmarked ? loc.bookmarkRemove : loc.bookmarkSave,
+                icon: Icon(
+                  bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                  color: bookmarked ? colors.secondary : null,
+                ),
+                onPressed: onToggle,
+              ),
+              _CopyAyahButton(ayah: ayah),
+              _ShareAyahButton(ayah: ayah, surahName: surahName),
+            ],
+          ),
       ],
     );
   }
