@@ -518,6 +518,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String onboardingCoordinatesHemis(
+    String lat,
+    String latDir,
+    String lng,
+    String lngDir,
+  ) {
+    return '$lat° $latDir, $lng° $lngDir';
+  }
+
+  @override
   String get onboardingFootnote =>
       'You can always change the city and calculation method later in Settings.';
 

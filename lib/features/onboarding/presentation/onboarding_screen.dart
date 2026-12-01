@@ -406,9 +406,11 @@ class _CityCard extends StatelessWidget {
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
-                          loc.onboardingCoordinates(
-                            loc.digits(city.lat.toStringAsFixed(4)),
-                            loc.digits(city.lng.toStringAsFixed(4)),
+                          loc.onboardingCoordinatesHemis(
+                            loc.digits(city.lat.abs().toStringAsFixed(4)),
+                            city.lat >= 0 ? 'N' : 'S',
+                            loc.digits(city.lng.abs().toStringAsFixed(4)),
+                            city.lng >= 0 ? 'E' : 'W',
                           ),
                           textDirection: TextDirection.ltr,
                           textAlign: TextAlign.end,

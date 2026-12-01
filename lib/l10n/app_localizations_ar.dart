@@ -517,6 +517,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String onboardingCoordinatesHemis(
+    String lat,
+    String latDir,
+    String lng,
+    String lngDir,
+  ) {
+    return '$lat° $latDir، $lng° $lngDir';
+  }
+
+  @override
   String get onboardingFootnote =>
       'يمكنك دائماً تعديل المدينة وطريقة الحساب لاحقاً من شاشة الإعدادات';
 

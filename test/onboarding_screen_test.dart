@@ -89,6 +89,14 @@ const _cairo = City(
   lng: 31.2357,
 );
 
+const _saoPaulo = City(
+  id: 'br-sao-paulo',
+  nameAr: 'ساو باولو',
+  nameEn: 'Sao Paulo',
+  lat: -23.5505,
+  lng: -46.6333,
+);
+
 /// A tiny router so the screen can push the city picker and pop on finish.
 Widget _host({required Widget home, double? textScale}) {
   final router = GoRouter(
@@ -300,6 +308,23 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .firstWhere((text) => (text.data ?? '').contains('° N'));
     expect(coordinates.textDirection, TextDirection.ltr);
+  });
+
+  testWidgets('southern and western coordinates keep their hemisphere', (
+    tester,
+  ) async {
+    final cubit = OnboardingCubit(
+      city: _City(_saoPaulo),
+      status: _Status(),
+      reminders: _Scheduler(),
+      prayerConfig: _Config(),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+    await _pump(tester, cubit);
+    await _openSetup(tester);
+
+    expect(find.text('٢٣.٥٥٠٥° S، ٤٦.٦٣٣٣° W'), findsOneWidget);
   });
 
   testWidgets('the reminder action asks through the scheduler seam', (

@@ -1004,6 +1004,17 @@ abstract class AppLocalizations {
   /// **'{lat}° N، {lng}° E'**
   String onboardingCoordinates(String lat, String lng);
 
+  /// No description provided for @onboardingCoordinatesHemis.
+  ///
+  /// In ar, this message translates to:
+  /// **'{lat}° {latDir}، {lng}° {lngDir}'**
+  String onboardingCoordinatesHemis(
+    String lat,
+    String latDir,
+    String lng,
+    String lngDir,
+  );
+
   /// No description provided for @onboardingFootnote.
   ///
   /// In ar, this message translates to:

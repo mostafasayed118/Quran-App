@@ -306,6 +306,23 @@
       }
     }
   },
+  "onboardingCoordinatesHemis": "{lat}° {latDir}, {lng}° {lngDir}",
+  "@onboardingCoordinatesHemis": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "latDir": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      },
+      "lngDir": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingFootnote": "You can always change the city and calculation method later in Settings.",
   "searchCity": "Search a city…",
   "noCity": "No city selected yet",

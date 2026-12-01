@@ -308,6 +308,23 @@
       }
     }
   },
+  "onboardingCoordinatesHemis": "{lat}° {latDir}، {lng}° {lngDir}",
+  "@onboardingCoordinatesHemis": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "latDir": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      },
+      "lngDir": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingFootnote": "يمكنك دائماً تعديل المدينة وطريقة الحساب لاحقاً من شاشة الإعدادات",
   "searchCity": "ابحث عن مدينة…",
   "noCity": "لم تُحدَّد مدينة بعد",
