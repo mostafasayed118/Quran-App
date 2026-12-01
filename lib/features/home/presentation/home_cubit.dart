@@ -36,16 +36,14 @@ class HomeCubit extends Cubit<HomeState> {
     required AyahLookup ayahs,
     required PrayerTimesPort prayer,
     required CitySource city,
-    RamadanCalendar? calendar,
-    Future<int> Function()? hijriOffset,
+    Future<RamadanCalendar> Function()? hijriCalendar,
     Stream<PrayerConfig>? configChanges,
     HomeWidgetUpdater? widgetUpdater,
   }) : _lastRead = lastRead,
        _ayahs = ayahs,
        _prayer = prayer,
        _city = city,
-       _calendar = calendar,
-       _hijriOffset = hijriOffset,
+       _hijriCalendar = hijriCalendar,
        _configChanges = configChanges,
        _widgetUpdater = widgetUpdater,
        super(const HomeState.loading());
@@ -66,8 +64,7 @@ class HomeCubit extends Cubit<HomeState> {
   final AyahLookup _ayahs;
   final PrayerTimesPort _prayer;
   final CitySource _city;
-  final RamadanCalendar? _calendar;
-  final Future<int> Function()? _hijriOffset;
+  final Future<RamadanCalendar> Function()? _hijriCalendar;
   final Stream<PrayerConfig>? _configChanges;
   final HomeWidgetUpdater? _widgetUpdater;
   StreamSubscription<PrayerConfig>? _configSub;
@@ -164,30 +161,18 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  /// The Hijri date at [cityNow], shifted by the user's saved correction.
+  /// The Hijri date at [cityNow].
   ///
-  /// The offset is read through a function seam so the home feature never
-  /// imports the Hijri feature's data layer. A failed read or conversion
-  /// hides the date instead of failing the whole dashboard.
+  /// [hijriCalendar] builds a conversion instance that already carries the
+  /// saved local correction, so Home never applies the offset on top of a
+  /// shared service. A failed build or conversion hides the date instead of
+  /// failing the whole dashboard.
   Future<HijriToday?> _loadHijri(DateTime cityNow) async {
-    final calendar = _calendar;
-    if (calendar == null) return null;
-    var offset = 0;
-    final loadOffset = _hijriOffset;
-    if (loadOffset != null) {
-      try {
-        offset = await loadOffset();
-      } on Object catch (error, stackTrace) {
-        appLog(
-          'home hijri offset read failed',
-          name: 'quran_yahdi/home',
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-    }
+    final build = _hijriCalendar;
+    if (build == null) return null;
     try {
-      return calendar.hijriDate(cityNow.add(Duration(days: offset)));
+      final calendar = await build();
+      return calendar.hijriDate(cityNow);
     } on Object catch (error, stackTrace) {
       appLog(
         'home hijri date failed',

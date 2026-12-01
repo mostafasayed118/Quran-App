@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/core/db/app_database.dart';
 import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/ramadan_calendar.dart';
+import 'package:quran_yahdi/core/utils/city_clock.dart';
+import 'package:quran_yahdi/features/hijri/data/hijri_service.dart';
 import 'package:quran_yahdi/features/home/presentation/home_cubit.dart';
 import 'package:quran_yahdi/features/home/presentation/home_screen.dart';
+import 'package:quran_yahdi/features/home/presentation/home_state.dart';
 import 'package:quran_yahdi/features/prayer/data/city_repository.dart';
 import 'package:quran_yahdi/features/quran/data/ayah_repository.dart';
 import 'package:quran_yahdi/features/quran/data/last_read_repository.dart';
@@ -58,8 +61,7 @@ void main() {
       ayahs: ayahs,
       prayer: FakePrayerTimeService(),
       city: city,
-      calendar: _Calendar(),
-      hijriOffset: () async => 0,
+      hijriCalendar: () async => _Calendar(),
     );
     addTearDown(cubit.close);
     await cubit.start();
@@ -118,8 +120,7 @@ void main() {
         ayahs: ayahs,
         prayer: FakePrayerTimeService(),
         city: _NoCity(),
-        calendar: _Calendar(),
-        hijriOffset: () async => 0,
+        hijriCalendar: () async => _Calendar(),
       );
       addTearDown(cubit.close);
       await cubit.start();
@@ -134,4 +135,42 @@ void main() {
       expect(find.text('اختر مدينتك'), findsOneWidget);
     },
   );
+
+  test('the saved Hijri correction is applied exactly once', () async {
+    final cubit = HomeCubit(
+      lastRead: lastRead,
+      ayahs: ayahs,
+      prayer: FakePrayerTimeService(),
+      city: city,
+      hijriCalendar: () async => HijriService(offsetDays: 1),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+
+    final expected = HijriService(offsetDays: 1)
+        .hijriDate(cityWallClock(DateTime.now(), 'Africa/Cairo'));
+    expect((cubit.state as HomeReady).hijri!.day, expected.day);
+  });
+
+  testWidgets('a failed Hijri build hides the date, not the dashboard', (
+    tester,
+  ) async {
+    final cubit = HomeCubit(
+      lastRead: lastRead,
+      ayahs: ayahs,
+      prayer: FakePrayerTimeService(),
+      city: city,
+      hijriCalendar: () async => throw StateError('hijri down'),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+    await pumpAppHost(
+      tester,
+      wrap: (app) => BlocProvider<HomeCubit>.value(value: cubit, child: app),
+      home: const HomeScreen(),
+    );
+
+    expect(find.text('السلام عليكم ورحمة الله'), findsOneWidget);
+    expect(find.textContaining('هـ'), findsNothing);
+  });
 }

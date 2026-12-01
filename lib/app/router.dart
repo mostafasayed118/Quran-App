@@ -207,8 +207,9 @@ abstract final class AppRouter {
               ayahs: getIt<AyahLookup>(),
               prayer: getIt<PrayerTimesPort>(),
               city: getIt<CitySource>(),
-              calendar: getIt<RamadanCalendar>(),
-              hijriOffset: getIt<HijriOffsetSource>().loadOffsetDays,
+              hijriCalendar: () async => HijriService(
+                offsetDays: await getIt<HijriOffsetSource>().loadOffsetDays(),
+              ),
               configChanges: getIt<PrayerConfigSource>().changes,
               widgetUpdater: getIt<HomeWidgetUpdater>(),
             ),
