@@ -28,6 +28,9 @@ class _TeardownSafeAyahRepository extends AyahRepository {
 
 class _FakeUthmani implements UthmaniTextSource {
   @override
+  Future<String?> forAyah(int surahId, int ayah) async => 'آيَةٌ $ayah';
+
+  @override
   Future<Map<int, String>> forSurah(int surahId) async => {
     for (var i = 1; i <= 12; i++) i: 'آيَةٌ $i',
   };
