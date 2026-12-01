@@ -119,6 +119,30 @@
   },
   "revelationMakkah": "Meccan",
   "revelationMadinah": "Medinan",
+  "readerSurahTitle": "Surah {name}",
+  "@readerSurahTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readerAyahCountMeta": "Ayahs: {count}",
+  "@readerAyahCountMeta": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "readerSurahOrderMeta": "Order: {order}",
+  "@readerSurahOrderMeta": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
   "ayatCount": "{count} verses",
   "@ayatCount": {
     "placeholders": {

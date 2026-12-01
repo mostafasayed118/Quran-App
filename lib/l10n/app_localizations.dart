@@ -488,6 +488,24 @@ abstract class AppLocalizations {
   /// **'مدنية'**
   String get revelationMadinah;
 
+  /// No description provided for @readerSurahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُورَةُ {name}'**
+  String readerSurahTitle(String name);
+
+  /// No description provided for @readerAyahCountMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيَاتُهَا {count}'**
+  String readerAyahCountMeta(String count);
+
+  /// No description provided for @readerSurahOrderMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'تَرْتِيبُهَا {order}'**
+  String readerSurahOrderMeta(String order);
+
   /// No description provided for @ayatCount.
   ///
   /// In ar, this message translates to:

@@ -123,6 +123,8 @@ class ReaderCubit extends Cubit<ReaderState> {
         ReaderState.ready(
           surahId: _surahId,
           surahName: surah?.nameAr ?? '',
+          ayahCount: surah?.ayahCount ?? 0,
+          revelationType: surah?.revelationType ?? '',
           initialAyah: requested > 0 ? startAyah.numberInSurah : 0,
           currentAyahId: startAyahId,
           ayahs: verses,

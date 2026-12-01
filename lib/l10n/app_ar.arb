@@ -121,6 +121,30 @@
   },
   "revelationMakkah": "مكية",
   "revelationMadinah": "مدنية",
+  "readerSurahTitle": "سُورَةُ {name}",
+  "@readerSurahTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readerAyahCountMeta": "آيَاتُهَا {count}",
+  "@readerAyahCountMeta": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "readerSurahOrderMeta": "تَرْتِيبُهَا {order}",
+  "@readerSurahOrderMeta": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
   "ayatCount": "{count} آيات",
   "@ayatCount": {
     "placeholders": {

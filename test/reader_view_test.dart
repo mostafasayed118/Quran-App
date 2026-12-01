@@ -122,5 +122,11 @@ void main() {
     expect(find.byType(ReaderActions), findsOneWidget);
     expect(find.byTooltip('حجم الخط'), findsOneWidget);
     expect(find.text('الم'), findsOneWidget);
+
+    // Item 0 of the verse list: the surah cartouche built from the Surahs row.
+    expect(find.text('سُورَةُ البقرة'), findsOneWidget);
+    expect(find.text('مدنية'), findsOneWidget);
+    expect(find.text('آيَاتُهَا ١'), findsOneWidget);
+    expect(find.text('تَرْتِيبُهَا ٢'), findsOneWidget);
   });
 }

@@ -47,7 +47,12 @@ class _VersesListState extends State<_VersesList> {
 
   /// The list's start index, computed once per surah: scanning the surah on
   /// every build re-ran the scan on each rebuild.
-  late final int _initialIndex;
+  ///
+  /// Item 0 is the surah intro (and the basmala), so a verse's list index is
+  /// its ayah index plus one. A fresh open starts on the intro; a deep link
+  /// starts on its verse.
+  late final int _initialAyahIndex;
+  late final int _initialListIndex;
   int? _lastReportedIndex;
 
   @override
@@ -58,7 +63,8 @@ class _VersesListState extends State<_VersesList> {
     final index = anchor > 0
         ? state.ayahs.indexWhere((a) => a.id == anchor)
         : state.ayahs.indexWhere((a) => a.numberInSurah == state.initialAyah);
-    _initialIndex = index > 0 ? index : 0;
+    _initialAyahIndex = index > 0 ? index : 0;
+    _initialListIndex = state.initialAyah > 0 ? _initialAyahIndex + 1 : 0;
     _positions.itemPositions.addListener(_reportFirstVisible);
   }
 
@@ -85,16 +91,19 @@ class _VersesListState extends State<_VersesList> {
         .toList();
     if (visible.isEmpty) return;
     visible.sort((a, b) => a.itemLeadingEdge.compareTo(b.itemLeadingEdge));
-    final index = visible.first.index;
+    final listIndex = visible.first.index;
+    // Item 0 is the intro/basmala block, not an ayah.
+    if (listIndex == 0) return;
+    final index = listIndex - 1;
     if (index == _lastReportedIndex) return;
     final state = widget.state;
     if (index < 0 || index >= state.ayahs.length) return;
     final firstReport = _lastReportedIndex == null;
-    _lastReportedIndex = index;
     // The initial load already saved the requested start. If the list's first
-    // layout report is index 0 before the initial scroll is applied, do not
-    // overwrite that marker with the top of the surah.
-    if (firstReport && index != _initialIndex) return;
+    // layout report is the top of the surah before the initial scroll is
+    // applied, do not overwrite that marker with it.
+    if (firstReport && index != _initialAyahIndex) return;
+    _lastReportedIndex = index;
     unawaited(context.read<ReaderCubit>().onVisibleAyah(state.ayahs[index].id));
   }
 
@@ -103,13 +112,14 @@ class _VersesListState extends State<_VersesList> {
     final cubit = context.read<ReaderCubit>();
     final state = widget.state;
     return ScrollablePositionedList.builder(
-      initialScrollIndex: _initialIndex,
+      initialScrollIndex: _initialListIndex,
       itemScrollController: _controller,
       itemPositionsListener: _positions,
       padding: EdgeInsets.only(bottom: appBottomInset(context)),
-      itemCount: state.ayahs.length,
+      itemCount: state.ayahs.length + 1,
       itemBuilder: (context, index) {
-        final ayah = state.ayahs[index];
+        if (index == 0) return _SurahIntroHeader(state: state);
+        final ayah = state.ayahs[index - 1];
         // The bookmark flag is its own subscription: a bookmark toggle
         // rebuilds this card alone, not the verse list and not the Scaffold.
         return BlocSelector<ReaderCubit, ReaderState, bool>(
@@ -128,6 +138,184 @@ class _VersesListState extends State<_VersesList> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Item 0 of the verse list: the surah cartouche and the basmala.
+///
+/// The design (Q06) puts the surah intro above the basmala, both inside the
+/// reading scroll. Keeping them in the list means they scroll away with the
+/// verses; the mushaf pager keeps its own fixed basmala.
+class _SurahIntroHeader extends StatelessWidget {
+  const _SurahIntroHeader({required this.state});
+
+  final ReaderReady state;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final revelation = state.revelationType.isEmpty
+        ? null
+        : (state.revelationType == 'madinah'
+              ? loc.revelationMadinah
+              : loc.revelationMakkah);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      colors.primaryContainer.withValues(
+                        alpha: AppAlphas.outlineFaint,
+                      ),
+                      colors.surfaceContainerLow,
+                      colors.primaryContainer.withValues(
+                        alpha: AppAlphas.chipTint,
+                      ),
+                    ],
+                  ),
+                  borderRadius: AppRadius.mdAll,
+                  border: Border.all(
+                    color: colors.secondary.withValues(
+                      alpha: AppAlphas.outlineFaint,
+                    ),
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.md,
+                ),
+                child: Column(
+                  children: [
+                    if (revelation != null) ...[
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const _GoldDot(),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            revelation,
+                            style: TextStyle(
+                              color: AppTheme.goldText(context),
+                              fontSize: AppType.micro,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: AppType.badgeTracking,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          const _GoldDot(),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                    ],
+                    Text(
+                      loc.readerSurahTitle(state.surahName),
+                      textAlign: TextAlign.center,
+                      style: AppTheme.meQuranHead.copyWith(
+                        fontSize: AppType.stat,
+                        color: colors.primary,
+                        height: AppType.relaxedHeight,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        _IntroMeta(
+                          icon: Icons.menu_book,
+                          text: loc.readerAyahCountMeta(
+                            loc.number(state.ayahCount),
+                          ),
+                        ),
+                        Text('•', style: TextStyle(color: colors.outline)),
+                        _IntroMeta(
+                          icon: Icons.format_list_numbered,
+                          text: loc.readerSurahOrderMeta(
+                            loc.number(state.surahId),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (state.showBasmala)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text(
+              loc.basmala,
+              style: TextStyle(
+                fontFamily: QuranFonts.meQuran,
+                fontSize: AppType.headline,
+                color: AppTheme.goldText(context),
+              ),
+              textDirection: TextDirection.rtl,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _GoldDot extends StatelessWidget {
+  const _GoldDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 5,
+      height: 5,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondary,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+class _IntroMeta extends StatelessWidget {
+  const _IntroMeta({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: AppIconSize.inline, color: colors.secondary),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          text,
+          style: AppTheme.caption.copyWith(
+            color: colors.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

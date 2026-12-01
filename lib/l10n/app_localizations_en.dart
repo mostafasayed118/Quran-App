@@ -225,6 +225,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revelationMadinah => 'Medinan';
 
   @override
+  String readerSurahTitle(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String readerAyahCountMeta(String count) {
+    return 'Ayahs: $count';
+  }
+
+  @override
+  String readerSurahOrderMeta(String order) {
+    return 'Order: $order';
+  }
+
+  @override
   String ayatCount(int count) {
     return '$count verses';
   }
