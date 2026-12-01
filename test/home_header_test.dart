@@ -148,7 +148,7 @@ void main() {
     await cubit.start();
 
     final expected = HijriService(offsetDays: 1)
-        .hijriDate(cityWallClock(DateTime.now(), 'Africa/Cairo'));
+        .hijriDate(cityWallClock(DateTime.now(), cairoCity.timezone));
     expect((cubit.state as HomeReady).hijri!.day, expected.day);
   });
 
