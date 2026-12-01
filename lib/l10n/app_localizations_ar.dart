@@ -444,6 +444,68 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSkip => 'تخطّي';
 
   @override
+  String get onboardingStepOneOfTwo => 'الخطوة ١ من ٢';
+
+  @override
+  String get onboardingStepTwoOfTwo => 'الخطوة ٢ من ٢';
+
+  @override
+  String get onboardingWelcomeEyebrow => 'تجربة إيمانية متكاملة';
+
+  @override
+  String get onboardingWelcomeTitle => 'أهلاً بك في قرآن يهدي';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'تطبيق إسلامي مصمم بعناية فائقة، يعمل بالكامل بدون إنترنت وبلا إعلانات لنقاء خلوتك وقراءتك.';
+
+  @override
+  String get onboardingFeatureMushafTitle => 'مصحف مريح بدقة عالية';
+
+  @override
+  String get onboardingFeatureMushafBody =>
+      'نص حفص برسم المصحف العثماني مع التجويد الملون وقراءة هادئة دون حاجة للشبكة.';
+
+  @override
+  String get onboardingFeatureRecitationTitle => 'تلاوات صوتية محملة';
+
+  @override
+  String get onboardingFeatureRecitationBody =>
+      'استمع لصفوة القراء العظام بترتيل نقي متاح للاستماع المباشر في أي مكان.';
+
+  @override
+  String get onboardingFeaturePrayerTitle => 'مواقيت الصلاة الدقيقة والأذكار';
+
+  @override
+  String get onboardingFeaturePrayerBody =>
+      'حساب دقيق لمواقيت الصلاة وأذكار الصباح والمساء وفق إحداثيات موقعك الجغرافي محلياً.';
+
+  @override
+  String get onboardingCitySectionTitle => 'تحديد المدينة والمواقيت';
+
+  @override
+  String get onboardingFeatureCityBody =>
+      'اختر مدينتك لتطبيق معادلات الأذان ومواقيت الصلوات بدقة متناهية بدون استهلاك للبيانات.';
+
+  @override
+  String get onboardingContinue => 'متابعة';
+
+  @override
+  String get onboardingCityPrecision => 'دقة فلكية';
+
+  @override
+  String get onboardingChange => 'تغيير';
+
+  @override
+  String onboardingCoordinates(String lat, String lng) {
+    return '$lat° N، $lng° E';
+  }
+
+  @override
+  String get onboardingFootnote =>
+      'يمكنك دائماً تعديل المدينة وطريقة الحساب لاحقاً من شاشة الإعدادات';
+
+  @override
   String get searchCity => 'ابحث عن مدينة…';
 
   @override

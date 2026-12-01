@@ -255,6 +255,34 @@
   "onboardingEnabled": "Reminders are on",
   "onboardingStart": "Start using the app",
   "onboardingSkip": "Skip",
+  "onboardingStepOneOfTwo": "Step 1 of 2",
+  "onboardingStepTwoOfTwo": "Step 2 of 2",
+  "onboardingWelcomeEyebrow": "A complete experience",
+  "onboardingWelcomeTitle": "Welcome to Quran Yahdi",
+  "onboardingWelcomeBody": "A carefully crafted Islamic app that works fully offline, with no ads, so your reading stays undistracted.",
+  "onboardingFeatureMushafTitle": "A comfortable, precise mushaf",
+  "onboardingFeatureMushafBody": "Hafs text in the Uthmani script with colour-coded tajweed and quiet reading — no network needed.",
+  "onboardingFeatureRecitationTitle": "Downloaded recitations",
+  "onboardingFeatureRecitationBody": "Listen to renowned reciters with clear recitation, available anywhere.",
+  "onboardingFeaturePrayerTitle": "Accurate prayer times and adhkar",
+  "onboardingFeaturePrayerBody": "Precise prayer times and morning and evening adhkar computed locally from your coordinates.",
+  "onboardingCitySectionTitle": "City and prayer times",
+  "onboardingFeatureCityBody": "Pick your city to apply the adhan equations with high precision, without using data.",
+  "onboardingContinue": "Continue",
+  "onboardingCityPrecision": "Astronomical precision",
+  "onboardingChange": "Change",
+  "onboardingCoordinates": "{lat}° N, {lng}° E",
+  "@onboardingCoordinates": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingFootnote": "You can always change the city and calculation method later in Settings.",
   "searchCity": "Search a city…",
   "noCity": "No city selected yet",
   "degreesFromNorth": "{degrees}° from north",

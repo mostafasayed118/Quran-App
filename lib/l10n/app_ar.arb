@@ -257,6 +257,34 @@
   "onboardingEnabled": "التنبيهات مفعّلة",
   "onboardingStart": "ابدأ الاستخدام",
   "onboardingSkip": "تخطّي",
+  "onboardingStepOneOfTwo": "الخطوة ١ من ٢",
+  "onboardingStepTwoOfTwo": "الخطوة ٢ من ٢",
+  "onboardingWelcomeEyebrow": "تجربة إيمانية متكاملة",
+  "onboardingWelcomeTitle": "أهلاً بك في قرآن يهدي",
+  "onboardingWelcomeBody": "تطبيق إسلامي مصمم بعناية فائقة، يعمل بالكامل بدون إنترنت وبلا إعلانات لنقاء خلوتك وقراءتك.",
+  "onboardingFeatureMushafTitle": "مصحف مريح بدقة عالية",
+  "onboardingFeatureMushafBody": "نص حفص برسم المصحف العثماني مع التجويد الملون وقراءة هادئة دون حاجة للشبكة.",
+  "onboardingFeatureRecitationTitle": "تلاوات صوتية محملة",
+  "onboardingFeatureRecitationBody": "استمع لصفوة القراء العظام بترتيل نقي متاح للاستماع المباشر في أي مكان.",
+  "onboardingFeaturePrayerTitle": "مواقيت الصلاة الدقيقة والأذكار",
+  "onboardingFeaturePrayerBody": "حساب دقيق لمواقيت الصلاة وأذكار الصباح والمساء وفق إحداثيات موقعك الجغرافي محلياً.",
+  "onboardingCitySectionTitle": "تحديد المدينة والمواقيت",
+  "onboardingFeatureCityBody": "اختر مدينتك لتطبيق معادلات الأذان ومواقيت الصلوات بدقة متناهية بدون استهلاك للبيانات.",
+  "onboardingContinue": "متابعة",
+  "onboardingCityPrecision": "دقة فلكية",
+  "onboardingChange": "تغيير",
+  "onboardingCoordinates": "{lat}° N، {lng}° E",
+  "@onboardingCoordinates": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingFootnote": "يمكنك دائماً تعديل المدينة وطريقة الحساب لاحقاً من شاشة الإعدادات",
   "searchCity": "ابحث عن مدينة…",
   "noCity": "لم تُحدَّد مدينة بعد",
   "degreesFromNorth": "{degrees} درجة عن الشمال",

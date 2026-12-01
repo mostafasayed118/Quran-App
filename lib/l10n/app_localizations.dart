@@ -884,6 +884,114 @@ abstract class AppLocalizations {
   /// **'تخطّي'**
   String get onboardingSkip;
 
+  /// No description provided for @onboardingStepOneOfTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة ١ من ٢'**
+  String get onboardingStepOneOfTwo;
+
+  /// No description provided for @onboardingStepTwoOfTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة ٢ من ٢'**
+  String get onboardingStepTwoOfTwo;
+
+  /// No description provided for @onboardingWelcomeEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجربة إيمانية متكاملة'**
+  String get onboardingWelcomeEyebrow;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك في قرآن يهدي'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق إسلامي مصمم بعناية فائقة، يعمل بالكامل بدون إنترنت وبلا إعلانات لنقاء خلوتك وقراءتك.'**
+  String get onboardingWelcomeBody;
+
+  /// No description provided for @onboardingFeatureMushafTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصحف مريح بدقة عالية'**
+  String get onboardingFeatureMushafTitle;
+
+  /// No description provided for @onboardingFeatureMushafBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص حفص برسم المصحف العثماني مع التجويد الملون وقراءة هادئة دون حاجة للشبكة.'**
+  String get onboardingFeatureMushafBody;
+
+  /// No description provided for @onboardingFeatureRecitationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوات صوتية محملة'**
+  String get onboardingFeatureRecitationTitle;
+
+  /// No description provided for @onboardingFeatureRecitationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع لصفوة القراء العظام بترتيل نقي متاح للاستماع المباشر في أي مكان.'**
+  String get onboardingFeatureRecitationBody;
+
+  /// No description provided for @onboardingFeaturePrayerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة الدقيقة والأذكار'**
+  String get onboardingFeaturePrayerTitle;
+
+  /// No description provided for @onboardingFeaturePrayerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب دقيق لمواقيت الصلاة وأذكار الصباح والمساء وفق إحداثيات موقعك الجغرافي محلياً.'**
+  String get onboardingFeaturePrayerBody;
+
+  /// No description provided for @onboardingCitySectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد المدينة والمواقيت'**
+  String get onboardingCitySectionTitle;
+
+  /// No description provided for @onboardingFeatureCityBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مدينتك لتطبيق معادلات الأذان ومواقيت الصلوات بدقة متناهية بدون استهلاك للبيانات.'**
+  String get onboardingFeatureCityBody;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingCityPrecision.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة فلكية'**
+  String get onboardingCityPrecision;
+
+  /// No description provided for @onboardingChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get onboardingChange;
+
+  /// No description provided for @onboardingCoordinates.
+  ///
+  /// In ar, this message translates to:
+  /// **'{lat}° N، {lng}° E'**
+  String onboardingCoordinates(String lat, String lng);
+
+  /// No description provided for @onboardingFootnote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك دائماً تعديل المدينة وطريقة الحساب لاحقاً من شاشة الإعدادات'**
+  String get onboardingFootnote;
+
   /// No description provided for @searchCity.
   ///
   /// In ar, this message translates to:
