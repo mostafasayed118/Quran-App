@@ -109,7 +109,7 @@ class _ProgressHeader extends StatelessWidget {
       children: [
         const _ProgressBar(active: true, wide: true),
         const SizedBox(width: AppSpacing.xs),
-        _ProgressBar(active: atSetup, wide: false),
+        _ProgressBar(active: atSetup, wide: atSetup),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
@@ -139,9 +139,7 @@ class _ProgressBar extends StatelessWidget {
       width: wide ? AppSpacing.xl + AppSpacing.sm : AppSpacing.sm,
       height: AppSpacing.xs + 2,
       decoration: BoxDecoration(
-        color: active
-            ? colors.primaryContainer
-            : colors.surfaceContainerHighest,
+        color: active ? colors.primary : colors.surfaceContainerHighest,
         borderRadius: AppRadius.pillAll,
       ),
     );
@@ -412,6 +410,8 @@ class _CityCard extends StatelessWidget {
                             loc.digits(city.lat.toStringAsFixed(4)),
                             loc.digits(city.lng.toStringAsFixed(4)),
                           ),
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.end,
                           style: AppTheme.mutedFootnote(context),
                         ),
                       ),
@@ -611,10 +611,12 @@ class _StepCard extends StatelessWidget {
                       ),
                     ),
                   if (actionLabel != null)
-                    Flexible(
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.sm,
+                      ),
                       child: Text(
                         actionLabel!,
-                        textAlign: TextAlign.end,
                         style: TextStyle(
                           color: colors.primary,
                           fontWeight: FontWeight.w700,

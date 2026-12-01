@@ -293,6 +293,13 @@ void main() {
 
     expect(find.text('المدينة: القاهرة'), findsOneWidget);
     expect(find.text('تغيير المدينة'), findsOneWidget);
+
+    // The coordinates are a Latin/number run: without an explicit LTR
+    // direction RTL bidi reorders the N/E and the two values on screen.
+    final coordinates = tester
+        .widgetList<Text>(find.byType(Text))
+        .firstWhere((text) => (text.data ?? '').contains('° N'));
+    expect(coordinates.textDirection, TextDirection.ltr);
   });
 
   testWidgets('the reminder action asks through the scheduler seam', (
