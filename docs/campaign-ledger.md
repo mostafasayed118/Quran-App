@@ -1796,3 +1796,4 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Gates (final tree):** `flutter analyze` 0; all 28 reader files pass; full `flutter test` **2022 passed / 0 failed**, exit 0.
 - **Landed locally as `4ec0c8d7`**; not pushed (no PR / merge / tag).
 - **Device pass follow-up:** the first W4 build shrink-wrapped the intro card to its content on the phone; `04f797c1` stretches the header column so the cartouche fills the list width. The corrected rendering was verified on the Infinix X6882.
+- **Final-tree gate (batched):** after the width fix the full suite was run as four file batches (128/128/128/127 files): **534 + 440 + 494 + 554 = 2022 passed / 0 failed**, every batch exit 0. The earlier single-process run was killed by an environmental isolate shutdown at test 1594; the 1594 tests that had run were green.
