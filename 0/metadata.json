@@ -1,0 +1,36 @@
+{
+  "cli_version": "0.12.2",
+  "checkpoint_id": "01M8S278NZPVXRY6YDER922KNB",
+  "session_id": "ses_df002faccfferEdLSRQ03V69rn",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-01T15:07:06.9321388Z",
+  "branch": "feat/stitch-alignment-2026-12-01",
+  "checkpoints_count": 221,
+  "save_step_count": 801,
+  "files_touched": [
+    "lib/core/theme/app_type.dart",
+    "lib/features/quran/presentation/reader/reader_cubit.dart"
+  ],
+  "agent": "OpenCode 2",
+  "model": "",
+  "turn_id": "cd436da62d1f",
+  "checkpoint_transcript_start": 1609,
+  "transcript_lines_at_start": 1609,
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 5576
+  }
+}
