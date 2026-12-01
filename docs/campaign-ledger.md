@@ -1774,3 +1774,13 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Deferred (disclosed):** the Q03 ayah-of-the-day editorial card (needs a curated content source and an installed tafsir pack; the existing ayah sheet only reads installed packs); last-recitation progress (the app persists last-read, not playback progress, so the continue-reading card is retained); the design's bottom-tab labels (Mushaf/Juz) differ from the shipped Home/Quran/Prayer/Azkar tabs and were not changed.
 - **Gates (final tree):** `flutter analyze` → No issues found; `dart format` on changed files → 0 changed; home suites 37/37; full `flutter test` → **2022 passed / 0 failed**, exit 0.
 - **Landed locally as `48b1a761`** on `feat/stitch-alignment-2026-12-01`; not pushed (no PR / merge / tag).
+
+### 2026-12-01 (device visual pass — W2/W3 on Infinix X6882)
+
+- **Device:** Infinix X6882 (`13372704AR007777`, Android 14). The installed release app `com.mostafasayed.quranyahdi` (v1.0.0, versionCode 2008) was left untouched; the debug-suffixed build `com.mostafasayed.quranyahdi.debug` (v1.0.0-debug, versionCode 4) was installed alongside it.
+- **Covered:** onboarding step 1 and 2, city picker, calculation-method sheet, the notification/exact-alarm permission detour, Home in light and dark, the next-prayer strip, quick access, and the bottom navigation.
+- **Fixed in `c17138b1`:** (1) step 2 showed the second progress segment as an inactive dot and the active bar used a near-invisible `primaryContainer` — the current step is now wide and `primary`; (2) the coordinates row bidi-reordered the N/E runs in RTL — the text renders in an explicit LTR direction, pinned by an assertion in `onboarding_screen_test.dart`; (3) the reminder card's title wrapped because the title `Expanded` and the action `Flexible` split the row 50/50 — the action is now intrinsic and the title takes the remaining width.
+- **Confirmed, not changed:** the countdown is positive and ticks correctly (the apparent leading minus was the Arabic-Indic zero); the Maghrib cell is highlighted in the strip; dark-mode contrast is sound; the notification permission followed by Android 14's "Alarms & Reminders" special-access screen is expected platform behavior.
+- **Caveat (disclosed):** the device was switching apps while the pass ran, so the final coordinates screenshot was not captured; the LTR contract is covered by the widget assertion instead.
+- **Gates (final tree):** `flutter analyze` 0; the affected suites 28/28; full `flutter test` **2022 passed / 0 failed**, exit 0.
+- **Landed locally as `c17138b1`**; not pushed (no PR / merge / tag).
