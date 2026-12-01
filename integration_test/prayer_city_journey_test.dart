@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'package:quran_yahdi/app/di/injector.dart';
+import 'package:quran_yahdi/app/onboarding_gate.dart';
+
 import 'app_harness.dart';
 
 // Arabic UI copy pinned from lib/l10n/app_ar.arb and the prayer surface.
@@ -11,26 +14,12 @@ const String selectCity = 'اختر مدينتك';
 const String cityQuery = 'الإسكندرية';
 const String cityName = 'الإسكندرية';
 const String homeQuranTile = 'القرآن الكريم';
-
 /// Bounded pump loop until any of [finders] matches; fails on timeout.
 Future<void> _waitForAny(WidgetTester tester, List<Finder> finders) async {
   final deadline = DateTime.now().add(const Duration(seconds: 15));
   while (!finders.any((Finder finder) => finder.evaluate().isNotEmpty)) {
     if (DateTime.now().isAfter(deadline)) {
       fail('timed out waiting for any of: $finders');
-    }
-    await tester.pump(const Duration(milliseconds: 200));
-  }
-}
-
-/// Bounded wait until [finder] is gone — used to let the push transition
-/// finish (the home route goes offstage, so its tiles stop false-matching
-/// labels this test probes for).
-Future<void> _waitUntilGone(WidgetTester tester, Finder finder) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 15));
-  while (finder.evaluate().isNotEmpty) {
-    if (DateTime.now().isAfter(deadline)) {
-      fail('timed out waiting for $finder to go away');
     }
     await tester.pump(const Duration(milliseconds: 200));
   }
@@ -43,10 +32,16 @@ void main() {
     'pick Alexandria offline from the city picker and see it on the times screen',
     (tester) async {
       await bootApp(tester);
+      // CI starts from a fresh install: complete the first-run gate so the
+      // journey reaches the feature it exercises (the gate is app state,
+      // not the behavior under test).
+      await getIt<OnboardingGate>().complete();
 
       // Home → «مواقيت الصلاة» tile.
       await tester.tap(find.text(prayerTile));
-      await _waitUntilGone(tester, find.text(homeQuranTile));
+      // No `_waitUntilGone` on the home tile: the shell's bottom nav keeps a
+      // «القرآن الكريم» tab label on every route, so that finder never clears.
+      // The _waitForAny below is the actual settle check for this screen.
 
       // Screen settles in either form: a city is already set (prayer rows
       // including «فجر») or no city yet (empty state + pick-city action).
