@@ -57,7 +57,7 @@ All screens exist. The design HTML shows richer sectioning/copy than some app sc
 | W1 | Typography decision + display-only Amiri (if approved) | format, analyze, full suite, typography guard | owner decision on Amiri vs HafsSmart |
 | W2 | Onboarding welcome/features + city/calculation step (Q02) | **done 2026-12-01** — analyze 0 · 24/24 targeted · 2018/2018 full | owner ruling received (ledger 2026-12-01) |
 | W3 | Home editorial hierarchy (Q03) | **done 2026-12-01 (additive)** — analyze 0 · 37/37 home · 2022/2022 full | — |
-| W4 | Reader intro card + action model (Q06/Q07) | reader suite + full suite | virtues content source |
+| W4 | Reader intro card + action model (Q06/Q07) | **intro done 2026-12-01** — analyze 0 · 28/28 reader · 2022/2022 full | virtues content source still pending |
 | W5 | Secondary screens audit then targeted waves (Q08–Q46) | per-screen suites | audit output |
 
 ## 5. Recommended first code wave
@@ -118,3 +118,21 @@ The old `البداية` AppBar-title finder was replaced in the first test by t
 **Gates:** analyze 0 · home suites 37/37 · full `flutter test` 2022/2022.
 
 **Deferred:** ayah-of-the-day (needs a content source and an installed tafsir pack), last-recitation progress (no persisted playback progress; the continue-reading card is retained), and the design's bottom-tab label mapping (Mushaf/Juz vs the shipped Home/Quran/Prayer/Azkar tabs).
+
+## 8. W4 execution record (2026-12-01)
+
+**Owner choice:** variant A from the HTML preview — the surah intro scrolls with the verses, and the basmala sits below it.
+
+**Implemented**
+
+- `ReaderReady.ayahCount` / `revelationType`, read from the already-loading `Surahs` row.
+- `_VersesList`: item 0 = `_SurahIntroHeader` (cartouche + basmala), `itemCount + 1`; a fresh open starts on the intro, a deep link starts on its ayah; `_reportFirstVisible` remaps list indices to ayah indices.
+- `ReaderView`: the fixed basmala remains for the mushaf pager only.
+- AR/EN copy for the title and the two metadata counters; generated localizations refreshed.
+- Tokens: `AppType.badgeTracking` added; `AppAlphas` / `AppIconSize` reused (the residual-literal guard stays green).
+
+**Test adaptation:** `test/ayah_number_size_test.dart` `ensureVisible`s the first verse before tapping its action row, because the approved intro header now sits above it. The assertions are unchanged.
+
+**Gates:** analyze 0 · all 28 reader files · full `flutter test` 2022/2022.
+
+**Deferred:** the virtues section (content source still pending) and any rework of the reader action model beyond the shipped collapsed row.

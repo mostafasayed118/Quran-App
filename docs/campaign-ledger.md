@@ -1784,3 +1784,14 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Caveat (disclosed):** the device was switching apps while the pass ran, so the final coordinates screenshot was not captured; the LTR contract is covered by the widget assertion instead.
 - **Gates (final tree):** `flutter analyze` 0; the affected suites 28/28; full `flutter test` **2022 passed / 0 failed**, exit 0.
 - **Landed locally as `c17138b1`**; not pushed (no PR / merge / tag).
+
+### 2026-12-01 (W4 — Reader surah intro cartouche, Q06)
+
+- **Owner choice:** after an HTML preview of both placements, the owner picked **A — the intro inside the reading scroll**.
+- **Data:** `ReaderReady` gained `ayahCount` and `revelationType`, both read from the already-loaded `Surahs` row (no new query, no guessing).
+- **Reader:** `_VersesList` now has `itemCount = ayahs.length + 1`; item 0 is `_SurahIntroHeader` (the cartouche and the basmala). A fresh open starts on the intro; a deep link to an ayah starts on that ayah with the intro above it. `_reportFirstVisible` skips item 0 and maps list indices back to ayah indices. `ReaderView` keeps the fixed basmala for the mushaf pager only.
+- **Intro copy:** `readerSurahTitle` («سُورَةُ {name}»), `readerAyahCountMeta` («آيَاتُهَا {count}»), `readerSurahOrderMeta` («تَرْتِيبُهَا {order}»), plus the existing `revelationMakkah`/`revelationMadinah`; AR + EN. The virtues section is **not** included — it still needs a content source.
+- **Tokens:** added `AppType.badgeTracking` (2.5) and reused `AppAlphas.outlineFaint` / `chipTint` and `AppIconSize.inline`; the design-token guard reports no new residuals.
+- **Class A-adjacent test adaptation (disclosed):** `test/ayah_number_size_test.dart` now `ensureVisible`s the first verse before tapping its action row, because the approved intro header legitimately sits above it. The assertion set (badge + four actions at 320 dp × 2.0 × 2.0) is unchanged.
+- **Gates (final tree):** `flutter analyze` 0; all 28 reader files pass; full `flutter test` **2022 passed / 0 failed**, exit 0.
+- **Landed locally as `4ec0c8d7`**; not pushed (no PR / merge / tag).
