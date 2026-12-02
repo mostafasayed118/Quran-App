@@ -177,10 +177,7 @@ class _WelcomeStep extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          loc.onboardingWelcomeTitle,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
+        Text(loc.onboardingWelcomeTitle, style: AppTheme.display),
         const SizedBox(height: AppSpacing.sm),
         Text(
           loc.onboardingWelcomeBody,

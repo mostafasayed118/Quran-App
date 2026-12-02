@@ -1987,6 +1987,12 @@ abstract class AppLocalizations {
   /// **'خط Cairo — SIL Open Font License'**
   String get licensesCairo;
 
+  /// No description provided for @licensesAmiri.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Amiri — SIL Open Font License'**
+  String get licensesAmiri;
+
   /// No description provided for @licensesHafsEula.
   ///
   /// In ar, this message translates to:
@@ -2004,6 +2010,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض رخصة Cairo (OFL)'**
   String get licensesCairoOfl;
+
+  /// No description provided for @licensesAmiriOfl.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض رخصة Amiri (OFL)'**
+  String get licensesAmiriOfl;
 
   /// No description provided for @licensesOpenSource.
   ///

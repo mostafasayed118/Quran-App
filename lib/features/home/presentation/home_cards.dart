@@ -440,10 +440,7 @@ class _GreetingHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            loc.homeGreeting,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+          Text(loc.homeGreeting, style: AppTheme.displaySmall),
           const SizedBox(height: AppSpacing.xs),
           Text(loc.homeGreetingBody, style: AppTheme.mutedFootnote(context)),
         ],

@@ -241,10 +241,8 @@ class _SurahIntroHeader extends StatelessWidget {
                     Text(
                       loc.readerSurahTitle(state.surahName),
                       textAlign: TextAlign.center,
-                      style: AppTheme.meQuranHead.copyWith(
-                        fontSize: AppType.stat,
+                      style: AppTheme.surahTitle.copyWith(
                         color: colors.primary,
-                        height: AppType.relaxedHeight,
                       ),
                     ),
                     const SizedBox(height: 2),

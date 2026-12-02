@@ -11,6 +11,12 @@ abstract final class QuranFonts {
   static const quran = 'HafsSmart';
   static const meQuran = 'me_quran';
   static const ui = 'Cairo';
+
+  /// Display face for the big screen headings and the surah cartouche.
+  ///
+  /// Amiri is the OFL Naskh face the Stitch Q02/Q03/Q06 references use for
+  /// display type; Cairo stays the UI/body face.
+  static const display = 'Amiri';
 }
 
 abstract final class AppTheme {
@@ -23,6 +29,33 @@ abstract final class AppTheme {
   static const TextStyle meQuranTitle = TextStyle(
     fontFamily: QuranFonts.meQuran,
     fontSize: AppType.title,
+  );
+
+  /// The big display heading (welcome title, greetings).
+  ///
+  /// Amiri ships Regular and Bold only; every display style asks for w700,
+  /// which the bundled file provides.
+  static const TextStyle display = TextStyle(
+    fontFamily: QuranFonts.display,
+    fontSize: AppType.stat,
+    fontWeight: FontWeight.w700,
+    height: AppType.heroHeight,
+  );
+
+  /// The secondary display heading (the home greeting).
+  static const TextStyle displaySmall = TextStyle(
+    fontFamily: QuranFonts.display,
+    fontSize: AppType.headlineLarge,
+    fontWeight: FontWeight.w700,
+    height: AppType.heroHeight,
+  );
+
+  /// The surah cartouche title in the reader.
+  static const TextStyle surahTitle = TextStyle(
+    fontFamily: QuranFonts.display,
+    fontSize: AppType.stat,
+    fontWeight: FontWeight.w700,
+    height: AppType.relaxedHeight,
   );
 
   static const TextStyle hafsAyah = TextStyle(

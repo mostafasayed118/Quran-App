@@ -20,6 +20,7 @@ class LicensesScreen extends StatelessWidget {
   static const String _hafsEula = 'assets/licenses/HafsSmart-EULA.txt';
   static const String _meQuranTerms = 'assets/licenses/me_quran-terms.txt';
   static const String _cairoOfl = 'assets/fonts/Cairo-OFL.txt';
+  static const String _amiriOfl = 'assets/fonts/Amiri-OFL.txt';
   static const String _tanzilTerms = 'assets/licenses/tanzil-quran-uthmani.txt';
   static const String _adhanAttribution =
       'assets/licenses/adhan-attribution.txt';
@@ -82,6 +83,12 @@ class LicensesScreen extends StatelessWidget {
               title: loc.licensesCairo,
               action: loc.licensesCairoOfl,
               asset: _cairoOfl,
+            ),
+            _AssetTile(
+              icon: Icons.font_download_outlined,
+              title: loc.licensesAmiri,
+              action: loc.licensesAmiriOfl,
+              asset: _amiriOfl,
             ),
             const Divider(),
             ListTile(

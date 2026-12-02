@@ -1074,6 +1074,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensesCairo => 'Cairo font — SIL Open Font License';
 
   @override
+  String get licensesAmiri => 'Amiri font — SIL Open Font License';
+
+  @override
   String get licensesHafsEula => 'View the Hafs Smart font EULA';
 
   @override
@@ -1081,6 +1084,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesCairoOfl => 'View the Cairo OFL';
+
+  @override
+  String get licensesAmiriOfl => 'View the Amiri OFL';
 
   @override
   String get licensesOpenSource => 'Open-source package licenses';

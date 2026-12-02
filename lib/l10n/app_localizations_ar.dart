@@ -1071,6 +1071,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get licensesCairo => 'خط Cairo — SIL Open Font License';
 
   @override
+  String get licensesAmiri => 'خط Amiri — SIL Open Font License';
+
+  @override
   String get licensesHafsEula => 'عرض اتفاقية ترخيص خط Hafs Smart';
 
   @override
@@ -1078,6 +1081,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get licensesCairoOfl => 'عرض رخصة Cairo (OFL)';
+
+  @override
+  String get licensesAmiriOfl => 'عرض رخصة Amiri (OFL)';
 
   @override
   String get licensesOpenSource => 'تراخيص الحزم مفتوحة المصدر';
