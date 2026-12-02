@@ -240,6 +240,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String readerVirtuesTitle(String surah) {
+    return 'From the virtues of Surah $surah';
+  }
+
+  @override
+  String readerVirtuesAttribution(String number, String narrator) {
+    return 'Narrated by al-Bukhari ($number) from $narrator';
+  }
+
+  @override
   String ayatCount(int count) {
     return '$count verses';
   }
@@ -1219,6 +1229,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeDailyAyahCta => 'Read the tafsir';
+
+  @override
+  String get homeDailyAyahShare => 'Share the reward';
 
   @override
   String homeHijriDate(String day, String month, String year) {

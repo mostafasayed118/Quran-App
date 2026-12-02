@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:quran_yahdi/core/domain/surah_virtue.dart';
 import 'package:quran_yahdi/core/domain/wird_progress_sink.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
@@ -34,6 +35,7 @@ class ReaderCubit extends Cubit<ReaderState> {
     PageAnchorSource? pageAnchors,
     ReaderSettingsSource? settings,
     ReaderLayoutSource? layout,
+    SurahVirtueSource? virtues,
   }) : _ayahRepository = ayahRepository,
        _lastReadRepository = lastReadRepository,
        _wirdProgress = wirdProgress,
@@ -41,6 +43,7 @@ class ReaderCubit extends Cubit<ReaderState> {
        _pageAnchors = pageAnchors,
        _settings = settings,
        _layout = layout,
+       _virtues = virtues,
        _surahId = surahId,
        _initialAyah = initialAyah,
        super(ReaderState.loading(surahId: surahId, initialAyah: initialAyah));
@@ -68,6 +71,7 @@ class ReaderCubit extends Cubit<ReaderState> {
   final PageAnchorSource? _pageAnchors;
   final ReaderSettingsSource? _settings;
   final ReaderLayoutSource? _layout;
+  final SurahVirtueSource? _virtues;
   final int _surahId;
   final int _initialAyah;
   StreamSubscription<Set<int>>? _bookmarksSub;
@@ -81,9 +85,10 @@ class ReaderCubit extends Cubit<ReaderState> {
 
   Future<void> _load() async {
     try {
-      final (surah, ayahs) = await (
+      final (surah, ayahs, virtue) = await (
         _ayahRepository.surahById(_surahId),
         _ayahRepository.surahAyahs(_surahId),
+        _loadVirtue(),
       ).wait;
       if (ayahs.isEmpty) {
         if (isClosed) return;
@@ -125,6 +130,7 @@ class ReaderCubit extends Cubit<ReaderState> {
           surahName: surah?.nameAr ?? '',
           ayahCount: surah?.ayahCount ?? 0,
           revelationType: surah?.revelationType ?? '',
+          virtue: virtue,
           initialAyah: requested > 0 ? startAyah.numberInSurah : 0,
           currentAyahId: startAyahId,
           ayahs: verses,
@@ -143,6 +149,23 @@ class ReaderCubit extends Cubit<ReaderState> {
       );
       if (isClosed) return;
       emit(const ReaderState.failed());
+    }
+  }
+
+  /// The curated virtue for this surah; a missing list hides the card.
+  Future<SurahVirtue?> _loadVirtue() async {
+    final source = _virtues;
+    if (source == null) return null;
+    try {
+      return await source.forSurah(_surahId);
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'reader virtue load failed',
+        name: 'quran_yahdi/reader',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
     }
   }
 

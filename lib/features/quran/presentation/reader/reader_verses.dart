@@ -130,9 +130,15 @@ class _VersesListState extends State<_VersesList> {
       itemScrollController: _controller,
       itemPositionsListener: _positions,
       padding: EdgeInsets.only(bottom: appBottomInset(context)),
-      itemCount: state.ayahs.length + 1,
+      itemCount: state.ayahs.length + 1 + (state.virtue != null ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == 0) return _SurahIntroHeader(state: state);
+        if (index > state.ayahs.length) {
+          return _SurahVirtueCard(
+            virtue: state.virtue!,
+            surahName: state.surahName,
+          );
+        }
         final ayah = state.ayahs[index - 1];
         // The bookmark flag is its own subscription: a bookmark toggle
         // rebuilds this card alone, not the verse list and not the Scaffold.
@@ -329,6 +335,82 @@ class _IntroMeta extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One verified hadith excerpt about this surah, shown after the last ayah.
+///
+/// The text is copied verbatim from Sahih al-Bukhari; the card never composes
+/// or paraphrases religious content. It only exists when the surah has a
+/// curated entry, so surahs without a verified source stay clean.
+class _SurahVirtueCard extends StatelessWidget {
+  const _SurahVirtueCard({required this.virtue, required this.surahName});
+
+  final SurahVirtue virtue;
+  final String surahName;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final narrator = loc.localeName == 'ar'
+        ? virtue.narratorAr
+        : virtue.narratorEn;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      child: Card(
+        key: const Key('reader-surah-virtue'),
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.auto_awesome,
+                    color: colors.secondary,
+                    size: AppIconSize.md,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      loc.readerVirtuesTitle(surahName),
+                      style: AppTheme.cardTitle,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                virtue.text,
+                textDirection: TextDirection.rtl,
+                style: AppTheme.bodyText.copyWith(
+                  height: AppType.relaxedHeight,
+                  color: colors.onSurface,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                loc.readerVirtuesAttribution(
+                  loc.number(virtue.hadith),
+                  narrator,
+                ),
+                style: AppTheme.caption.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

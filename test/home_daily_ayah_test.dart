@@ -102,6 +102,7 @@ void main() {
     expect(find.textContaining('وَٱسْتَعِينُوا۟'), findsOneWidget);
     expect(find.text('سورة البقرة • الآية ٤٥'), findsOneWidget);
     expect(find.text('قراءة التفسير'), findsOneWidget);
+    expect(find.byKey(const Key('home-daily-ayah-share')), findsOneWidget);
   });
 
   testWidgets('the card survives a 2.0 text scale', (tester) async {

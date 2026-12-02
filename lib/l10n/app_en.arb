@@ -127,6 +127,25 @@
       }
     }
   },
+  "readerVirtuesTitle": "From the virtues of Surah {surah}",
+  "@readerVirtuesTitle": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "readerVirtuesAttribution": "Narrated by al-Bukhari ({number}) from {narrator}",
+  "@readerVirtuesAttribution": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "narrator": {
+        "type": "String"
+      }
+    }
+  },
   "readerAyahCountMeta": "Ayahs: {count}",
   "@readerAyahCountMeta": {
     "placeholders": {
@@ -799,6 +818,7 @@
     }
   },
   "homeDailyAyahCta": "Read the tafsir",
+  "homeDailyAyahShare": "Share the reward",
   "homeHijriDate": "{day} {month} {year} AH",
   "@homeHijriDate": {
     "placeholders": {

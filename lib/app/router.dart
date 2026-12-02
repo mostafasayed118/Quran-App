@@ -19,6 +19,7 @@ import '../core/domain/ramadan_calendar.dart';
 import '../core/domain/reminder_diagnostics.dart';
 import '../core/domain/reminders.dart';
 import '../core/domain/store_listing.dart';
+import '../core/domain/surah_virtue.dart';
 import '../core/domain/version_policy.dart';
 import '../core/l10n/app_locale_controller.dart';
 import '../core/platform/home_widget_updater.dart';
@@ -318,4 +319,5 @@ ReaderCubit _createReader(int surah, int ayah) => ReaderCubit(
   pageAnchors: getIt<PageAnchorSource>(),
   settings: getIt<ReaderSettingsSource>(),
   layout: getIt<ReaderLayoutSource>(),
+  virtues: getIt<SurahVirtueSource>(),
 );

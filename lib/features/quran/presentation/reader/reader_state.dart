@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../core/domain/surah_virtue.dart';
 import '../../domain/verse.dart';
 import 'mushaf_page_block.dart';
 
@@ -25,6 +26,9 @@ sealed class ReaderState with _$ReaderState {
     /// printing a wrong one.
     @Default(0) int ayahCount,
     @Default('') String revelationType,
+
+    /// The verified virtue excerpt for this surah, when one is curated.
+    @Default(null) SurahVirtue? virtue,
 
     /// The ayah the reader is on now. It survives a mode switch and is the
     /// anchor both modes start from; [initialAyah] is only the route request.

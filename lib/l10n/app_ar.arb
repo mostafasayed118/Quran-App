@@ -145,6 +145,25 @@
       }
     }
   },
+  "readerVirtuesTitle": "من فضائل سورة {surah}",
+  "@readerVirtuesTitle": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "readerVirtuesAttribution": "رواه البخاري ({number}) عن {narrator}",
+  "@readerVirtuesAttribution": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "narrator": {
+        "type": "String"
+      }
+    }
+  },
   "ayatCount": "{count} آيات",
   "@ayatCount": {
     "placeholders": {
@@ -805,6 +824,7 @@
     }
   },
   "homeDailyAyahCta": "قراءة التفسير",
+  "homeDailyAyahShare": "مشاركة الأجر",
   "homeHijriDate": "{day} {month} {year} هـ",
   "@homeHijriDate": {
     "placeholders": {

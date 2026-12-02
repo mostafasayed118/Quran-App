@@ -35,6 +35,10 @@ void _registerQuran(AppDatabase db) {
   // The curated daily list is a bundled asset beside the Uthmani text; the
   // loader fails open, so a missing asset only hides the home card.
   getIt.registerLazySingleton<DailyAyahSource>(() => AssetDailyAyahSource());
+  // Verified hadith excerpts for the reader's virtue card; fail-open.
+  getIt.registerLazySingleton<SurahVirtueSource>(
+    () => AssetSurahVirtueSource(),
+  );
   getIt.registerLazySingleton<QuranSearchSource>(
     () => QuranSearchRepository(db),
   );

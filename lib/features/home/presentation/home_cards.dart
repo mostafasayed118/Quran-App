@@ -460,6 +460,29 @@ class _DailyAyahCard extends StatelessWidget {
 
   final DailyAyah ayah;
 
+  /// Shares the raw ayah text plus its deep link; the card's ornamentation is
+  /// presentation only and never enters the shared text.
+  Future<void> _share(BuildContext context) async {
+    final loc = AppLocalizations.of(context);
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: loc.shareAyahText(
+            ayah.text,
+            webSurahUrl(ayah.surah, ayah.ayah),
+          ),
+        ),
+      );
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'daily ayah share failed',
+        name: 'quran_yahdi/home',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
@@ -488,6 +511,12 @@ class _DailyAyahCard extends StatelessWidget {
                     loc.homeDailyAyahTitle,
                     style: AppTheme.cardTitle,
                   ),
+                ),
+                IconButton(
+                  key: const Key('home-daily-ayah-share'),
+                  tooltip: loc.homeDailyAyahShare,
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () => _share(context),
                 ),
               ],
             ),

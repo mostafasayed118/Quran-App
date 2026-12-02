@@ -506,6 +506,18 @@ abstract class AppLocalizations {
   /// **'تَرْتِيبُهَا {order}'**
   String readerSurahOrderMeta(String order);
 
+  /// No description provided for @readerVirtuesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من فضائل سورة {surah}'**
+  String readerVirtuesTitle(String surah);
+
+  /// No description provided for @readerVirtuesAttribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'رواه البخاري ({number}) عن {narrator}'**
+  String readerVirtuesAttribution(String number, String narrator);
+
   /// No description provided for @ayatCount.
   ///
   /// In ar, this message translates to:
@@ -2214,6 +2226,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قراءة التفسير'**
   String get homeDailyAyahCta;
+
+  /// No description provided for @homeDailyAyahShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الأجر'**
+  String get homeDailyAyahShare;
 
   /// No description provided for @homeHijriDate.
   ///
