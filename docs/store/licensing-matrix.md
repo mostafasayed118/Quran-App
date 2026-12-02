@@ -9,6 +9,12 @@
 
 Last updated: 2026-12-02 (Amiri row 14 added with the W1 bundle; the shipped catalog is the 3-pack shape: two translation packs + one Arabic hadith pack; the web ships only the two licensed translation packs, not the hadith pack)
 
+> **Distribution model (owner decision 2026-12-03):** the app and the web companion ship
+> **free and ad-free**, with no IAP or subscriptions — see
+> `docs/decisions/2026-12-03-distribution-model.md`. This satisfies the non-commercial
+> prong of row 2 and of the shipped Pickthall edition (OPEN-FOR-OWNER 3); it does **not**
+> replace the written redistribution / embedding terms that are still flagged.
+
 ## The matrix
 
 | # | Asset | Class | Source | License | Verification method | Risk |

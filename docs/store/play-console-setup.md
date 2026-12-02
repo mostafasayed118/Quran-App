@@ -116,6 +116,11 @@ Primary source: `docs/store/data-safety-form-answers.md` (permission census + li
 
 All licensing items are `OPEN-FOR-OWNER` — recorded in `docs/store/licensing-matrix.md`, **not resolved here**.
 
+> **Distribution model decided (2026-12-03):** the app ships **free and ad-free**, with no
+> IAP or subscriptions (`docs/decisions/2026-12-03-distribution-model.md`). This satisfies
+> the non-commercial prong of rows 1 and 3; the written redistribution / attribution terms
+> below remain open.
+
 | # | Blocker (source: `licensing-matrix.md` → OPEN-FOR-OWNER) | Verified status (2026-10-24) |
 |---|---|---|
 | 1 | `HafsSmart_08.ttf` + `me_quran.ttf` mushaf font licenses | **AMBER** — HafsSmart EULA permits use/copy/distribute (shipped in-app + attribution); `me_quran` is non-commercial only |
