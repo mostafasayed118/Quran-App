@@ -393,7 +393,7 @@ class _SurahVirtueCard extends StatelessWidget {
                 virtue.text,
                 textDirection: TextDirection.rtl,
                 style: AppTheme.bodyText.copyWith(
-                  height: AppType.relaxedHeight,
+                  height: AppType.scriptureHeight,
                   color: colors.onSurface,
                 ),
               ),
