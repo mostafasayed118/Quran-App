@@ -7,7 +7,7 @@
 > **DOWNLOAD-PACKS** are fetched on demand from pinned CDNs at runtime (not in the APK).
 > Owner decision needed wherever the table says `FLAG → OPEN-FOR-OWNER <n>`.
 
-Last updated: 2026-10-28 (the shipped catalog is the 3-pack shape: two translation packs + one Arabic hadith pack; the web ships only the two licensed translation packs, not the hadith pack)
+Last updated: 2026-12-02 (Amiri row 14 added with the W1 bundle; the shipped catalog is the 3-pack shape: two translation packs + one Arabic hadith pack; the web ships only the two licensed translation packs, not the hadith pack)
 
 ## The matrix
 
@@ -26,6 +26,7 @@ Last updated: 2026-10-28 (the shipped catalog is the 3-pack shape: two translati
 | 11 | Recitation audio | CDN ONLY — nothing bundled | mp3quran.net free service (endpoint `lib/features/recitation/data/reciter_repository.dart`, `recitersApiEndpoint`) | Rights to recitations belong to the reciters/their owners (`PRIVACY.md` / `PRIVACY.en.md` §"المحتوى ومصادره المفتوحة" / "Content and open-source attributions", the "التلاوات الصوتية" / "Recitations" bullet) | Upstream attribution noted in PRIVACY.md; app streams/downloads only | **FLAG → OPEN-FOR-OWNER 7** (confirm mp3quran terms for listing) |
 | 12 | App icon & branding (`assets/icons/`), code | BUNDLED | In-repo authored (owner) | App-owned | n/a | None |
 | 13 | Surah metadata cache `tools/chapters_cache.json` (quran.com v4) | REPO-ONLY (build tooling input; NOT in APK) | quran.com v4 API, fetched 2026-10-15 (W1a) | Factual metadata (names/counts); used once to build the shipped sqlite | Ledger W1a | None (not distributed in the artifact) |
+| 14 | Display typeface Amiri Regular/Bold | BUNDLED | The Amiri Project — `assets/fonts/Amiri-OFL.txt:1`: "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)" ; `:3`: "licensed under the SIL Open Font License, Version 1.1" | SIL OFL 1.1 — full text bundled as an app asset (required by the license) | OFL file in-repo + surfaced in `licenses_screen.dart`; ledger 2026-12-02 (W1) | None |
 
 ## Ceiling verification quotes (for quick store review)
 

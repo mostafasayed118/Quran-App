@@ -69,7 +69,7 @@ For any question about this policy, email us at [mustafasayed20002@gmail.com](ma
 - **Recitations:** streamed/downloaded from the free mp3quran.net service; recitation rights belong to the reciters and their owners.
 - **Hadith:** Sahih al-Bukhari (Arabic) is the classical public-domain text; the bundled digital edition's provenance is under review.
 - **Translations and tafsir:** the Arabic *At-Tafsir Al-Mukhtasar* (Siraj) is republished unmodified from **QuranEnc.com** (pinned version `47ca096b0976443ba2eab2e45cdf0fb4096a2610`). The English reader uses **Marmaduke Pickthall, The Meaning of the Glorious Koran (1930)**; the translation text is public domain (the translator died in 1936), and the digitized edition is used under its source's non-commercial terms — this site is free and ad-free and attributes the source. The Quran Foundation tafsir packs and The Clear Quran are not shipped.
-- **Fonts:** Cairo is licensed under the SIL Open Font License. HafsSmart (KFGQPC Hafs Smart) is free to use, copy and distribute under its bundled EULA, but may not be sold or modified; © King Fahd Glorious Quran Printing Complex. me_quran is © 2005 Meor Ridzuan and free for non-commercial use.
+- **Fonts:** Cairo is licensed under the SIL Open Font License. Amiri is licensed under the SIL Open Font License, Version 1.1; © 2010-2022 The Amiri Project Authors. HafsSmart (KFGQPC Hafs Smart) is free to use, copy and distribute under its bundled EULA, but may not be sold or modified; © King Fahd Glorious Quran Printing Complex. me_quran is © 2005 Meor Ridzuan and free for non-commercial use.
 
 ## Questions
 
