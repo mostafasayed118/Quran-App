@@ -1205,6 +1205,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGreetingBody => 'تقبّل الله طاعتكم، وبورك في يومكم وسعيكم';
 
   @override
+  String get homeDailyAyahTitle => 'آية وتدبّر';
+
+  @override
+  String homeDailyAyahRef(String surah, String ayah) {
+    return 'سورة $surah • الآية $ayah';
+  }
+
+  @override
+  String get homeDailyAyahCta => 'قراءة التفسير';
+
+  @override
   String homeHijriDate(String day, String month, String year) {
     return '$day $month $year هـ';
   }

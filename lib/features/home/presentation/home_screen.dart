@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/domain/daily_ayah.dart';
 import '../../../../core/domain/next_prayer_focus.dart';
 import '../../../../core/domain/prayer_times.dart';
 import '../../../../core/l10n/app_localizations_digits.dart';
@@ -21,12 +22,14 @@ import '../../../../core/utils/arabic_numbers.dart';
 import '../../../../core/utils/city_clock.dart';
 import '../../../../core/utils/insets.dart';
 import '../../../../core/widgets/app_content_frame.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/error_pane.dart';
 import '../../../../core/widgets/lifecycle_ticker.dart';
 import '../../../../core/widgets/loading_and_error_views.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/service_tile.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../library/presentation/ayah_sheet/library_sheet.dart';
 import 'home_cubit.dart';
 import 'home_state.dart';
 
@@ -158,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen>
               :final nextPrayer,
               :final todayPrayers,
               :final hijri,
+              :final dailyAyah,
               :final cityTimezone,
               :final cityNameEn,
             ) =>
@@ -199,6 +203,12 @@ class _HomeScreenState extends State<HomeScreen>
                         if (lastRead != null)
                           const SizedBox(height: AppSpacing.sm),
                         const _NoCityCard(),
+                      ],
+                      // The design's order: the day's hero, then the ayah, then
+                      // the schedule strip.
+                      if (dailyAyah != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        _DailyAyahCard(ayah: dailyAyah),
                       ],
                       if (todayPrayers.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),

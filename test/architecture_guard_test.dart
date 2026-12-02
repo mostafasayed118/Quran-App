@@ -13,6 +13,9 @@ const Set<String> allowedFeatureEdges = {
   'quran->library',
   'quran->recitation',
   'feelings->quran',
+  // The daily-ayah card opens the same installed-tafsir sheet the reader
+  // opens; it is the same dependency, from the dashboard.
+  'home->library',
 };
 
 /// Feature data files that legitimately need a Flutter platform API.

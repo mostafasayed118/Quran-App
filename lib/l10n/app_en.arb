@@ -790,6 +790,15 @@
   "homeBlessedDay": "Blessed day",
   "homeGreeting": "Peace be upon you and Allah's mercy",
   "homeGreetingBody": "May Allah accept your worship and bless your day and your efforts.",
+  "homeDailyAyahTitle": "Ayah of the day",
+  "homeDailyAyahRef": "Surah {surah} • Ayah {ayah}",
+  "@homeDailyAyahRef": {
+    "placeholders": {
+      "surah": { "type": "String" },
+      "ayah": { "type": "String" }
+    }
+  },
+  "homeDailyAyahCta": "Read the tafsir",
   "homeHijriDate": "{day} {month} {year} AH",
   "@homeHijriDate": {
     "placeholders": {

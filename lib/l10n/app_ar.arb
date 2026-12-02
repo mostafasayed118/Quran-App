@@ -796,6 +796,15 @@
   "homeBlessedDay": "اليوم المبارك",
   "homeGreeting": "السلام عليكم ورحمة الله",
   "homeGreetingBody": "تقبّل الله طاعتكم، وبورك في يومكم وسعيكم",
+  "homeDailyAyahTitle": "آية وتدبّر",
+  "homeDailyAyahRef": "سورة {surah} • الآية {ayah}",
+  "@homeDailyAyahRef": {
+    "placeholders": {
+      "surah": { "type": "String" },
+      "ayah": { "type": "String" }
+    }
+  },
+  "homeDailyAyahCta": "قراءة التفسير",
   "homeHijriDate": "{day} {month} {year} هـ",
   "@homeHijriDate": {
     "placeholders": {

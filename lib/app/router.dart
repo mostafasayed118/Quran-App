@@ -7,6 +7,7 @@ import '../core/domain/adhan_preferences.dart';
 import '../core/domain/ayah_batch_lookup.dart';
 import '../core/domain/ayah_lookup.dart';
 import '../core/domain/city.dart';
+import '../core/domain/daily_ayah.dart';
 import '../core/domain/last_read.dart';
 import '../core/domain/next_prayer_focus.dart';
 import '../core/domain/onboarding_status.dart';
@@ -210,6 +211,7 @@ abstract final class AppRouter {
               hijriCalendar: () async => HijriService(
                 offsetDays: await getIt<HijriOffsetSource>().loadOffsetDays(),
               ),
+              dailyAyah: getIt<DailyAyahSource>(),
               configChanges: getIt<PrayerConfigSource>().changes,
               widgetUpdater: getIt<HomeWidgetUpdater>(),
             ),

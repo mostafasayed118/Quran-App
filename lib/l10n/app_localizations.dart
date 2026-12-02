@@ -2197,6 +2197,24 @@ abstract class AppLocalizations {
   /// **'تقبّل الله طاعتكم، وبورك في يومكم وسعيكم'**
   String get homeGreetingBody;
 
+  /// No description provided for @homeDailyAyahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية وتدبّر'**
+  String get homeDailyAyahTitle;
+
+  /// No description provided for @homeDailyAyahRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {surah} • الآية {ayah}'**
+  String homeDailyAyahRef(String surah, String ayah);
+
+  /// No description provided for @homeDailyAyahCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة التفسير'**
+  String get homeDailyAyahCta;
+
   /// No description provided for @homeHijriDate.
   ///
   /// In ar, this message translates to:

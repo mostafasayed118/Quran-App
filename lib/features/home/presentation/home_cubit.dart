@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_yahdi/core/domain/ayah_lookup.dart';
 import 'package:quran_yahdi/core/domain/city.dart';
+import 'package:quran_yahdi/core/domain/daily_ayah.dart';
 import 'package:quran_yahdi/core/domain/last_read.dart';
 import 'package:quran_yahdi/core/domain/prayer_config.dart';
 import 'package:quran_yahdi/core/domain/prayer_times.dart';
@@ -23,6 +24,7 @@ typedef _PrayerDay = ({
   NextPrayerCard? next,
   List<PrayerChoice> today,
   HijriToday? hijri,
+  DailyAyah? daily,
   City? city,
 });
 
@@ -37,6 +39,7 @@ class HomeCubit extends Cubit<HomeState> {
     required PrayerTimesPort prayer,
     required CitySource city,
     Future<RamadanCalendar> Function()? hijriCalendar,
+    DailyAyahSource? dailyAyah,
     Stream<PrayerConfig>? configChanges,
     HomeWidgetUpdater? widgetUpdater,
   }) : _lastRead = lastRead,
@@ -44,6 +47,7 @@ class HomeCubit extends Cubit<HomeState> {
        _prayer = prayer,
        _city = city,
        _hijriCalendar = hijriCalendar,
+       _dailyAyah = dailyAyah,
        _configChanges = configChanges,
        _widgetUpdater = widgetUpdater,
        super(const HomeState.loading());
@@ -65,6 +69,7 @@ class HomeCubit extends Cubit<HomeState> {
   final PrayerTimesPort _prayer;
   final CitySource _city;
   final Future<RamadanCalendar> Function()? _hijriCalendar;
+  final DailyAyahSource? _dailyAyah;
   final Stream<PrayerConfig>? _configChanges;
   final HomeWidgetUpdater? _widgetUpdater;
   StreamSubscription<PrayerConfig>? _configSub;
@@ -104,6 +109,7 @@ class HomeCubit extends Cubit<HomeState> {
           nextPrayer: nextPrayerCard,
           todayPrayers: prayerDay.today,
           hijri: prayerDay.hijri,
+          dailyAyah: prayerDay.daily,
           cityTimezone: selected?.timezone,
           cityNameEn: selected?.nameEn,
         ),
@@ -144,11 +150,13 @@ class HomeCubit extends Cubit<HomeState> {
     // giving the city's year/month/day (for the day the schedule is built for).
     final cityNow = cityWallClock(DateTime.now(), selected?.timezone);
     final hijri = await _loadHijri(cityNow);
+    final daily = await _loadDailyAyah(cityNow);
     if (selected == null) {
       return (
         next: null,
         today: const <PrayerChoice>[],
         hijri: hijri,
+        daily: daily,
         city: null,
       );
     }
@@ -157,8 +165,29 @@ class HomeCubit extends Cubit<HomeState> {
       next: (name: next.name, time: next.time, cityName: selected.nameAr),
       today: _prayer.today(selected.coordinates, cityNow),
       hijri: hijri,
+      daily: daily,
       city: selected,
     );
+  }
+
+  /// The curated ayah for [cityNow]'s day.
+  ///
+  /// Best-effort like [_loadHijri]: a missing list or a failing source hides
+  /// the card instead of failing the whole dashboard.
+  Future<DailyAyah?> _loadDailyAyah(DateTime cityNow) async {
+    final source = _dailyAyah;
+    if (source == null) return null;
+    try {
+      return await source.forDate(cityNow);
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'home daily ayah failed',
+        name: 'quran_yahdi/home',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
   }
 
   /// The Hijri date at [cityNow].

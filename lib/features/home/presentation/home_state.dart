@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../core/domain/daily_ayah.dart';
 import '../../../core/domain/prayer_times.dart';
 
 part 'home_state.freezed.dart';
@@ -29,6 +30,7 @@ sealed class HomeState with _$HomeState {
     @Default(null) NextPrayerCard? nextPrayer,
     @Default(<PrayerChoice>[]) List<PrayerChoice> todayPrayers,
     @Default(null) HijriToday? hijri,
+    @Default(null) DailyAyah? dailyAyah,
     @Default(null) String? cityTimezone,
     @Default(null) String? cityNameEn,
   }) = HomeReady;

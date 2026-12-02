@@ -1210,6 +1210,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'May Allah accept your worship and bless your day and your efforts.';
 
   @override
+  String get homeDailyAyahTitle => 'Ayah of the day';
+
+  @override
+  String homeDailyAyahRef(String surah, String ayah) {
+    return 'Surah $surah • Ayah $ayah';
+  }
+
+  @override
+  String get homeDailyAyahCta => 'Read the tafsir';
+
+  @override
   String homeHijriDate(String day, String month, String year) {
     return '$day $month $year AH';
   }

@@ -449,6 +449,86 @@ class _GreetingHeader extends StatelessWidget {
   }
 }
 
+/// The curated ayah for today, with a CTA into the installed tafsir sheet.
+///
+/// The text is the exact Uthmani string from the owner-approved list; the
+/// card never composes or paraphrases scripture. The CTA hands the ayah to
+/// the same sheet the reader opens, so an uninstalled pack shows the sheet's
+/// install hint instead of a dead end.
+class _DailyAyahCard extends StatelessWidget {
+  const _DailyAyahCard({required this.ayah});
+
+  final DailyAyah ayah;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final surahName = loc.localeName == 'ar'
+        ? ayah.surahNameAr
+        : ayah.surahNameEn;
+    return Card(
+      key: const Key('home-daily-ayah'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.auto_awesome,
+                  color: colors.secondary,
+                  size: AppIconSize.lg,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    loc.homeDailyAyahTitle,
+                    style: AppTheme.cardTitle,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              loc.ornateBrackets(ayah.text),
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: AppTheme.hafsAyah,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              loc.homeDailyAyahRef(surahName, loc.number(ayah.ayah)),
+              textAlign: TextAlign.center,
+              style: AppTheme.caption.copyWith(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                key: const Key('home-daily-ayah-cta'),
+                onPressed: () => showAppSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => AyahSheet(
+                    surahId: ayah.surah,
+                    surahName: surahName,
+                    ayah: ayah.ayah,
+                  ),
+                ),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(loc.homeDailyAyahCta),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Today's six prayer/sunrise times, with the next one highlighted.
 ///
 /// Each cell is one [RichText] with two styled lines: a single `Text` whose
