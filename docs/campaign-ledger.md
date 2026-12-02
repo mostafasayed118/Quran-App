@@ -1854,3 +1854,10 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **F4 — the W5-B device line called the home ayah Amiri:** corrected; the greeting renders in Amiri and the card's ayah in the Hafs face.
 - **Gates (final tree):** `flutter analyze` 0; `dart format` on changed files → 0 changed; targeted data/reader/home/l10n/typography suites 17/17; **batched full suite 552 + 442 + 508 + 547 = 2049 passed / 0 failed** (523 files, every batch exit 0).
 - **Landed as `8ea53799`** on `wave/amiri-daily-ayah`; pushed to the existing PR branch for re-review.
+
+### 2026-12-03 (merge close-out — PR #91)
+
+- **PR #91** (`wave/amiri-daily-ayah`) landed on `main` by **fast-forward** (`70e672ad..0c400fba`); GitHub reports `state=MERGED` with merge commit `0c400fba`, and `git ls-remote` matches the remote tip. The branch was deleted on both sides and the Entire trail #83 was closed.
+- **CI on the PR tip** (`0c400fba`): `ci` → analyze-test 9m42s · integration-test 9m5s, `gates` 2m4s, `data-drift` 1m2s, `db-drift` 2m48s, Cloudflare Pages pass, Sourcery pass; `release-artifact` skipped on PRs by design.
+- **CI on `main`** (`0c400fba`): `ci` run `46979518758` **success** — integration-test 9m46s · analyze-test 9m31s · **release-artifact 7m55s** (APK split-per-abi + AAB built and uploaded); `web-gates` `46979518767` success; `db-drift` `46979518755` success.
+- **Local state:** `main` == `origin/main` (`0c400fba`), wave branch gone; the expected untracked debris (`docs/internal/`, `docs/previews/`) is left alone.
