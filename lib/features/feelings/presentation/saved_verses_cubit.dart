@@ -4,11 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_yahdi/core/domain/ayah_batch_lookup.dart';
 import 'package:quran_yahdi/core/domain/ayah_lookup.dart';
 import 'package:quran_yahdi/core/domain/ayah_ref.dart';
+import 'package:quran_yahdi/core/l10n/app_localizations_digits.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
+import 'package:quran_yahdi/core/utils/arabic_search.dart';
+import 'package:quran_yahdi/l10n/app_localizations.dart';
 
 import '../data/feelings_repository.dart';
 import '../domain/saved_feeling_verse.dart';
+import 'feeling_label.dart';
 import 'feelings_state.dart';
+
+/// One saved row as the screen renders it: the saved verse plus its resolved
+/// surah:ayah reference, when the batch lookup found one.
+typedef SavedVerseRow = ({SavedFeelingVerse verse, AyahRef? ref});
 
 /// Q46: the saved list.
 class SavedVersesCubit extends Cubit<SavedVersesState> {
@@ -41,6 +49,73 @@ class SavedVersesCubit extends Cubit<SavedVersesState> {
         );
       },
     );
+  }
+
+  /// Sets the live search text; matching stays in this cubit.
+  void setQuery(String query) {
+    final current = state;
+    if (current is! SavedVersesReady || current.query == query) return;
+    emit(current.copyWith(query: query));
+  }
+
+  /// Sets the ordering; the screen only dispatches.
+  void setSort(SavedVersesSort sort) {
+    final current = state;
+    if (current is! SavedVersesReady || current.sort == sort) return;
+    emit(current.copyWith(sort: sort));
+  }
+
+  /// The rows the live query and ordering select.
+  ///
+  /// [loc] is passed per call so a runtime language switch re-renders the
+  /// labels without the cubit caching a stale locale's text.
+  List<SavedVerseRow> visibleRows(AppLocalizations loc) {
+    final current = state;
+    if (current is! SavedVersesReady) return const [];
+    final prepared = prepareQuery(current.query);
+    final rows = <SavedVerseRow>[
+      for (final verse in current.verses)
+        (verse: verse, ref: current.refs[verse.ayahId]),
+    ];
+    final visible = prepared.isEmpty
+        ? rows
+        : [
+            for (final row in rows)
+              if (_matches(row, prepared, loc)) row,
+          ];
+    if (current.sort == SavedVersesSort.newest) return visible;
+
+    final ordered = [for (var i = 0; i < visible.length; i++) (i, visible[i])];
+    ordered.sort((a, b) {
+      final refA = a.$2.ref;
+      final refB = b.$2.ref;
+      if (refA == null || refB == null) {
+        // Unresolved rows keep their relative order, after the resolved ones.
+        if (refA != refB) return refA == null ? 1 : -1;
+        return a.$1 - b.$1;
+      }
+      final bySurah = refA.surahId.compareTo(refB.surahId);
+      if (bySurah != 0) return bySurah;
+      final byAyah = refA.numberInSurah.compareTo(refB.numberInSurah);
+      if (byAyah != 0) return byAyah;
+      return a.$1 - b.$1;
+    });
+    return [for (final entry in ordered) entry.$2];
+  }
+
+  bool _matches(SavedVerseRow row, String prepared, AppLocalizations loc) {
+    final buffer = StringBuffer(
+      normalizeArabic(feelingLabel(loc, row.verse.feeling.value)).toLowerCase(),
+    );
+    final ref = row.ref;
+    if (ref != null) {
+      buffer
+        ..write(' ')
+        ..write(normalizeArabic(ref.textUthmani).toLowerCase())
+        ..write(' ${ref.surahId}:${ref.numberInSurah}')
+        ..write(' ${loc.number(ref.surahId)}:${loc.number(ref.numberInSurah)}');
+    }
+    return matchesPrepared(buffer.toString(), prepared);
   }
 
   /// Resolves the whole saved list in one batch read, then emits the labels
@@ -81,7 +156,17 @@ class SavedVersesCubit extends Cubit<SavedVersesState> {
       );
     }
     if (isClosed) return;
-    emit(SavedVersesState.ready(verses: verses, refs: Map.unmodifiable(refs)));
+    final current = state;
+    emit(
+      SavedVersesState.ready(
+        verses: verses,
+        refs: Map.unmodifiable(refs),
+        query: current is SavedVersesReady ? current.query : '',
+        sort: current is SavedVersesReady
+            ? current.sort
+            : SavedVersesSort.newest,
+      ),
+    );
   }
 
   Future<void> delete(int id) => _repo.delete(id);

@@ -38,6 +38,9 @@ sealed class VerseDetailState with _$VerseDetailState {
   }) = VerseDetailReady;
 }
 
+/// How the saved list is ordered: newest first, or by mushaf position.
+enum SavedVersesSort { newest, mushaf }
+
 @freezed
 sealed class SavedVersesState with _$SavedVersesState {
   const factory SavedVersesState.loading() = SavedVersesLoading;
@@ -47,5 +50,11 @@ sealed class SavedVersesState with _$SavedVersesState {
     /// Resolved surah:ayah labels, keyed by global ayah id. Missing ids are
     /// absent, so the list still renders with the feeling-name fallback.
     @Default(<int, AyahRef>{}) Map<int, AyahRef> refs,
+
+    /// The live search text; the cubit owns the matching (Q46).
+    @Default('') String query,
+
+    /// The live ordering (Q46).
+    @Default(SavedVersesSort.newest) SavedVersesSort sort,
   }) = SavedVersesReady;
 }

@@ -14,6 +14,7 @@ import 'package:quran_yahdi/features/feelings/presentation/saved_verses_cubit.da
 import 'package:quran_yahdi/features/feelings/presentation/saved_verses_screen.dart';
 import 'package:quran_yahdi/features/quran/data/ayah_repository.dart';
 import 'package:quran_yahdi/features/quran/data/uthmani_text_source.dart';
+import 'package:quran_yahdi/l10n/app_localizations.dart';
 
 import 'support/host.dart';
 import 'support/test_db.dart';
@@ -161,5 +162,37 @@ void main() {
     await settle(tester);
 
     expect(top('قلق · 13:28'), lessThan(top('قلق · 2:1')));
+  });
+
+  test('the cubit owns the match and mushaf order rules', () async {
+    final cubit = SavedVersesCubit(
+      _StreamRepo(db, controller),
+      batch: _Batch(),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+    await cubit.stream.firstWhere((s) => s is SavedVersesReady);
+    final loc = lookupAppLocalizations(const Locale('ar'));
+
+    List<int> surahs() => [
+      for (final row in cubit.visibleRows(loc)) row.ref!.surahId,
+    ];
+
+    // Newest first by default.
+    expect(surahs(), [13, 65, 2]);
+
+    cubit.setQuery('قلق');
+    expect(
+      [for (final row in cubit.visibleRows(loc)) row.verse.ayahId],
+      [10, 30],
+    );
+
+    // Diacritics in the stored Uthmani text must not defeat the query.
+    cubit.setQuery('الرحمن');
+    expect([for (final row in cubit.visibleRows(loc)) row.verse.ayahId], [10]);
+
+    cubit.setQuery('');
+    cubit.setSort(SavedVersesSort.mushaf);
+    expect(surahs(), [2, 13, 65]);
   });
 }

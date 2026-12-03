@@ -1032,11 +1032,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SavedVersesLoading() when loading != null:
 return loading();case SavedVersesReady() when ready != null:
-return ready(_that.verses,_that.refs);case _:
+return ready(_that.verses,_that.refs,_that.query,_that.sort);case _:
   return orElse();
 
 }
@@ -1054,11 +1054,11 @@ return ready(_that.verses,_that.refs);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)  ready,}) {final _that = this;
 switch (_that) {
 case SavedVersesLoading():
 return loading();case SavedVersesReady():
-return ready(_that.verses,_that.refs);}
+return ready(_that.verses,_that.refs,_that.query,_that.sort);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1072,11 +1072,11 @@ return ready(_that.verses,_that.refs);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)?  ready,}) {final _that = this;
 switch (_that) {
 case SavedVersesLoading() when loading != null:
 return loading();case SavedVersesReady() when ready != null:
-return ready(_that.verses,_that.refs);case _:
+return ready(_that.verses,_that.refs,_that.query,_that.sort);case _:
   return null;
 
 }
@@ -1120,7 +1120,7 @@ String toString() {
 
 
 class SavedVersesReady implements SavedVersesState {
-  const SavedVersesReady({required  List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs = const <int, AyahRef>{}}): _verses = verses,_refs = refs;
+  const SavedVersesReady({required  List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs = const <int, AyahRef>{}, this.query = '', this.sort = SavedVersesSort.newest}): _verses = verses,_refs = refs;
   
 
  final  List<SavedFeelingVerse> _verses;
@@ -1141,6 +1141,10 @@ class SavedVersesReady implements SavedVersesState {
   return EqualUnmodifiableMapView(_refs);
 }
 
+/// The live search text; the cubit owns the matching (Q46).
+@JsonKey() final  String query;
+/// The live ordering (Q46).
+@JsonKey() final  SavedVersesSort sort;
 
 /// Create a copy of SavedVersesState
 /// with the given fields replaced by the non-null parameter values.
@@ -1152,18 +1156,18 @@ $SavedVersesReadyCopyWith<SavedVersesReady> get copyWith => _$SavedVersesReadyCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedVersesReady&&const DeepCollectionEquality().equals(other.verses, _verses)&&const DeepCollectionEquality().equals(other.refs, _refs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedVersesReady&&const DeepCollectionEquality().equals(other.verses, _verses)&&const DeepCollectionEquality().equals(other.refs, _refs)&&(identical(other.query, query) || other.query == query)&&(identical(other.sort, sort) || other.sort == sort));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_verses),const DeepCollectionEquality().hash(_refs));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_verses),const DeepCollectionEquality().hash(_refs),query,sort);
 }
 
 @override
 String toString() {
-    return 'SavedVersesState.ready(verses: $verses, refs: $refs)';
+    return 'SavedVersesState.ready(verses: $verses, refs: $refs, query: $query, sort: $sort)';
 }
 
 
@@ -1174,7 +1178,7 @@ abstract mixin class $SavedVersesReadyCopyWith<$Res> implements $SavedVersesStat
   factory $SavedVersesReadyCopyWith(SavedVersesReady value, $Res Function(SavedVersesReady) _then) = _$SavedVersesReadyCopyWithImpl;
 @useResult
 $Res call({
- List<SavedFeelingVerse> verses, Map<int, AyahRef> refs
+ List<SavedFeelingVerse> verses, Map<int, AyahRef> refs, String query, SavedVersesSort sort
 });
 
 
@@ -1191,11 +1195,13 @@ class _$SavedVersesReadyCopyWithImpl<$Res>
 
 /// Create a copy of SavedVersesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? verses = null,Object? refs = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? verses = null,Object? refs = null,Object? query = null,Object? sort = null,}) {
   return _then(SavedVersesReady(
 verses: null == verses ? _self._verses : verses // ignore: cast_nullable_to_non_nullable
 as List<SavedFeelingVerse>,refs: null == refs ? _self._refs : refs // ignore: cast_nullable_to_non_nullable
-as Map<int, AyahRef>,
+as Map<int, AyahRef>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,sort: null == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
+as SavedVersesSort,
   ));
 }
 
