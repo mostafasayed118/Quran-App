@@ -30,7 +30,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
     } else {
       _pageSub = pager.watchFirstPage().listen(_onPage, onError: _onError);
     }
-    unawaited(_refreshCount());
+    unawaited(_queueCountRefresh());
   }
 
   /// Re-subscribes after a failure; [start]'s guard keeps a retry a no-op
@@ -61,6 +61,14 @@ class BookmarksCubit extends Cubit<BookmarksState> {
   /// The last exact count read; carried into every emitted state.
   int? _total;
 
+  /// Whether a count read is in flight, and whether another one is owed.
+  ///
+  /// The live list re-emits on every bookmark change (including a star toggled
+  /// in the reader while this route stays mounted), so bursts collapse into
+  /// one read plus at most one follow-up.
+  bool _countRefreshing = false;
+  bool _countRefreshOwed = false;
+
   /// Removes the bookmark of [ayahId]; a row that is already unbookmarked
   /// stays removed (the reader star keeps the toggle).
   ///
@@ -86,7 +94,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
     ];
     _older.removeWhere((entry) => entry.ayah.id == ayahId);
     _emit();
-    unawaited(_refreshCount());
+    unawaited(_queueCountRefresh());
     return true;
   }
 
@@ -111,6 +119,27 @@ class BookmarksCubit extends Cubit<BookmarksState> {
         error: error,
         stackTrace: stackTrace,
       );
+    }
+  }
+
+  /// Coalesces count refreshes: one read in flight, at most one owed.
+  ///
+  /// The live stream re-emits on every bookmark change, including a star
+  /// toggled in the reader while this route stays mounted beneath it.
+  Future<void> _queueCountRefresh() async {
+    if (_count == null || isClosed) return;
+    if (_countRefreshing) {
+      _countRefreshOwed = true;
+      return;
+    }
+    _countRefreshing = true;
+    try {
+      do {
+        _countRefreshOwed = false;
+        await _refreshCount();
+      } while (_countRefreshOwed && !isClosed);
+    } finally {
+      _countRefreshing = false;
     }
   }
 
@@ -205,6 +234,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
         bookmarkCount: _total,
       ),
     );
+    unawaited(_queueCountRefresh());
   }
 
   void _onPage(BookmarkPage page) {
@@ -216,6 +246,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
     _alignOlderWithFirstPage(previousFirst, previousFirstHasMore);
     final current = state;
     _emit(loadingMore: current is BookmarksReady && current.loadingMore);
+    unawaited(_queueCountRefresh());
   }
 
   /// Keeps [_older] ordered directly below the new page-1 window.

@@ -42,6 +42,20 @@ Future<void> _seed(AppDatabase db, int bookmarks) async {
   }
 }
 
+Future<void> _insertAyah(AppDatabase db, int id) => db
+    .into(db.ayahs)
+    .insert(
+      AyahsCompanion.insert(
+        id: Value(id),
+        surahId: 1,
+        numberInSurah: id,
+        juz: 1,
+        page: 1,
+        textUthmani: 'آية $id',
+        textImlaei: 'آية $id',
+      ),
+    );
+
 void main() {
   test('the repository counts every stored bookmark', () async {
     final db = newTestDb();
@@ -75,6 +89,34 @@ void main() {
       await expectCount(1);
     },
   );
+
+  test('the exact count follows a star toggled outside the screen', () async {
+    final db = newTestDb();
+    await _seed(db, 2);
+    final repo = AyahRepository(db);
+    final cubit = BookmarksCubit(repo, pager: repo, count: repo);
+    addTearDown(cubit.close);
+    await cubit.start();
+
+    Future<void> expectCount(int total) async {
+      final now = cubit.state;
+      if (now is BookmarksReady && now.bookmarkCount == total) return;
+      await cubit.stream.firstWhere(
+        (s) => s is BookmarksReady && s.bookmarkCount == total,
+      );
+    }
+
+    await expectCount(2);
+
+    // The reader stars a new ayah while the list route stays alive beneath it.
+    await _insertAyah(db, 3);
+    await repo.toggleBookmark(3);
+    await expectCount(3);
+
+    // The reader unstars an existing ayah on the same live route.
+    await repo.toggleBookmark(1);
+    await expectCount(2);
+  });
 
   testWidgets('the bookmarks body shows the ayah and folder counts', (
     tester,
