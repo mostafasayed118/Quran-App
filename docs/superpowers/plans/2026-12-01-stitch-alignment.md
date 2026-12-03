@@ -58,7 +58,7 @@ All screens exist. The design HTML shows richer sectioning/copy than some app sc
 | W2 | Onboarding welcome/features + city/calculation step (Q02) | **done 2026-12-01** — analyze 0 · 24/24 targeted · 2018/2018 full | owner ruling received (ledger 2026-12-01) |
 | W3 | Home editorial hierarchy (Q03) | **done 2026-12-01 (additive)** — analyze 0 · 37/37 home · 2022/2022 full | — |
 | W4 | Reader intro card + action model (Q06/Q07) | **intro done 2026-12-01** — analyze 0 · 28/28 reader · 2022/2022 full | virtues content source still pending |
-| W5 | Secondary screens audit then targeted waves (Q08–Q46) | per-screen suites | audit output |
+| W5 | Secondary screens audit then targeted waves (Q08–Q46) | **audit done 2026-12-03** — 5 aligned · 28 partial · 4 material · 2 deferred; see `docs/superpowers/audits/2026-12-03-stitch-w5-secondary-screens.md` | W5-A/B/C targeted waves pending owner GO; Q33/Q37 need a product ruling |
 
 ## 5. Recommended first code wave
 

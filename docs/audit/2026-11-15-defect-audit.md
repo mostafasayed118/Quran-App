@@ -12,7 +12,7 @@ subproject and iOS were not audited.
 | # | Finding | Severity | Wave | Status |
 |---|---|---|---|---|
 | 1 | A reboot clears every alarm, and the persisted plan fingerprint suppresses the re-arm | critical | A | **merged** (`991da562`, PR #58) |
-| 1b | Force-stop clears the alarms without changing the boot id; the plan is still trusted | high | open | **open — first follow-up** |
+| 1b | Force-stop clears the alarms without changing the boot id; the plan is still trusted | high | follow-up | **fixed** (`8dbf332c`, `76de73b2`): the alarm probe re-arms after force-stop; the silent-until-first-open receiver limit is accepted (`02a01caa`). The owner's installed release 2008 predates the fix. |
 | 2 | Backup merge replaces whole document settings (notes, folders, hadith bookmarks, qada, favourites) | critical | A | **merged** (`991da562`, PR #58) |
 | 3 | The mandatory update gate clips its only action at 320 dp, textScale 2.0 (Cairo: 40 px overflow, button ends at y=656) | high | B | **merged** (`23eee01e`, PR #59) |
 | 4 | Countdown digit boxes are 34 dp vs 44 sp text | medium (latent) | B | **closed — not reproducible**: with Cairo at 2.0 the glyph is 26.5 px inside a 34 dp box at both 320 and 360; the 28/29 px came from the widget-test font. Reopen only if the font or the supported scale changes |
@@ -29,13 +29,20 @@ subproject and iOS were not audited.
 | 15 | The DST regression test is vacuous on the UTC CI host | medium (test gap) | E | **fixed** (CI step): `analyze-test` now runs `prayer_time_service_dst_test.dart` under `TZ=Africa/Cairo`, so the 25-hour DST-end day exercises the guard instead of collapsing to UTC arithmetic. Non-vacuity proven (reverting `nextPrayerAfter` to `+Duration(days:1)` fails both assertions under that zone). No Dart code change |
 | 16 | Frozen notification ids 1–4 are not pinned numerically | medium (test gap) | E | **fixed** (Wave E PR): the four id constants are pinned to 1–4 |
 | 17 | Translation search normalizes every installed pack on the UI isolate | medium (jank/memory) | D | **hardened, merged** (`fbe78581`, PR #61): the UI-isolate block measured 51 ms for one pack / 120 ms for three on a **desktop host, JIT, pre-fix path** (~3 frames at 60 Hz, not device-measured); the normalization now runs through `Isolate.run`, with the runner injectable for tests |
-| 18 | Tracker streak silently caps at 400 days | low | E | queued |
+| 18 | Tracker streak silently caps at 400 days | low | E | **fixed** (Wave E: `17f80cd1` red test, `503eafd7` century lookback + range query) |
 | 19 | Library shows pack size "٢.٠ م.ب" (double `toString`) | low | E | **fixed** (Wave E PR): `formatMegabytesValue` keeps a whole MB whole and a fraction to one decimal |
 | 20 | README says 1450 tests; the suite is 1877+ | low | E | **fixed** (Wave E PR): refreshed to the current suite count |
 | 21 | A folder with more than 999 bookmarks builds an `IN` list of that many SQL variables (`ayahsByIds`) | low (latent, post-audit) | — | **fixed**: IN lists split into 999-sized batches; a `QueryInterceptor` test emulating Android's 999-variable ceiling fails with "too many SQL variables" if batching is disabled |
 | 22 | More than 999 hadith bookmarks build the same kind of `IN` list (`hadith_store.byNumbers`) | low (latent, post-audit) | — | **fixed**: same batching, with re-merge by ordinal so book order survives; same non-vacuous ceiling test |
 
-## Open finding 1b — force-stop vs. the boot id
+## Finding 1b — force-stop vs. the boot id (fixed; residual limit accepted)
+
+> **Status (2026-12-03): fixed on `main`.** The alarm probe plus the
+> `ApplicationExitInfo` helper re-arm the reminders after a force-stop; the only
+> remaining gap is that the app stays silent until it is opened once (the Android
+> stopped-state limit, accepted in `02a01caa`). The owner's installed release
+> 2008 predates the fix; the next release build carries it. The text below is the
+> original diagnosis and verification record.
 
 **What happens:** Android "Force stop" (and some OEM battery managers) cancels
 every `AlarmManager` alarm but does **not** change
@@ -122,7 +129,7 @@ count with the plan on `resumed` and re-apply when it is short, or read
   is opened once. Closing that gap needs a boot/package-replaced receiver or an
   external monitor, a separate decision that adds a permission and native code.
 
-**Candidate fixes (next wave):**
+**Candidate fixes (historical; the shipped fix uses the alarm probe plus the exit-reason helper):**
 1. A small Android method channel returning
    `ApplicationExitInfo.getHistoricalProcessExitReasons()` and forcing one
    apply when the last exit was `REASON_USER_REQUESTED`/`REASON_OTHER` and the

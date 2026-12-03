@@ -5,7 +5,7 @@
 > `PLAY-CONSOLE-ONLY`. Nothing in this document is a Play policy claim that was not checked
 > against the console at submission time.
 
-Last updated: 2026-10-24 · Android only for this submission (no iOS/web listing).
+Last updated: 2026-12-03 · Android only for this submission (no iOS/web listing).
 
 ## 1. App identity
 
@@ -98,15 +98,15 @@ Primary source: `docs/store/data-safety-form-answers.md` (permission census + li
 | Localized screenshot sets | per locale | **None** — one phone set serves both `ar` and `en` |
 
 - [ ] Pick and order the 2–8 screenshots (owner decision; first slot should be `01-home.png`).
-- [ ] `05-ayah-sheet.png` — re-shot on 2026-10-28 from `1.0.0+3`: it now shows only the installed pane (translation) with the Siraj text, no dead tafsir tab.
+- [x] `05-ayah-sheet.png` — re-shot on 2026-11-12 from the signed `1.0.0+4` build as part of the 11-capture set: it shows only the installed pane (translation) with the Siraj text, no dead tafsir tab.
 - [x] Land `docs/store/feature-graphic-1024x500.png` before uploading (present, 1024×500).
 
 ## 6. Release checklist
 
 - [ ] Build the store artifact with `tools\build_release.ps1 -Target appbundle` — it sets `PUBLISH_RELEASE=true` itself (or set the flag yourself with `-PpublishRelease=true`). Without it the Gradle build stays debug-signed by design; with it and no keystore the build **fails** instead of shipping a debug-signed artifact.
 - [ ] Build the bundle: `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`.
-- [ ] Verify the signer before upload: `keytool -printcert -jarfile app-release.aab` on the AAB; expect `CN=Mostafa Sayed, OU=Quran Yahdi, O=Quran Yahdi, L=Cairo, ST=Cairo, C=EG` and `SHA256 DB:7F:FE:…:46:85`. (`jarsigner -verify` reports "not signed in JarInputStream" on these bundles — a known JAR-stream quirk, not an unsigned bundle; the `META-INF/*.RSA` + `keytool` output is the reliable check.)nd record the certificate SHA-256.
-- [ ] Confirm the versionCode rule: the uploaded code **must exceed every versionCode previously uploaded to any track**. Current build is `1.0.0+3` → versionCode `3`; nothing on this branch is published, but the earlier `+2`/`+1` builds may already sit on a track — **re-check the highest versionCode in Play Console before every upload** and bump `pubspec.yaml` again if `3` is not strictly greater.
+- [ ] Verify the signer before upload: `keytool -printcert -jarfile app-release.aab` on the AAB; expect `CN=Mostafa Sayed, OU=Quran Yahdi, O=Quran Yahdi, L=Cairo, ST=Cairo, C=EG` and `SHA256 DB:7F:FE:…:46:85`. (`jarsigner -verify` reports "not signed in JarInputStream" on these bundles — a known JAR-stream quirk, not an unsigned bundle; the `META-INF/*.RSA` + `keytool` output is the reliable check.) and record the certificate SHA-256.
+- [ ] Confirm the versionCode rule: the uploaded code **must exceed every versionCode previously uploaded to any track**. Current build is `1.0.0+4` → versionCode `4`; nothing on this branch is published, but the earlier `+3`/`+2`/`+1` builds may already sit on a track — **re-check the highest versionCode in Play Console before every upload** and bump `pubspec.yaml` again if `4` is not strictly greater.
 - [ ] Upload to an internal/staging track first and install from Play on a real device (smoke: launch, open a surah, play a recitation, prayer times, qibla).
 - [ ] Closed testing: new personal developer accounts require **12 testers for 14 continuous days** before production access — **verify the current policy in Play Console** (`PLAY-CONSOLE-ONLY`, rules change).
 - [ ] Promote to production and complete the staged rollout.
