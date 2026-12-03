@@ -1893,3 +1893,11 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Correction (supersedes one sentence in the W5-A entry above):** its Q46 bullet ended "The cubit and `SavedVersesReady` are untouched." That was true at `d51f53f8`; it stopped being true with this review fix, which moves the logic into `SavedVersesCubit` and adds `query` / `sort` to `SavedVersesReady`. The original entry stays intact; this is the append-only correction.
 - **Frozen tests:** no Class A edits; no Class B set change.
 - **Gates (final tree):** `flutter analyze` 0; `dart format --output=none --set-exit-if-changed lib test` 0 changed (989 files); full `flutter test` **2064 passed / 0 failed** (W5-A 2062 + 1 P1 test + 1 cubit test).
+
+### 2026-12-03 (merge close-out — PR #92)
+
+- **PR #92** (`wave/w5a-secondary-polish`) landed on `main` by **fast-forward** (`76b63d05..562bd9cb`, five commits); GitHub reports `state=MERGED` with merge commit `562bd9cb`, and `git ls-remote` matches the remote tip. The branch was deleted on both sides and the Entire trail #84 was closed (its change `Quran-App/85` shows `merged`).
+- **CI on the PR tip** (`562bd9cb`): `ci` → analyze-test 9m7s · integration-test 11m45s, Cloudflare Pages pass; Sourcery and CodeSnif skipped; `release-artifact` skipped on PRs by design.
+- **CI on `main`** (`562bd9cb`, run `47142832919`): **success** — analyze-test 8m10s · integration-test 10m3s · **release-artifact 8m15s** (APK split-per-abi + AAB built and uploaded).
+- **Review state at merge:** final debate-review **P0=0 · P1=0 · P2=1**; the single P2 (the ledger's now-stale "cubit and `SavedVersesReady` are untouched" sentence) was closed by the correction entry above before the merge.
+- **Local state:** `main` == `origin/main` (`562bd9cb`) at merge time; this docs entry lands on top of it. The expected untracked debris (`docs/internal/`, `docs/previews/`) is left alone.
