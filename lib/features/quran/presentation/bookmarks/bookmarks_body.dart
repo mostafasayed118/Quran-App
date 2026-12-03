@@ -90,6 +90,11 @@ class BookmarksBody extends StatelessWidget {
             : const <String>[];
         return Column(
           children: [
+            if (state.bookmarkCount != null)
+              _BookmarksSummary(
+                ayahs: state.bookmarkCount!,
+                folders: metaState is BookmarkMetaReady ? folders.length : null,
+              ),
             if (folders.isNotEmpty) _FolderChips(folders: folders),
             Expanded(
               child: _BookmarkList(
@@ -103,6 +108,43 @@ class BookmarksBody extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Q11 — the saved-ayahs / folders counts above the list.
+class _BookmarksSummary extends StatelessWidget {
+  const _BookmarksSummary({required this.ayahs, this.folders});
+
+  final int ayahs;
+
+  /// Null while the meta store is still loading; the folder half of the
+  /// line is omitted then rather than claiming zero folders.
+  final int? folders;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final folderTotal = folders;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          folderTotal == null
+              ? loc.bookmarksAyahCount(loc.number(ayahs))
+              : loc.bookmarksSummary(
+                  loc.number(ayahs),
+                  loc.number(folderTotal),
+                ),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
     );
   }
 }

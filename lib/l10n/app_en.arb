@@ -1093,5 +1093,31 @@
       "juz": { "type": "int" }
     }
   },
-  "feelingsHeroSurah": "Ar-Ra'd"
+  "feelingsHeroSurah": "Ar-Ra'd",
+  "qiblaDistanceKm": "Distance to the Kaaba: {km} km",
+  "@qiblaDistanceKm": {
+    "placeholders": {
+      "km": { "type": "String" }
+    }
+  },
+  "shareMonth": "Share timetable",
+  "downloadedOnly": "Downloaded only",
+  "noDownloadedSurahs": "No downloaded surahs for this reciter",
+  "feelingsSearchHint": "Search your saved verses…",
+  "feelingsSort": "Sort",
+  "feelingsSortNewest": "Newest first",
+  "feelingsSortSurah": "Mushaf order",
+  "bookmarksSummary": "Saved verses: {ayahs} · Folders: {folders}",
+  "@bookmarksSummary": {
+    "placeholders": {
+      "ayahs": { "type": "String" },
+      "folders": { "type": "String" }
+    }
+  },
+  "bookmarksAyahCount": "Saved verses: {ayahs}",
+  "@bookmarksAyahCount": {
+    "placeholders": {
+      "ayahs": { "type": "String" }
+    }
+  }
 }

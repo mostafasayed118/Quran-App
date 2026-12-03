@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
-import '../../data/ayah_repository.dart';
 import '../../data/ayah_source.dart';
 import '../../data/bookmark_pager.dart';
 import '../../data/verse_mapping.dart';
@@ -16,8 +15,9 @@ import 'bookmarks_state.dart';
 /// live full-list stream. The constructor is side-effect free and does no
 /// work; [start] subscribes to the live stream.
 class BookmarksCubit extends Cubit<BookmarksState> {
-  BookmarksCubit(this._repo, {BookmarkPager? pager})
+  BookmarksCubit(this._repo, {BookmarkPager? pager, BookmarkCountSource? count})
     : _pager = pager,
+      _count = count,
       super(const BookmarksState.loading());
 
   /// Starts the route-scoped load; the constructor intentionally does no
@@ -30,6 +30,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
     } else {
       _pageSub = pager.watchFirstPage().listen(_onPage, onError: _onError);
     }
+    unawaited(_refreshCount());
   }
 
   /// Re-subscribes after a failure; [start]'s guard keeps a retry a no-op
@@ -45,6 +46,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
 
   final AyahSource _repo;
   final BookmarkPager? _pager;
+  final BookmarkCountSource? _count;
   StreamSubscription<List<BookmarkEntry>>? _sub;
   StreamSubscription<BookmarkPage>? _pageSub;
 
@@ -55,6 +57,9 @@ class BookmarksCubit extends Cubit<BookmarksState> {
   /// Older pages appended by [loadMore].
   final List<BookmarkEntry> _older = [];
   bool _olderHasMore = false;
+
+  /// The last exact count read; carried into every emitted state.
+  int? _total;
 
   /// Removes the bookmark of [ayahId]; a row that is already unbookmarked
   /// stays removed (the reader star keeps the toggle).
@@ -81,7 +86,32 @@ class BookmarksCubit extends Cubit<BookmarksState> {
     ];
     _older.removeWhere((entry) => entry.ayah.id == ayahId);
     _emit();
+    unawaited(_refreshCount());
     return true;
+  }
+
+  /// Reads the exact count when the cubit holds a count source; a failure is
+  /// logged and leaves the header without a total rather than failing the
+  /// screen.
+  Future<void> _refreshCount() async {
+    final source = _count;
+    if (source == null) return;
+    try {
+      final total = await source.bookmarkCount();
+      if (isClosed) return;
+      _total = total;
+      final current = state;
+      if (current is BookmarksReady) {
+        emit(current.copyWith(bookmarkCount: total));
+      }
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'bookmark count failed',
+        name: 'quran_yahdi/bookmarks',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// Appends the next older page; a no-op while there is none.
@@ -154,6 +184,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
         hasMore: _hasMore(),
         loadingMore: loadingMore,
         moreFailed: current is BookmarksReady && current.moreFailed,
+        bookmarkCount: _total,
       ),
     );
   }
@@ -171,6 +202,7 @@ class BookmarksCubit extends Cubit<BookmarksState> {
     emit(
       BookmarksState.ready(
         entries: entries.map((e) => e.ayah.toVerse()).toList(),
+        bookmarkCount: _total,
       ),
     );
   }

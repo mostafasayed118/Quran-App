@@ -1799,4 +1799,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get feelingsHeroSurah => 'الرعد';
+
+  @override
+  String qiblaDistanceKm(String km) {
+    return 'المسافة إلى الكعبة: $km كم';
+  }
+
+  @override
+  String get shareMonth => 'مشاركة الجدول';
+
+  @override
+  String get downloadedOnly => 'المنزّلة فقط';
+
+  @override
+  String get noDownloadedSurahs => 'لا توجد سور منزّلة لهذا القارئ';
+
+  @override
+  String get feelingsSearchHint => 'ابحث في آياتك المحفوظة…';
+
+  @override
+  String get feelingsSort => 'ترتيب';
+
+  @override
+  String get feelingsSortNewest => 'الأحدث أولًا';
+
+  @override
+  String get feelingsSortSurah => 'ترتيب المصحف';
+
+  @override
+  String bookmarksSummary(String ayahs, String folders) {
+    return 'آيات محفوظة: $ayahs · مجلدات: $folders';
+  }
+
+  @override
+  String bookmarksAyahCount(String ayahs) {
+    return 'آيات محفوظة: $ayahs';
+  }
 }

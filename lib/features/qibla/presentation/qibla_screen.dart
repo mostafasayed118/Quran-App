@@ -50,6 +50,29 @@ bool qiblaBodyShouldRebuild(QiblaState previous, QiblaState current) {
 /// How close the housing must be before the dial reports the qibla as reached.
 const double kQiblaToleranceDeg = 5;
 
+/// Great-circle distance from [c] to the Kaaba, in kilometres.
+///
+/// The Kaaba's coordinates are the ones the qibla bearing itself uses
+/// (21.4225 N, 39.8262 E); the earth radius is the mean WGS84 radius.
+double qiblaDistanceKm(CityCoordinates c) {
+  const kaabaLat = 21.4225;
+  const kaabaLng = 39.8262;
+  const earthRadiusKm = 6371.0088;
+
+  double radians(double degrees) => degrees * math.pi / 180;
+
+  final dLat = radians(c.latitude - kaabaLat);
+  final dLng = radians(c.longitude - kaabaLng);
+  final a =
+      math.sin(dLat / 2) * math.sin(dLat / 2) +
+      math.cos(radians(c.latitude)) *
+          math.cos(radians(kaabaLat)) *
+          math.sin(dLng / 2) *
+          math.sin(dLng / 2);
+  final h = a.clamp(0.0, 1.0);
+  return 2 * earthRadiusKm * math.asin(math.sqrt(h));
+}
+
 /// Signed shortest turn from the phone's top to the qibla, in (-180, 180].
 ///
 /// [dialAngleDeg] returns 0..360 for the arrow; comparing two values on that
@@ -197,6 +220,14 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     const SizedBox.shrink(),
                   const SizedBox(height: AppSpacing.md),
                   _DegreesLabel(bearing: bearing),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    loc.qiblaDistanceKm(
+                      loc.number(qiblaDistanceKm(city.coordinates).round()),
+                    ),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             );

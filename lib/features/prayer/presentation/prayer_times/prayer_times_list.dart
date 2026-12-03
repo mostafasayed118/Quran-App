@@ -77,6 +77,23 @@ class _TimesListState extends State<_TimesList> with WidgetsBindingObserver {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         _CityCard(city: widget.city),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.qibla),
+              icon: const Icon(Icons.explore_outlined),
+              label: Text(loc.qibla),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.azkar),
+              icon: const Icon(Icons.auto_stories_outlined),
+              label: Text(loc.azkar),
+            ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.md),
         // One panel, hairline-separated rows: seven separate elevated cards
         // made the list look like seven independent facts and pushed the last

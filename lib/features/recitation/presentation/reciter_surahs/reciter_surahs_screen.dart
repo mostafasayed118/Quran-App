@@ -27,8 +27,15 @@ import '../playback/playback_cubit.dart';
 import 'reciter_surahs_cubit.dart';
 import 'reciter_surahs_state.dart';
 
-class ReciterSurahsScreen extends StatelessWidget {
+class ReciterSurahsScreen extends StatefulWidget {
   const ReciterSurahsScreen({super.key});
+
+  @override
+  State<ReciterSurahsScreen> createState() => _ReciterSurahsScreenState();
+}
+
+class _ReciterSurahsScreenState extends State<ReciterSurahsScreen> {
+  bool _downloadedOnly = false;
 
   @override
   Widget build(BuildContext context) {
@@ -94,18 +101,60 @@ class ReciterSurahsScreen extends StatelessWidget {
                           )
                         : const SizedBox.shrink(),
                   ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                      0,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilterChip(
+                        label: Text(loc.downloadedOnly),
+                        selected: _downloadedOnly,
+                        onSelected: (selected) =>
+                            setState(() => _downloadedOnly = selected),
+                      ),
+                    ),
+                  ),
                   Expanded(
-                    child: ListView.builder(
-                      padding: EdgeInsets.only(bottom: appBottomInset(context)),
-                      itemCount: surahNumbers.length,
-                      itemBuilder: (context, i) {
-                        final n = surahNumbers[i];
-                        return _SurahDownloadRow(
-                          reciter: row,
-                          surahNumber: n,
-                          name:
-                              names[n] ?? loc.surahFallbackName(loc.number(n)),
-                          teaser: previews[n],
+                    child: BlocSelector<DownloadsCubit, DownloadsState, String>(
+                      selector: (state) => [
+                        for (final n in surahNumbers)
+                          if (state.items[downloadKey(row.id, n)]?.status ==
+                              DownloadStatus.done)
+                            '$n',
+                      ].join(','),
+                      builder: (context, doneKey) {
+                        final done = doneKey.isEmpty
+                            ? const <int>{}
+                            : doneKey.split(',').map(int.parse).toSet();
+                        final visible = _downloadedOnly
+                            ? [
+                                for (final n in surahNumbers)
+                                  if (done.contains(n)) n,
+                              ]
+                            : surahNumbers;
+                        if (visible.isEmpty) {
+                          return Center(child: Text(loc.noDownloadedSurahs));
+                        }
+                        return ListView.builder(
+                          padding: EdgeInsets.only(
+                            bottom: appBottomInset(context),
+                          ),
+                          itemCount: visible.length,
+                          itemBuilder: (context, i) {
+                            final n = visible[i];
+                            return _SurahDownloadRow(
+                              reciter: row,
+                              surahNumber: n,
+                              name:
+                                  names[n] ??
+                                  loc.surahFallbackName(loc.number(n)),
+                              teaser: previews[n],
+                            );
+                          },
                         );
                       },
                     ),

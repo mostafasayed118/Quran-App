@@ -1099,5 +1099,31 @@
       "juz": { "type": "int" }
     }
   },
-  "feelingsHeroSurah": "الرعد"
+  "feelingsHeroSurah": "الرعد",
+  "qiblaDistanceKm": "المسافة إلى الكعبة: {km} كم",
+  "@qiblaDistanceKm": {
+    "placeholders": {
+      "km": { "type": "String" }
+    }
+  },
+  "shareMonth": "مشاركة الجدول",
+  "downloadedOnly": "المنزّلة فقط",
+  "noDownloadedSurahs": "لا توجد سور منزّلة لهذا القارئ",
+  "feelingsSearchHint": "ابحث في آياتك المحفوظة…",
+  "feelingsSort": "ترتيب",
+  "feelingsSortNewest": "الأحدث أولًا",
+  "feelingsSortSurah": "ترتيب المصحف",
+  "bookmarksSummary": "آيات محفوظة: {ayahs} · مجلدات: {folders}",
+  "@bookmarksSummary": {
+    "placeholders": {
+      "ayahs": { "type": "String" },
+      "folders": { "type": "String" }
+    }
+  },
+  "bookmarksAyahCount": "آيات محفوظة: {ayahs}",
+  "@bookmarksAyahCount": {
+    "placeholders": {
+      "ayahs": { "type": "String" }
+    }
+  }
 }

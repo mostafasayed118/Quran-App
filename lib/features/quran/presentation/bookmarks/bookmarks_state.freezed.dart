@@ -123,11 +123,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Verse> entries,  int lastBookmarkId,  bool hasMore,  bool loadingMore,  bool moreFailed)?  ready,TResult Function()?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Verse> entries,  int lastBookmarkId,  bool hasMore,  bool loadingMore,  bool moreFailed,  int? bookmarkCount)?  ready,TResult Function()?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BookmarksLoading() when loading != null:
 return loading();case BookmarksReady() when ready != null:
-return ready(_that.entries,_that.lastBookmarkId,_that.hasMore,_that.loadingMore,_that.moreFailed);case BookmarksFailed() when failed != null:
+return ready(_that.entries,_that.lastBookmarkId,_that.hasMore,_that.loadingMore,_that.moreFailed,_that.bookmarkCount);case BookmarksFailed() when failed != null:
 return failed();case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return failed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Verse> entries,  int lastBookmarkId,  bool hasMore,  bool loadingMore,  bool moreFailed)  ready,required TResult Function()  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Verse> entries,  int lastBookmarkId,  bool hasMore,  bool loadingMore,  bool moreFailed,  int? bookmarkCount)  ready,required TResult Function()  failed,}) {final _that = this;
 switch (_that) {
 case BookmarksLoading():
 return loading();case BookmarksReady():
-return ready(_that.entries,_that.lastBookmarkId,_that.hasMore,_that.loadingMore,_that.moreFailed);case BookmarksFailed():
+return ready(_that.entries,_that.lastBookmarkId,_that.hasMore,_that.loadingMore,_that.moreFailed,_that.bookmarkCount);case BookmarksFailed():
 return failed();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return failed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Verse> entries,  int lastBookmarkId,  bool hasMore,  bool loadingMore,  bool moreFailed)?  ready,TResult? Function()?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Verse> entries,  int lastBookmarkId,  bool hasMore,  bool loadingMore,  bool moreFailed,  int? bookmarkCount)?  ready,TResult? Function()?  failed,}) {final _that = this;
 switch (_that) {
 case BookmarksLoading() when loading != null:
 return loading();case BookmarksReady() when ready != null:
-return ready(_that.entries,_that.lastBookmarkId,_that.hasMore,_that.loadingMore,_that.moreFailed);case BookmarksFailed() when failed != null:
+return ready(_that.entries,_that.lastBookmarkId,_that.hasMore,_that.loadingMore,_that.moreFailed,_that.bookmarkCount);case BookmarksFailed() when failed != null:
 return failed();case _:
   return null;
 
@@ -214,7 +214,7 @@ String toString() {
 
 
 class BookmarksReady implements BookmarksState {
-  const BookmarksReady({required  List<Verse> entries, this.lastBookmarkId = 0, this.hasMore = false, this.loadingMore = false, this.moreFailed = false}): _entries = entries;
+  const BookmarksReady({required  List<Verse> entries, this.lastBookmarkId = 0, this.hasMore = false, this.loadingMore = false, this.moreFailed = false, this.bookmarkCount}): _entries = entries;
   
 
  final  List<Verse> _entries;
@@ -228,6 +228,9 @@ class BookmarksReady implements BookmarksState {
 @JsonKey() final  bool hasMore;
 @JsonKey() final  bool loadingMore;
 @JsonKey() final  bool moreFailed;
+/// The exact stored bookmark count; null until a [BookmarkCountSource]
+/// answers, or forever when the cubit holds no count source.
+ final  int? bookmarkCount;
 
 /// Create a copy of BookmarksState
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +242,18 @@ $BookmarksReadyCopyWith<BookmarksReady> get copyWith => _$BookmarksReadyCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookmarksReady&&const DeepCollectionEquality().equals(other.entries, _entries)&&(identical(other.lastBookmarkId, lastBookmarkId) || other.lastBookmarkId == lastBookmarkId)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.loadingMore, loadingMore) || other.loadingMore == loadingMore)&&(identical(other.moreFailed, moreFailed) || other.moreFailed == moreFailed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookmarksReady&&const DeepCollectionEquality().equals(other.entries, _entries)&&(identical(other.lastBookmarkId, lastBookmarkId) || other.lastBookmarkId == lastBookmarkId)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.loadingMore, loadingMore) || other.loadingMore == loadingMore)&&(identical(other.moreFailed, moreFailed) || other.moreFailed == moreFailed)&&(identical(other.bookmarkCount, bookmarkCount) || other.bookmarkCount == bookmarkCount));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_entries),lastBookmarkId,hasMore,loadingMore,moreFailed);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_entries),lastBookmarkId,hasMore,loadingMore,moreFailed,bookmarkCount);
 }
 
 @override
 String toString() {
-    return 'BookmarksState.ready(entries: $entries, lastBookmarkId: $lastBookmarkId, hasMore: $hasMore, loadingMore: $loadingMore, moreFailed: $moreFailed)';
+    return 'BookmarksState.ready(entries: $entries, lastBookmarkId: $lastBookmarkId, hasMore: $hasMore, loadingMore: $loadingMore, moreFailed: $moreFailed, bookmarkCount: $bookmarkCount)';
 }
 
 
@@ -261,7 +264,7 @@ abstract mixin class $BookmarksReadyCopyWith<$Res> implements $BookmarksStateCop
   factory $BookmarksReadyCopyWith(BookmarksReady value, $Res Function(BookmarksReady) _then) = _$BookmarksReadyCopyWithImpl;
 @useResult
 $Res call({
- List<Verse> entries, int lastBookmarkId, bool hasMore, bool loadingMore, bool moreFailed
+ List<Verse> entries, int lastBookmarkId, bool hasMore, bool loadingMore, bool moreFailed, int? bookmarkCount
 });
 
 
@@ -278,14 +281,15 @@ class _$BookmarksReadyCopyWithImpl<$Res>
 
 /// Create a copy of BookmarksState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? entries = null,Object? lastBookmarkId = null,Object? hasMore = null,Object? loadingMore = null,Object? moreFailed = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? entries = null,Object? lastBookmarkId = null,Object? hasMore = null,Object? loadingMore = null,Object? moreFailed = null,Object? bookmarkCount = freezed,}) {
   return _then(BookmarksReady(
 entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
 as List<Verse>,lastBookmarkId: null == lastBookmarkId ? _self.lastBookmarkId : lastBookmarkId // ignore: cast_nullable_to_non_nullable
 as int,hasMore: null == hasMore ? _self.hasMore : hasMore // ignore: cast_nullable_to_non_nullable
 as bool,loadingMore: null == loadingMore ? _self.loadingMore : loadingMore // ignore: cast_nullable_to_non_nullable
 as bool,moreFailed: null == moreFailed ? _self.moreFailed : moreFailed // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,bookmarkCount: freezed == bookmarkCount ? _self.bookmarkCount : bookmarkCount // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

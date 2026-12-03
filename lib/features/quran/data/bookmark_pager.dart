@@ -38,3 +38,13 @@ abstract class BookmarkPager {
     int limit = kBookmarkPageSize,
   });
 }
+
+/// An exact count of the stored bookmarks.
+///
+/// Opt-in for the same reason as [BookmarkPager]: the paged list only knows
+/// its loaded window, so a header count needs one COUNT query. A caller that
+/// does not hold this port simply shows no count.
+abstract class BookmarkCountSource {
+  /// The number of stored bookmarks.
+  Future<int> bookmarkCount();
+}

@@ -233,6 +233,7 @@ abstract final class AppRouter {
               createBookmarks: () => BookmarksCubit(
                 getIt<AyahRepository>(),
                 pager: getIt<AyahRepository>(),
+                count: getIt<AyahRepository>(),
               ),
             ),
           ),

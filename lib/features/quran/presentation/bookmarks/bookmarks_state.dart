@@ -14,6 +14,10 @@ sealed class BookmarksState with _$BookmarksState {
     @Default(false) bool hasMore,
     @Default(false) bool loadingMore,
     @Default(false) bool moreFailed,
+
+    /// The exact stored bookmark count; null until a [BookmarkCountSource]
+    /// answers, or forever when the cubit holds no count source.
+    int? bookmarkCount,
   }) = BookmarksReady;
 
   const factory BookmarksState.failed() = BookmarksFailed;

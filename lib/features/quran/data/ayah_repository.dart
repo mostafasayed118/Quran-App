@@ -12,7 +12,8 @@ export 'bookmark_pager.dart'
     show BookmarkEntry, BookmarkPage, BookmarkPager, kBookmarkPageSize;
 
 /// Reads ayahs and bookmarks from the local database.
-class AyahRepository implements AyahSource, BookmarkPager, AyahBatchLookup {
+class AyahRepository
+    implements AyahSource, BookmarkPager, AyahBatchLookup, BookmarkCountSource {
   AyahRepository(this._db, {BookmarkMetaSource? meta, int? maxSqlVariables})
     : _meta = meta,
       _maxSqlVariables = maxSqlVariables ?? kMaxSqlVariables;
@@ -163,6 +164,13 @@ class AyahRepository implements AyahSource, BookmarkPager, AyahBatchLookup {
   }) async {
     final rows = await _olderPageQuery(beforeBookmarkId, limit).get();
     return _toPage(rows, limit);
+  }
+
+  @override
+  Future<int> bookmarkCount() async {
+    final count = _db.bookmarks.id.count();
+    final query = _db.selectOnly(_db.bookmarks)..addColumns([count]);
+    return (await query.getSingle()).read(count) ?? 0;
   }
 
   JoinedSelectStatement<HasResultSet, dynamic> _firstPageQuery(int limit) =>

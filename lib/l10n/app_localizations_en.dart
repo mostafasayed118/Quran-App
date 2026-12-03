@@ -1812,4 +1812,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feelingsHeroSurah => 'Ar-Ra\'d';
+
+  @override
+  String qiblaDistanceKm(String km) {
+    return 'Distance to the Kaaba: $km km';
+  }
+
+  @override
+  String get shareMonth => 'Share timetable';
+
+  @override
+  String get downloadedOnly => 'Downloaded only';
+
+  @override
+  String get noDownloadedSurahs => 'No downloaded surahs for this reciter';
+
+  @override
+  String get feelingsSearchHint => 'Search your saved verses…';
+
+  @override
+  String get feelingsSort => 'Sort';
+
+  @override
+  String get feelingsSortNewest => 'Newest first';
+
+  @override
+  String get feelingsSortSurah => 'Mushaf order';
+
+  @override
+  String bookmarksSummary(String ayahs, String folders) {
+    return 'Saved verses: $ayahs · Folders: $folders';
+  }
+
+  @override
+  String bookmarksAyahCount(String ayahs) {
+    return 'Saved verses: $ayahs';
+  }
 }

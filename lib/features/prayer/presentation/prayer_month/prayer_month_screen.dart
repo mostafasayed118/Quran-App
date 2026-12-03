@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/domain/city.dart';
 import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/l10n/prayer_names.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -29,6 +31,11 @@ class PrayerMonthScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(loc.monthlyTimetable),
         actions: [
+          IconButton(
+            tooltip: loc.shareMonth,
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => _shareMonth(context),
+          ),
           IconButton(
             tooltip: loc.previousMonth,
             icon: Icon(pagerChevronFor(next: false)),
@@ -66,6 +73,61 @@ class PrayerMonthScreen extends StatelessWidget {
       ),
     );
   }
+
+  Future<void> _shareMonth(BuildContext context) async {
+    final state = context.read<PrayerMonthCubit>().state;
+    if (state is! PrayerMonthReady ||
+        state.city == null ||
+        state.days.isEmpty) {
+      return;
+    }
+    final loc = AppLocalizations.of(context);
+    final material = MaterialLocalizations.of(context);
+    await SharePlus.instance.share(
+      ShareParams(
+        text: monthTimetableText(
+          loc: loc,
+          material: material,
+          cityName: cityDisplayName(state.city!, loc.localeName),
+          year: state.year,
+          month: state.month,
+          days: state.days,
+          timezone: state.city!.timezone,
+        ),
+      ),
+    );
+  }
+}
+
+/// The month as plain text, for the share sheet.
+///
+/// Pure so the timetable formatting is testable without the platform share
+/// channel; the screen only supplies the localized month, city and days.
+@visibleForTesting
+String monthTimetableText({
+  required AppLocalizations loc,
+  required MaterialLocalizations material,
+  required String cityName,
+  required int year,
+  required int month,
+  required List<PrayerMonthDay> days,
+  String? timezone,
+}) {
+  final buffer = StringBuffer()
+    ..writeln(loc.monthlyTimetable)
+    ..writeln('$cityName — ${material.formatMonthYear(DateTime(year, month))}')
+    ..writeln();
+  for (final day in days) {
+    buffer.writeln(material.formatMediumDate(day.date));
+    for (final prayer in day.prayers) {
+      buffer.writeln(
+        '${prayer.name.label(loc)} '
+        '${formatHm(cityWallClock(prayer.time, timezone), arabicIndic: loc.usesArabicIndicDigits)}',
+      );
+    }
+    buffer.writeln();
+  }
+  return buffer.toString().trimRight();
 }
 
 class _MonthList extends StatelessWidget {

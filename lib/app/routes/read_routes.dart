@@ -134,6 +134,7 @@ List<RouteBase> _bookmarkRoutes() => [
         create: () => BookmarksCubit(
           getIt<AyahRepository>(),
           pager: getIt<AyahRepository>(),
+          count: getIt<AyahRepository>(),
         ),
         identity: AppRoutes.bookmarks,
         start: (cubit) => cubit.start(),

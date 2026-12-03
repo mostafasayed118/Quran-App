@@ -3270,6 +3270,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الرعد'**
   String get feelingsHeroSurah;
+
+  /// No description provided for @qiblaDistanceKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة إلى الكعبة: {km} كم'**
+  String qiblaDistanceKm(String km);
+
+  /// No description provided for @shareMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الجدول'**
+  String get shareMonth;
+
+  /// No description provided for @downloadedOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنزّلة فقط'**
+  String get downloadedOnly;
+
+  /// No description provided for @noDownloadedSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سور منزّلة لهذا القارئ'**
+  String get noDownloadedSurahs;
+
+  /// No description provided for @feelingsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في آياتك المحفوظة…'**
+  String get feelingsSearchHint;
+
+  /// No description provided for @feelingsSort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب'**
+  String get feelingsSort;
+
+  /// No description provided for @feelingsSortNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث أولًا'**
+  String get feelingsSortNewest;
+
+  /// No description provided for @feelingsSortSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب المصحف'**
+  String get feelingsSortSurah;
+
+  /// No description provided for @bookmarksSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات محفوظة: {ayahs} · مجلدات: {folders}'**
+  String bookmarksSummary(String ayahs, String folders);
+
+  /// No description provided for @bookmarksAyahCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات محفوظة: {ayahs}'**
+  String bookmarksAyahCount(String ayahs);
 }
 
 class _AppLocalizationsDelegate
