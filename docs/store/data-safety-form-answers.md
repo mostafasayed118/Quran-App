@@ -4,7 +4,7 @@
 > permission census of the codebase. Evidence-or-silence rule: every answer below cites its
 > source fact. Anything not citable would be flagged `OPEN-FOR-OWNER` — there are none.
 
-Last updated: 2026-11-12 (versionCode record corrected; no data-flow change) · App: Quran Yahdi (`com.mostafasayed.quranyahdi`) · v1.0.0+4 (versionCode `4`; the `2004` seen on split APKs is Flutter's per-ABI offset)
+Last updated: 2026-12-04 (versionCode record refreshed for the store build; no data-flow change) · App: Quran Yahdi (`com.mostafasayed.quranyahdi`) · v1.0.0+9 (versionCode `9`; split APKs carry Flutter's per-ABI offset, e.g. `2009` on arm64)
 
 ## 1. Permission census (run live against the code)
 

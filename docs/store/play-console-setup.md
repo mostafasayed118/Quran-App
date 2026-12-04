@@ -12,8 +12,8 @@ Last updated: 2026-12-03 · Android only for this submission (no iOS/web listing
 | Field | Value | Source |
 |---|---|---|
 | Package name | `com.mostafasayed.quranyahdi` | `android/app/build.gradle:49` |
-| Version name | `1.0.0` | `pubspec.yaml` (`version: 1.0.0+4`) |
-| Version code | `4` | `pubspec.yaml` (`version: 1.0.0+4`) — exceeds the `+3` build whether or not it was uploaded; a higher code is always accepted |
+| Version name | `1.0.0` | `pubspec.yaml` (`version: 1.0.0+9`) |
+| Version code | `9` | `pubspec.yaml` (`version: 1.0.0+9`) — exceeds the locally installed `2008` arm64 split (base `8` + ABI offset) and every earlier build; a higher code is always accepted |
 | minSdk | `24` | `docs/campaign-ledger.md:878` |
 | targetSdk | `36` | `docs/campaign-ledger.md:878` |
 | Release AAB path | `build/app/outputs/bundle/release/app-release.aab` | Gradle output |
@@ -118,14 +118,14 @@ All licensing items are `OPEN-FOR-OWNER` — recorded in `docs/store/licensing-m
 
 > **Distribution model decided (2026-12-03):** the app ships **free and ad-free**, with no
 > IAP or subscriptions (`docs/decisions/2026-12-03-distribution-model.md`). This satisfies
-> the non-commercial prong of rows 1 and 3; the written redistribution / attribution terms
+> the non-commercial prong of items 1 and 3; the written redistribution / attribution terms
 > below remain open.
 
-| # | Blocker (source: `licensing-matrix.md` → OPEN-FOR-OWNER) | Verified status (2026-10-24) |
+| # | Blocker (source: `licensing-matrix.md` → OPEN-FOR-OWNER) | Verified status (2026-12-04) |
 |---|---|---|
-| 1 | `HafsSmart_08.ttf` + `me_quran.ttf` mushaf font licenses | **AMBER** — HafsSmart EULA permits use/copy/distribute (shipped in-app + attribution); `me_quran` is non-commercial only |
-| 2 | quranenc.com text terms for `ara-sirajtafseer` | **AMBER** — republish allowed with attribution, version, no modification; prove the edition |
-| 3 | Saheeh International `eng-safiurrahmanalm` publisher terms | **AMBER** — Tanzil: non-commercial only; replaced in the app catalog by Pickthall (`eng-mohammedmarmadu`) on 2026-10-24, same Tanzil clause |
+| 1 | `HafsSmart_08.ttf` + `me_quran.ttf` mushaf font licenses | **AMBER** — HafsSmart EULA permits use/copy/distribute (shipped in-app + attribution); `me_quran` is non-commercial only, and the app is free/ad-free. Owner sign-off remains |
+| 2 | quranenc.com text terms for `ara-sirajtafseer` | **AMBER** — republish allowed with attribution, version and no modification. Edition source re-confirmed from the pinned listing (`https://quranenc.com`); attribution + pinned version now ship on the in-app Licenses screen and in `PRIVACY.md`. Owner sign-off remains |
+| 3 | Saheeh International `eng-safiurrahmanalm` publisher terms | **AMBER** — Tanzil: non-commercial only; replaced in the app catalog by Pickthall (`eng-mohammedmarmadu`) on 2026-10-24, same Tanzil clause (satisfied while free/ad-free) |
 | 4 | The Clear Quran `eng-mustafakhattabg` | **RED** — publisher requires prior written consent for any reproduction |
 | 5 | Bukhari EN translator license for `eng-bukhari` | **RED** — no license grant (Muhsin Khan; upstream `source` empty) |
 | 6 | Tafsir data provenance for the `spa5k/tafsir_api` packs | **RED** — QF terms require a commercial license for content packages |
