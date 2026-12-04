@@ -1939,6 +1939,12 @@ abstract class AppLocalizations {
   /// **'المختصر في التفسير (سِراج) — QuranEnc.com، بدون تعديل'**
   String get licensesSiraj;
 
+  /// No description provided for @licensesSirajVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار المثبّت المنشور: 47ca096b0976443ba2eab2e45cdf0fb4096a2610'**
+  String get licensesSirajVersion;
+
   /// No description provided for @licensesPickthall.
   ///
   /// In ar, this message translates to:

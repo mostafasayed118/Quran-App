@@ -1050,6 +1050,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'At-Tafsir Al-Mukhtasar (Siraj) — QuranEnc.com, unmodified';
 
   @override
+  String get licensesSirajVersion =>
+      'Published pinned version: 47ca096b0976443ba2eab2e45cdf0fb4096a2610';
+
+  @override
   String get licensesPickthall =>
       'Pickthall translation (1930) — public domain';
 

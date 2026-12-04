@@ -1048,6 +1048,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'المختصر في التفسير (سِراج) — QuranEnc.com، بدون تعديل';
 
   @override
+  String get licensesSirajVersion =>
+      'الإصدار المثبّت المنشور: 47ca096b0976443ba2eab2e45cdf0fb4096a2610';
+
+  @override
   String get licensesPickthall => 'ترجمة بيكثال (1930) — ملك عام';
 
   @override

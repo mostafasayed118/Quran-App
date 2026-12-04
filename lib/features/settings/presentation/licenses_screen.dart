@@ -48,7 +48,11 @@ class LicensesScreen extends StatelessWidget {
               action: loc.licensesTanzilTerms,
               asset: _tanzilTerms,
             ),
-            _InfoTile(icon: Icons.translate_outlined, text: loc.licensesSiraj),
+            _InfoTile(
+              icon: Icons.translate_outlined,
+              text: loc.licensesSiraj,
+              subtitle: loc.licensesSirajVersion,
+            ),
             _InfoTile(
               icon: Icons.translate_outlined,
               text: loc.licensesPickthall,
@@ -114,16 +118,23 @@ class LicensesScreen extends StatelessWidget {
 }
 
 class _InfoTile extends StatelessWidget {
-  const _InfoTile({required this.icon, required this.text});
+  const _InfoTile({required this.icon, required this.text, this.subtitle});
 
   final IconData icon;
   final String text;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon),
       title: Text(text, style: const TextStyle(fontSize: AppType.body)),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: const TextStyle(fontSize: AppType.caption),
+            ),
     );
   }
 }

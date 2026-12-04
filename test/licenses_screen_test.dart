@@ -46,6 +46,8 @@ void main() {
     await pumpTallLicenses(tester);
     expect(find.text('التراخيص والمصادر'), findsOneWidget);
     expect(find.textContaining('QuranEnc.com'), findsOneWidget);
+    // quranenc's terms require the republished version to be named in-app.
+    expect(find.textContaining('47ca096b0976'), findsOneWidget);
     expect(find.textContaining('بيكثال'), findsOneWidget);
     expect(find.textContaining('mp3quran.net'), findsOneWidget);
     expect(find.textContaining('KFGQPC'), findsOneWidget);

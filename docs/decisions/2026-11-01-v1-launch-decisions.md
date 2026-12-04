@@ -65,3 +65,17 @@ been a false claim. The v1.1 groundwork is now paid and the switch exists:
 
 Arabic remains the default for a fresh install. The EN ARB stays a full mirror of the AR
 template (285 keys each, no drift), so a new string still needs both sides.
+
+## Amendment 2026-12-04 — licensing matrix drift
+
+- **D4's "Seven `OPEN-FOR-OWNER` rows" is historical.** The live matrix
+  (`docs/store/licensing-matrix.md`) now carries 8 rows; six of them were RED/UNVERIFIED
+  packs and were **withdrawn from the catalog on 2026-10-24** (catalog v1.2 ships 3:
+  `ara-sirajtafseer`, `eng-mohammedmarmadu`, `ara-bukhari`).
+- **Owner rows that still touch shipped assets:** 1 (HafsSmart + me_quran fonts), 2
+  (quranenc terms for `ara-sirajtafseer`), 3 (Tanzil non-commercial clause inherited by
+  Pickthall), 7 (mp3quran streaming). Rows 4–6 and 8 describe withdrawn packs and are
+  history-only.
+- **Distribution model:** the app and web ship free and ad-free
+  (`docs/decisions/2026-12-03-distribution-model.md`), which satisfies the non-commercial
+  prong of rows 2/3 but does not replace the written redistribution/attribution terms.
