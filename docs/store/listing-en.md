@@ -73,6 +73,8 @@ Privacy matters: no accounts, no ads, no tracking, no data collection — everyt
 ## Screenshot checklist — captured candidates
 
 > REL-1 status (updated 2026-11-12): all 11 captures **are committed** at `docs/store/screenshots/` at **1080×2160**, re-shot from the signed `1.0.0+4` release build (universal APK, `x86_64` on an Android 16 / API 36 emulator at 1080×2160 @ 420 dpi). Re-capture only if the UI changes.
+>
+> 2026-12-04 update: only `07` and `08` were re-shot, from the signed `1.0.0+9` build (`x86_64` split on the same emulator at 1080×2160 @ 420) — the UI moved under them: the qibla/azkar shortcut pills on the prayer-times screen and the “distance to the Kaaba” line on the qibla screen. The other nine captures stay from `1.0.0+4`; their UI did not change.
 
 - [x] `01-home.png` — Home: next-prayer hero + continue reading + feature grid (most important — first slot)
 - [x] `02-index.png` — Surah index with search field
@@ -80,8 +82,8 @@ Privacy matters: no accounts, no ads, no tracking, no data collection — everyt
 - [x] `04-mushaf.png` — Paginated Mushaf mode with the page indicator
 - [x] `05-ayah-sheet.png` — Ayah sheet: only the panes whose pack is installed (translation/tafsir), and no bookmark control — bookmarks live on the reader's ayah row.
 - [x] `06-recitation.png` — Reciters catalog with the featured section on top
-- [x] `07-prayer-times.png` — Prayer times for a chosen city
-- [x] `08-qibla.png` — Live Qibla compass
+- [x] `07-prayer-times.png` — Prayer times for a chosen city, with the qibla/azkar shortcuts
+- [x] `08-qibla.png` — Live Qibla compass, with the distance to the Kaaba
 - [x] `09-azkar.png` — Azkar screen with counters
 - [x] `10-tracker.png` — Worship tracker
 - [x] `11-settings.png` — Settings (dark mode on in a second capture, if possible)

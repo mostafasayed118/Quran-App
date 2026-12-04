@@ -1914,3 +1914,14 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Gates:** `flutter analyze` 0; full `flutter test` **2064 passed / 0 failed**.
 - **Observed, not fixed (pre-existing Q43 behaviour, outside this diff):** the feelings picker's `N آيات` button keeps the count read on `start()` — after saving a verse and returning it still showed `1` while 2 were saved.
 - **Still owner-gated:** licensing sign-offs (rows 1, 2, 3, 7 plus `ara-bukhari` provenance), every Play Console step, the Play App Signing fingerprint in `assetlinks.json`, `version.json` publishing, and the 07/08 screenshot re-shoot at 1080×2160.
+
+### 2026-12-04 (store re-shoot — 07/08 from the signed `+9` build)
+
+- **Why:** the W5-A UI moved under the two committed captures — the prayer-times screen gained the qibla/azkar shortcut pills and the qibla screen gained the `المسافة إلى الكعبة: … كم` line. The other nine captures still match their screens, so they stay from `1.0.0+4`.
+- **Provenance:** signed `1.0.0+9` x86_64 split (`app-x86_64-release.apk`, versionCode `4009`, owner cert `DB:7F:FE:…:46:85`) installed on the `A16_API36` Android 16 / API 36 x86_64 emulator; `wm size 1080x2160` @ 420 dpi, 3-button navigation, light theme, SystemUI demo mode for the status bar (clock + battery only, notifications hidden).
+- **07 state:** Cairo selected; Maghrib is the next prayer with its in-row countdown; the qibla/azkar pills sit above the times card.
+- **08 state:** Cairo, aligned (`أنت تواجه القبلة`), `١٣٦` → `١٢٨٧ كم`; the heading is the emulator magnetometer overridden to the Cairo→Kaaba bearing (`adb emu sensor set magnetic-field -33.3:-34.5:-30.0`), so the dial renders the aligned state instead of a turn hint. 136° is the true great-circle bearing from `٣٠.٠٤٤° N, ٣١.٢٣٥° E`.
+- **Files:** `docs/store/screenshots/07-prayer-times.png` (83,066 B) · `08-qibla.png` (75,327 B), both **1080×2160** 24-bit PNG with no alpha. The superseded files remain reachable in git history.
+- **Docs:** `docs/store/listing-ar.md` / `listing-en.md` REL-1 notes now record that only 07/08 moved to `+9`; their checklist lines name the new UI facts.
+- **Gates:** docs + PNG only — no Dart change. `flutter test` **2064 passed / 0 failed** and `flutter analyze` 0 at `c6a17b7b`, the same code these captures were taken from.
+- **Not pushed:** awaiting the owner GO for the push window (the three commits `9acdb187` / `519c5639` / `c6a17b7b` plus this capture commit).
