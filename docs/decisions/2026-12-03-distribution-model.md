@@ -1,6 +1,6 @@
 # Distribution model — free and ad-free (2026-12-03)
 
-> **Status:** owner decision, standing for the current Android release line (`1.0.0+4`)
+> **Status:** owner decision, standing for the current Android release line (`1.0.0+9`)
 > and the `quranyahdi.pages.dev` web companion.
 > **Scope:** product distribution terms only. It does not approve a Play upload, a commit,
 > or a push, and it does not replace any written permission listed in
