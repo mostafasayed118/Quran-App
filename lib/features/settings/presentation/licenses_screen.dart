@@ -131,10 +131,7 @@ class _InfoTile extends StatelessWidget {
       title: Text(text, style: const TextStyle(fontSize: AppType.body)),
       subtitle: subtitle == null
           ? null
-          : Text(
-              subtitle!,
-              style: const TextStyle(fontSize: AppType.caption),
-            ),
+          : Text(subtitle!, style: const TextStyle(fontSize: AppType.caption)),
     );
   }
 }
