@@ -1925,3 +1925,11 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Docs:** `docs/store/listing-ar.md` / `listing-en.md` REL-1 notes now record that only 07/08 moved to `+9`; their checklist lines name the new UI facts.
 - **Gates:** docs + PNG only — no Dart change. `flutter test` **2064 passed / 0 failed** and `flutter analyze` 0 at `c6a17b7b`, the same code these captures were taken from.
 - **Not pushed:** awaiting the owner GO for the push window (the three commits `9acdb187` / `519c5639` / `c6a17b7b` plus this capture commit).
+
+### 2026-12-04 (push window closed — `dbe0aa47` + format fix `19199f85`)
+
+- **Pushed:** `10726dca..dbe0aa47` — the four commits (licensing fix, `+9` bump, artifact record, 07/08 re-shoot) — then `dbe0aa47..19199f85` (`style(licenses): dart format the licenses screen`). Both pushes verified with `git ls-remote`.
+- **CI on `dbe0aa47`:** `web-gates` success · `db-drift` success · `ci` **failure** at the `analyze-test` format gate — `dart format --set-exit-if-changed` found `lib/features/settings/presentation/licenses_screen.dart` (one `Text(...)` call left split across lines). `flutter analyze` and the tests were green; the format gate itself was the missed local gate for that commit.
+- **Fix:** the formatter's own output on that single call (1 insertion / 4 deletions, whitespace only); `flutter analyze` 0; `licenses_screen_test` 5/5; the local format re-check is idempotent (0 changed).
+- **CI on `19199f85`:** `ci` **success** (run `47532861994`); `web-gates` and `db-drift` keep their green from `dbe0aa47` — the fix touches no web or SQL file.
+- **Final remote:** `origin/main` = `19199f85`; local == remote; tree clean except the expected untracked `docs/internal/` and `docs/previews/`.
