@@ -1933,3 +1933,16 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Fix:** the formatter's own output on that single call (1 insertion / 4 deletions, whitespace only); `flutter analyze` 0; `licenses_screen_test` 5/5; the local format re-check is idempotent (0 changed).
 - **CI on `19199f85`:** `ci` **success** (run `47532861994`); `web-gates` and `db-drift` keep their green from `dbe0aa47` — the fix touches no web or SQL file.
 - **Final remote:** `origin/main` = `19199f85`; local == remote; tree clean except the expected untracked `docs/internal/` and `docs/previews/`.
+
+### 2026-12-06 (feelings saved-count fix — PR #93)
+
+- **Defect (closes the 2026-12-04 observation):** the feelings hub (Q43) read `savedVerseCount` once via `watchSaved().first`; a verse saved from the detail screen left the hub count stale until the route was re-entered.
+- **Fix:** `FeelingsCubit` keeps a live `watchSaved()` subscription, updates `FeelingsReady.savedVerseCount` in place, cancels on `close()`, and resubscribes on retry after a watch error. `start()` still completes after the first emission, so the existing screen contract is unchanged.
+- **Tests:** new `test/feelings_saved_count_live_test.dart` — live count `2 → 3`, and error → retry. RED before the fix (`Expected: <3> Actual: <2>`). No existing test edited; full suite **2066 passed / 0 failed** (baseline 2064 + 2 new).
+- **Gates at `3df8c36d`:** `dart format --output=none --set-exit-if-changed lib test` 0 changed · `flutter analyze` no issues · full `flutter test` 2066/0.
+- **Landed:** PR #93 `state=MERGED` by **fast-forward** (`a7c1c522..3df8c36d`); `mergeCommit = 3df8c36d`; one commit, 2 files, +162/−15; no dependency, l10n, or generated-file change.
+- **CI on the PR tip:** the first `integration-test` attempt was an infrastructure flake (the emulator died mid-run: `adb: device offline`, then `device 'emulator-5554' not found`; the azkar journey had passed); rerun **pass 9m29s**. `analyze-test` pass 9m51s · Cloudflare Pages pass · Sourcery pass · CodeSnif / release-artifact skipped by design.
+- **CI on `main`** (`3df8c36d`, run `47716964613`): **success** — analyze-test 9m37s · integration-test 10m37s · release-artifact 9m20s (APK split-per-abi + AAB uploaded). `web-gates` / `db-drift` did not trigger (path-filtered; no web or SQL change).
+- **Branch:** `wave/feelings-live-saved-count` deleted on both sides after the merge.
+- **Local state:** `main` == `origin/main` == `3df8c36d`; unpushed 0; debris untouched (`M docs/store/licensing-matrix.md`, `?? docs/store/licensing-signoff-2026-12-05.md`, `?? docs/internal/`, `?? docs/previews/`).
+- **Still owner-gated:** unchanged — licensing sign-offs (rows 1/2/3/7 plus `ara-bukhari` provenance), every Play Console step, the Play App Signing fingerprint in `assetlinks.json`, `version.json` publishing, and the iOS build.
