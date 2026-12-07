@@ -121,7 +121,8 @@ class _SavedVersesScreenState extends State<SavedVersesScreen> {
                     final ref = row.ref;
                     final label = ref == null
                         ? name
-                        : '$name · ${ref.surahId}:${ref.numberInSurah}';
+                        : '$name · ${loc.number(ref.surahId)}:'
+                              '${loc.number(ref.numberInSurah)}';
                     return ListTile(
                       title: Text(
                         label,

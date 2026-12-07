@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:drift/drift.dart';
 
 import '../../../core/db/app_database.dart';
@@ -164,15 +166,34 @@ class _SearchPlan {
 /// The signature is the normalized token list: the same tokens produce the
 /// same `WHERE` clause, and the `ayah_search` index is static content (built
 /// with the shipped DB), so a page-2 request cannot see a different total.
+/// A small LRU of exact search totals.
+///
+/// Paging re-runs the same query with the same tokens, and backspacing then
+/// retyping is common, so more than one signature is worth keeping. The total
+/// is a property of the static index, so an evicted entry is only a re-scan.
 class SearchTotalCache {
-  ({String signature, int total})? _entry;
+  SearchTotalCache({this.maxEntries = 8});
+
+  /// How many signatures are remembered; the least recently used is evicted.
+  final int maxEntries;
+
+  final LinkedHashMap<String, int> _entries = LinkedHashMap<String, int>();
 
   /// The remembered total for [signature], or null when it was not scanned.
-  int? lookup(String signature) =>
-      _entry?.signature == signature ? _entry!.total : null;
+  /// A hit marks the entry as most recently used.
+  int? lookup(String signature) {
+    final total = _entries.remove(signature);
+    if (total == null) return null;
+    _entries[signature] = total;
+    return total;
+  }
 
   /// Remembers [total] as the answer for [signature].
   void store(String signature, int total) {
-    _entry = (signature: signature, total: total);
+    _entries.remove(signature);
+    _entries[signature] = total;
+    while (_entries.length > maxEntries) {
+      _entries.remove(_entries.keys.first);
+    }
   }
 }

@@ -65,9 +65,16 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect((cubit.state as QiblaReady).heading, closeTo(92.55, 1e-9));
 
+      // The smoothed value (≈93.285) rounds to the shown degree (93), so the
+      // dial is not rebuilt; the filter itself kept running.
       heading.add(95);
       await Future<void>.delayed(Duration.zero);
-      expect((cubit.state as QiblaReady).heading, closeTo(93.285, 1e-9));
+      expect((cubit.state as QiblaReady).heading, closeTo(92.55, 1e-9));
+
+      // A real turn still crosses the degree and emits the snapped value.
+      heading.add(130);
+      await Future<void>.delayed(Duration.zero);
+      expect((cubit.state as QiblaReady).heading, 130);
     },
   );
 

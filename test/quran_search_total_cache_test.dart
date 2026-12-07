@@ -58,13 +58,27 @@ void main() {
       expect(cache.lookup('الزكاة'), isNull);
     });
 
-    test('storing a new signature replaces the entry', () {
+    test('storing a new signature keeps the older entry (LRU)', () {
       final cache = SearchTotalCache()
         ..store('الصلاة', 12)
         ..store('الزكاة', 3);
 
       expect(cache.lookup('الزكاة'), 3);
-      expect(cache.lookup('الصلاة'), isNull);
+      expect(cache.lookup('الصلاة'), 12);
+    });
+
+    test('the least recently used signature is evicted at capacity', () {
+      final cache = SearchTotalCache(maxEntries: 2)
+        ..store('a', 1)
+        ..store('b', 2);
+
+      // Touching 'a' makes 'b' the eviction victim.
+      expect(cache.lookup('a'), 1);
+      cache.store('c', 3);
+
+      expect(cache.lookup('b'), isNull);
+      expect(cache.lookup('a'), 1);
+      expect(cache.lookup('c'), 3);
     });
   });
 

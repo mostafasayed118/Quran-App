@@ -1946,3 +1946,10 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Branch:** `wave/feelings-live-saved-count` deleted on both sides after the merge.
 - **Local state:** `main` == `origin/main` == `3df8c36d`; unpushed 0; debris untouched (`M docs/store/licensing-matrix.md`, `?? docs/store/licensing-signoff-2026-12-05.md`, `?? docs/internal/`, `?? docs/previews/`).
 - **Still owner-gated:** unchanged — licensing sign-offs (rows 1/2/3/7 plus `ara-bukhari` provenance), every Play Console step, the Play App Signing fingerprint in `assetlinks.json`, `version.json` publishing, and the iOS build.
+
+### 2026-12-07 (frozen-test rulings during the audit-remediation pairing)
+
+- **Owner ruling («go», 2026-12-07):** three Class A surfaces were migrated because the audit fixes change what they pin. No assertion was weakened; each was re-pointed at the new behaviour.
+- **F03 digits:** `test/features/feelings/saved_verses_batch_test.dart` (`'قلق · 13:28'` → `'قلق · ١٣:٢٨'`) and `test/saved_verses_search_sort_test.dart` (every `surah:ayah` label now Arabic-Indic under `ar`). The saved-verse title now goes through `loc.number`, matching the already-Arabic-Indic date.
+- **F34 search-total LRU:** `test/quran_search_total_cache_test.dart` — "storing a new signature replaces the entry" (asserted `lookup('الصلاة')` is null after a second store) became "keeps the older entry (LRU)" plus an eviction-at-capacity case. `SearchTotalCache` now holds 8 signatures.
+- **F38 qibla emission gate:** `test/qibla_heading_smoothing_test.dart` — the third identical magnetometer sample used to assert a new state at 93.285; it now asserts no rebuild while the rounded degree is unchanged, and a real turn (130°) still emits.

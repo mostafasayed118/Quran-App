@@ -111,21 +111,21 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'قلق');
     await settle(tester);
-    expect(find.text('قلق · 13:28'), findsOneWidget);
-    expect(find.text('قلق · 2:1'), findsOneWidget);
-    expect(find.text('حزن · 65:2'), findsNothing);
+    expect(find.text('قلق · ١٣:٢٨'), findsOneWidget);
+    expect(find.text('قلق · ٢:١'), findsOneWidget);
+    expect(find.text('حزن · ٦٥:٢'), findsNothing);
 
     // Diacritics in the stored Uthmani text must not defeat the query.
     await tester.enterText(find.byType(TextField), 'الرحمن');
     await settle(tester);
-    expect(find.text('قلق · 13:28'), findsOneWidget);
-    expect(find.text('قلق · 2:1'), findsNothing);
+    expect(find.text('قلق · ١٣:٢٨'), findsOneWidget);
+    expect(find.text('قلق · ٢:١'), findsNothing);
 
     // A query typed in Arabic-Indic digits finds the Western label.
     await tester.enterText(find.byType(TextField), '٦٥');
     await settle(tester);
-    expect(find.text('حزن · 65:2'), findsOneWidget);
-    expect(find.text('قلق · 13:28'), findsNothing);
+    expect(find.text('حزن · ٦٥:٢'), findsOneWidget);
+    expect(find.text('قلق · ١٣:٢٨'), findsNothing);
   });
 
   testWidgets('a query with no match shows the localized empty result', (
@@ -146,22 +146,22 @@ void main() {
 
     double top(String label) => tester.getTopLeft(find.text(label)).dy;
 
-    expect(top('قلق · 13:28'), lessThan(top('قلق · 2:1')));
+    expect(top('قلق · ١٣:٢٨'), lessThan(top('قلق · ٢:١')));
 
     await tester.tap(find.byIcon(Icons.sort));
     await settle(tester);
     await tester.tap(find.text('ترتيب المصحف'));
     await settle(tester);
 
-    expect(top('قلق · 2:1'), lessThan(top('قلق · 13:28')));
-    expect(top('قلق · 13:28'), lessThan(top('حزن · 65:2')));
+    expect(top('قلق · ٢:١'), lessThan(top('قلق · ١٣:٢٨')));
+    expect(top('قلق · ١٣:٢٨'), lessThan(top('حزن · ٦٥:٢')));
 
     await tester.tap(find.byIcon(Icons.sort));
     await settle(tester);
     await tester.tap(find.text('الأحدث أولًا'));
     await settle(tester);
 
-    expect(top('قلق · 13:28'), lessThan(top('قلق · 2:1')));
+    expect(top('قلق · ١٣:٢٨'), lessThan(top('قلق · ٢:١')));
   });
 
   test('the cubit owns the match and mushaf order rules', () async {

@@ -210,7 +210,7 @@ void main() {
       findsNothing,
       reason: 'no per-row future may be created from build()',
     );
-    expect(find.text('قلق · 13:28'), findsOneWidget);
+    expect(find.text('قلق · ١٣:٢٨'), findsOneWidget);
     expect(find.text('قلق'), findsOneWidget, reason: 'missing-id fallback');
     expect(lookup.byIdCalls, 0);
     expect(batch.calls, 1);

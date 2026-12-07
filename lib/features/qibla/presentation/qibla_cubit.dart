@@ -173,6 +173,13 @@ class QiblaCubit extends Cubit<QiblaState> {
     if (isClosed) return;
     final state = this.state;
     if (state is! QiblaReady) return;
+    // The dial renders whole degrees: a sample that rounds to the shown
+    // degree allocates a state for no visible change. The filter keeps
+    // running, so the next crossing still lands on the smoothed value.
+    if (state.heading?.round() == smoothed.round() &&
+        !state.compassUnavailable) {
+      return;
+    }
     emit(
       QiblaState.ready(
         city: state.city,
