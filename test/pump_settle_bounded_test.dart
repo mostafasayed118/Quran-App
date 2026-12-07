@@ -34,7 +34,9 @@ void main() {
 
   test('the detector catches a bare call and allows a bounded one', () {
     // Adjacent literals so this file's own source never matches the scan.
-    const bareCall = 'await tester.pumpAndSettle(' ');';
+    const bareCall =
+        'await tester.pumpAndSettle('
+        ');';
     expect(_unbounded.hasMatch(bareCall), isTrue);
     expect(
       _unbounded.hasMatch('await tester.pumpAndSettle(const Duration('),
