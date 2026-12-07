@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/settings_store.dart';
+import '../../../core/utils/app_log.dart';
 import 'azkar_saved_state.dart';
 
 /// Stores [AzkarSavedState] in the settings table.
@@ -94,7 +95,15 @@ class AzkarSavedStateRepository implements AzkarSavedStateSource {
         ];
       }
       return (day: day is String ? day : '', counts: decoded);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      // Counters reset silently otherwise; keep a diagnostic (never the
+      // payload, which is user data).
+      appLog(
+        'azkar progress decode failed',
+        name: 'quran_yahdi/azkar',
+        error: error.runtimeType,
+        stackTrace: stackTrace,
+      );
       return empty;
     }
   }
@@ -108,7 +117,13 @@ class AzkarSavedStateRepository implements AzkarSavedStateSource {
         for (final id in json)
           if (id is String && id.isNotEmpty) id,
       };
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'azkar favorites decode failed',
+        name: 'quran_yahdi/azkar',
+        error: error.runtimeType,
+        stackTrace: stackTrace,
+      );
       return <String>{};
     }
   }

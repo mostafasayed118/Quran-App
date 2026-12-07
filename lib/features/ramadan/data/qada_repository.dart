@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/settings_store.dart';
+import '../../../core/utils/app_log.dart';
 import '../../../core/utils/date_only.dart';
 import 'qada_source.dart';
 
@@ -54,7 +55,15 @@ class QadaRepository implements QadaSource {
         if (parsed != null) dates.add(parsed);
       }
       return normalize(dates);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      // A corrupt row loses every recorded fast; keep the diagnostic instead
+      // of dropping the data silently. Never log the payload itself.
+      appLog(
+        'qada decode failed',
+        name: 'quran_yahdi/ramadan',
+        error: error.runtimeType,
+        stackTrace: stackTrace,
+      );
       return const <DateTime>[];
     }
   }

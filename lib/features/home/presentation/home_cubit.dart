@@ -78,16 +78,41 @@ class HomeCubit extends Cubit<HomeState> {
   /// load can never overwrite the result of a newer one.
   int _reloadSeq = 0;
 
+  /// The coalescing queue: one drain in flight, at most one rerun requested.
+  Future<void>? _reloadInFlight;
+  bool _reloadRequested = false;
+
   /// Wakes the card when the shown prayer time passes; a Home screen left
   /// open must not keep advertising a past prayer as "next".
   Timer? _nextPrayerRefresh;
 
   /// Loads both cards and emits the ready state.
   ///
-  /// The two reads are independent and run concurrently; the first failure
-  /// wins and emits [HomeState.failed] (the other chain is consumed, never
-  /// an unhandled async error).
-  Future<void> reload() async {
+  /// Overlapping requests (resume, pop-back, return-to-home can all fire in
+  /// one frame) coalesce: at most one rerun is queued behind the in-flight
+  /// load, and every caller awaits the whole drain. The two reads are
+  /// independent and run concurrently; the first failure wins and emits
+  /// [HomeState.failed] (the other chain is consumed, never an unhandled
+  /// async error).
+  Future<void> reload() {
+    _reloadRequested = true;
+    final inFlight = _reloadInFlight;
+    if (inFlight != null) return inFlight;
+    final run = _drainReloads();
+    _reloadInFlight = run;
+    return run.whenComplete(() {
+      if (identical(_reloadInFlight, run)) _reloadInFlight = null;
+    });
+  }
+
+  Future<void> _drainReloads() async {
+    while (_reloadRequested) {
+      _reloadRequested = false;
+      await _reloadOnce();
+    }
+  }
+
+  Future<void> _reloadOnce() async {
     final seq = ++_reloadSeq;
     _nextPrayerRefresh?.cancel();
     try {
