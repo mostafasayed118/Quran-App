@@ -117,12 +117,7 @@ class ReaderActions extends StatelessWidget {
                 case _ReaderMoreAction.mode:
                   cubit.toggleMode();
                 case _ReaderMoreAction.font:
-                  _showFontSheet(
-                    context,
-                    cubit,
-                    state.fontScale,
-                    state.lineHeight,
-                  );
+                  _showFontSheet(context, context.read<ReaderSettingsCubit>());
               }
             },
             itemBuilder: (context) => [
@@ -163,7 +158,7 @@ class ReaderActions extends StatelessWidget {
           tooltip: loc.readerFontSize,
           icon: const Icon(Icons.format_size),
           onPressed: () =>
-              _showFontSheet(context, cubit, state.fontScale, state.lineHeight),
+              _showFontSheet(context, context.read<ReaderSettingsCubit>()),
         ),
       ],
     );

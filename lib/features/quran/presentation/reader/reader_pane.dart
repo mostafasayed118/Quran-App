@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'reader_cubit.dart';
 import 'reader_route_scope.dart';
 import 'reader_screen.dart';
+import 'reader_settings_cubit.dart';
 import 'reader_state.dart';
 
 /// The reader inside the workspace detail pane.
@@ -20,6 +23,7 @@ class ReaderPane extends StatelessWidget {
     required this.surah,
     required this.ayah,
     required this.createReader,
+    this.createSettings,
     this.onOpenBookmarks,
     this.onBack,
     this.onOpenAyah,
@@ -33,6 +37,9 @@ class ReaderPane extends StatelessWidget {
 
   /// Builds the reader cubit; the scope starts it.
   final ReaderCubit Function(int surah, int ayah) createReader;
+
+  /// Builds the reader's display-settings cubit; null keeps the defaults.
+  final ReaderSettingsCubit Function()? createSettings;
 
   /// The bookmarks action; null keeps the route push.
   final VoidCallback? onOpenBookmarks;
@@ -50,30 +57,37 @@ class ReaderPane extends StatelessWidget {
       surah: surah,
       ayah: ayah,
       create: () => createReader(surah, ayah),
-      child: BlocBuilder<ReaderCubit, ReaderState>(
-        builder: (context, state) => switch (state) {
-          ReaderLoading() => Scaffold(
-            appBar: _bar(loc.quran),
-            body: const LoadingView(),
-          ),
-          ReaderFailed() => Scaffold(
-            appBar: _bar(loc.quran),
-            body: ReaderErrorBody(state: state),
-          ),
-          ReaderReady() => Scaffold(
-            appBar: _bar(
-              state.surahName,
-              actions: [
-                ReaderActions(
-                  state: state,
-                  onOpenBookmarks: onOpenBookmarks,
-                  onOpenAyah: onOpenAyah,
-                ),
-              ],
-            ),
-            body: ReaderView(state: state),
-          ),
+      child: BlocProvider<ReaderSettingsCubit>(
+        create: (_) {
+          final cubit = createSettings?.call() ?? ReaderSettingsCubit();
+          unawaited(cubit.load());
+          return cubit;
         },
+        child: BlocBuilder<ReaderCubit, ReaderState>(
+          builder: (context, state) => switch (state) {
+            ReaderLoading() => Scaffold(
+              appBar: _bar(loc.quran),
+              body: const LoadingView(),
+            ),
+            ReaderFailed() => Scaffold(
+              appBar: _bar(loc.quran),
+              body: ReaderErrorBody(state: state),
+            ),
+            ReaderReady() => Scaffold(
+              appBar: _bar(
+                state.surahName,
+                actions: [
+                  ReaderActions(
+                    state: state,
+                    onOpenBookmarks: onOpenBookmarks,
+                    onOpenAyah: onOpenAyah,
+                  ),
+                ],
+              ),
+              body: ReaderView(state: state),
+            ),
+          },
+        ),
       ),
     );
   }

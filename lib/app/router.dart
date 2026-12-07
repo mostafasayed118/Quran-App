@@ -106,6 +106,7 @@ import '../features/quran/presentation/index/surah_index_cubit.dart';
 import '../features/quran/presentation/reader/reader_cubit.dart';
 import '../features/quran/presentation/reader/reader_route_scope.dart';
 import '../features/quran/presentation/reader/reader_screen.dart';
+import '../features/quran/presentation/reader/reader_settings_cubit.dart';
 import '../features/quran/presentation/search/quran_search_cubit.dart';
 import '../features/quran/presentation/search/quran_search_screen.dart';
 import '../features/quran/presentation/workspace/quran_tab_screen.dart';
@@ -230,6 +231,7 @@ abstract final class AppRouter {
             start: (cubit) => cubit.start(),
             child: QuranTabScreen(
               createReader: _createReader,
+              createSettings: _createReaderSettings,
               createJuz: () => JuzIndexCubit(source: getIt<JuzIndexSource>()),
               createBookmarks: () => BookmarksCubit(
                 getIt<AyahRepository>(),
@@ -319,7 +321,12 @@ ReaderCubit _createReader(int surah, int ayah) => ReaderCubit(
   wirdProgress: getIt<KhatmaRepository>(),
   uthmani: getIt<UthmaniTextSource>(),
   pageAnchors: getIt<PageAnchorSource>(),
+  virtues: getIt<SurahVirtueSource>(),
+);
+
+/// Builds the reader's display-settings cubit; the route is the only place
+/// that knows the composition root.
+ReaderSettingsCubit _createReaderSettings() => ReaderSettingsCubit(
   settings: getIt<ReaderSettingsSource>(),
   layout: getIt<ReaderLayoutSource>(),
-  virtues: getIt<SurahVirtueSource>(),
 );

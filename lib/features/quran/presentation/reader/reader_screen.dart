@@ -30,6 +30,7 @@ import '../../../recitation/presentation/playback/playback_cubit.dart';
 import '../../data/reader_layout_source.dart';
 import '../../domain/verse.dart';
 import 'reader_cubit.dart';
+import 'reader_settings_cubit.dart';
 import 'reader_state.dart';
 import 'verse_share_sheet.dart';
 
@@ -39,19 +40,30 @@ part 'reader_verses.dart';
 part 'reader_mushaf.dart';
 
 class ReaderScreen extends StatelessWidget {
-  const ReaderScreen({super.key});
+  const ReaderScreen({super.key, this.createSettings});
+
+  /// Builds the display-settings cubit; the composition root supplies the
+  /// persisted sources. When omitted (widget tests), defaults are used.
+  final ReaderSettingsCubit Function()? createSettings;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ReaderCubit, ReaderState>(
-      buildWhen: readerShellShouldRebuild,
-      builder: (context, state) => switch (state) {
-        ReaderLoading() => const Scaffold(
-          body: AppContentFrame.reading(child: LoadingView()),
-        ),
-        ReaderFailed() => _ReaderErrorView(state: state),
-        ReaderReady() => _ReadyView(state: state),
+    return BlocProvider<ReaderSettingsCubit>(
+      create: (_) {
+        final cubit = createSettings?.call() ?? ReaderSettingsCubit();
+        unawaited(cubit.load());
+        return cubit;
       },
+      child: BlocBuilder<ReaderCubit, ReaderState>(
+        buildWhen: readerShellShouldRebuild,
+        builder: (context, state) => switch (state) {
+          ReaderLoading() => const Scaffold(
+            body: AppContentFrame.reading(child: LoadingView()),
+          ),
+          ReaderFailed() => _ReaderErrorView(state: state),
+          ReaderReady() => _ReadyView(state: state),
+        },
+      ),
     );
   }
 }

@@ -13,6 +13,7 @@ import 'package:quran_yahdi/features/quran/data/reader_settings_source.dart';
 import 'package:quran_yahdi/features/quran/data/uthmani_text_source.dart';
 import 'package:quran_yahdi/features/quran/presentation/reader/reader_cubit.dart';
 import 'package:quran_yahdi/features/quran/presentation/reader/reader_screen.dart';
+import 'package:quran_yahdi/features/quran/presentation/reader/reader_settings_cubit.dart';
 import 'package:quran_yahdi/features/recitation/data/audio_downloader.dart';
 import 'package:quran_yahdi/features/recitation/data/reciter_repository.dart';
 import 'package:quran_yahdi/features/recitation/presentation/playback/playback_cubit.dart';
@@ -88,7 +89,6 @@ void main() {
       surahId: 2,
       initialAyah: 0,
       uthmani: _FakeUthmani(),
-      settings: _Settings(fontScale),
     );
     addTearDown(cubit.close);
     await cubit.start();
@@ -109,7 +109,15 @@ void main() {
           BlocProvider<ReaderCubit>.value(value: cubit),
           BlocProvider<PlaybackCubit>.value(value: playback),
         ],
-        child: appShell(home: const ReaderScreen(), textScale: textScale),
+        child: appShell(
+          home: ReaderScreen(
+            // A fresh mount per scale: the provider owns and closes its cubit.
+            key: ValueKey(fontScale),
+            createSettings: () =>
+                ReaderSettingsCubit(settings: _Settings(fontScale)),
+          ),
+          textScale: textScale,
+        ),
       ),
     );
     await tester.pumpAndSettle(

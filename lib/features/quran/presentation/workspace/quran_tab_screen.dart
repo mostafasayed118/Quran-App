@@ -7,6 +7,7 @@ import '../bookmarks/bookmarks_cubit.dart';
 import '../index/juz_index_cubit.dart';
 import '../index/surah_index_screen.dart';
 import '../reader/reader_cubit.dart';
+import '../reader/reader_settings_cubit.dart';
 import 'quran_workspace_screen.dart';
 
 /// Chooses the Quran tab presentation by window width.
@@ -21,10 +22,14 @@ class QuranTabScreen extends StatelessWidget {
     required this.createReader,
     required this.createJuz,
     required this.createBookmarks,
+    this.createSettings,
   });
 
   /// Builds a side-effect-free reader cubit for one selection.
   final ReaderCubit Function(int surah, int ayah) createReader;
+
+  /// Builds the reader's display-settings cubit; null keeps the defaults.
+  final ReaderSettingsCubit Function()? createSettings;
 
   /// Builds the juz master cubit.
   final JuzIndexCubit Function() createJuz;
@@ -45,7 +50,10 @@ class QuranTabScreen extends StatelessWidget {
         identity: AppRoutes.quran,
         create: createBookmarks,
         start: (cubit) => cubit.start(),
-        child: QuranWorkspaceScreen(createReader: createReader),
+        child: QuranWorkspaceScreen(
+          createReader: createReader,
+          createSettings: createSettings,
+        ),
       ),
     );
   }

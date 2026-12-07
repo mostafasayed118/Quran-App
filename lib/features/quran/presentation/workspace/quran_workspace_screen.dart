@@ -10,6 +10,7 @@ import '../index/juz_index_body.dart';
 import '../index/surah_index_body.dart';
 import '../reader/reader_cubit.dart';
 import '../reader/reader_pane.dart';
+import '../reader/reader_settings_cubit.dart';
 
 /// The expanded Quran tab: a three-tab master pane beside a reader pane.
 ///
@@ -18,10 +19,17 @@ import '../reader/reader_pane.dart';
 /// to the prompt without touching the router (the URL stays `/quran`).
 class QuranWorkspaceScreen extends StatefulWidget {
   /// Creates the workspace; [createReader] builds a side-effect-free cubit.
-  const QuranWorkspaceScreen({super.key, required this.createReader});
+  const QuranWorkspaceScreen({
+    super.key,
+    required this.createReader,
+    this.createSettings,
+  });
 
   /// Builds the reader cubit for one selection; the pane scope starts it.
   final ReaderCubit Function(int surah, int ayah) createReader;
+
+  /// Builds the reader's display-settings cubit; null keeps the defaults.
+  final ReaderSettingsCubit Function()? createSettings;
 
   @override
   State<QuranWorkspaceScreen> createState() => _QuranWorkspaceScreenState();
@@ -165,6 +173,7 @@ class _QuranWorkspaceScreenState extends State<QuranWorkspaceScreen>
                         surah: selection.surah,
                         ayah: selection.ayah,
                         createReader: widget.createReader,
+                        createSettings: widget.createSettings,
                         onOpenBookmarks: () => _tabs.index = 2,
                         onBack: _clearSelection,
                         onOpenAyah: (surah, ayah) =>

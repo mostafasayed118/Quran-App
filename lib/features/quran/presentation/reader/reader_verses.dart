@@ -125,6 +125,7 @@ class _VersesListState extends State<_VersesList> {
   Widget build(BuildContext context) {
     final cubit = context.read<ReaderCubit>();
     final state = widget.state;
+    final settings = context.watch<ReaderSettingsCubit>().state;
     return ScrollablePositionedList.builder(
       initialScrollIndex: _initialListIndex,
       itemScrollController: _controller,
@@ -149,8 +150,8 @@ class _VersesListState extends State<_VersesList> {
             ayah: ayah,
             surahName: state.surahName,
             bookmarked: bookmarked,
-            fontScale: state.fontScale,
-            lineHeight: state.lineHeight,
+            fontScale: settings.fontScale,
+            lineHeight: settings.lineHeight,
             actionsOpen: _openAyahId == ayah.id,
             onTap: () => _toggleActions(ayah.id),
             onToggle: () =>

@@ -8,8 +8,6 @@ import 'package:quran_yahdi/core/utils/app_log.dart';
 import '../../data/ayah_source.dart';
 import '../../data/last_read_source.dart';
 import '../../data/page_anchor_source.dart';
-import '../../data/reader_layout_source.dart';
-import '../../data/reader_settings_source.dart';
 import '../../data/uthmani_text_source.dart';
 import '../../data/verse_mapping.dart';
 import 'reader_state.dart';
@@ -33,16 +31,12 @@ class ReaderCubit extends Cubit<ReaderState> {
     WirdProgressSink? wirdProgress,
     UthmaniTextSource? uthmani,
     PageAnchorSource? pageAnchors,
-    ReaderSettingsSource? settings,
-    ReaderLayoutSource? layout,
     SurahVirtueSource? virtues,
   }) : _ayahRepository = ayahRepository,
        _lastReadRepository = lastReadRepository,
        _wirdProgress = wirdProgress,
        _uthmani = uthmani,
        _pageAnchors = pageAnchors,
-       _settings = settings,
-       _layout = layout,
        _virtues = virtues,
        _surahId = surahId,
        _initialAyah = initialAyah,
@@ -69,8 +63,6 @@ class ReaderCubit extends Cubit<ReaderState> {
   final WirdProgressSink? _wirdProgress;
   final UthmaniTextSource? _uthmani;
   final PageAnchorSource? _pageAnchors;
-  final ReaderSettingsSource? _settings;
-  final ReaderLayoutSource? _layout;
   final SurahVirtueSource? _virtues;
   final int _surahId;
   final int _initialAyah;
@@ -121,10 +113,6 @@ class ReaderCubit extends Cubit<ReaderState> {
       // verses keep glyph text and the reader turns selection off.
       final unicode =
           await _uthmani?.forSurah(_surahId) ?? const <int, String>{};
-      final (fontScale, lineHeight) = await (
-        _loadFontScale(),
-        _loadLineHeight(),
-      ).wait;
       if (isClosed) return;
       final verses = ayahs
           .map((a) => a.toVerse().withUnicode(unicode[a.numberInSurah]))
@@ -141,8 +129,6 @@ class ReaderCubit extends Cubit<ReaderState> {
           ayahs: verses,
           bookmarkedAyahIds: Set<int>.of(_bookmarkedIds),
           showBasmala: !_basmalaExemptSurahIds.contains(_surahId),
-          fontScale: fontScale,
-          lineHeight: lineHeight,
         ),
       );
     } on Object catch (error, stackTrace) {
@@ -290,125 +276,6 @@ class ReaderCubit extends Cubit<ReaderState> {
             : ReaderMode.verses,
       ),
     );
-  }
-
-  Future<double> _loadFontScale() async {
-    try {
-      return await _settings?.loadFontScale() ?? 1.0;
-    } on Object catch (error, stackTrace) {
-      appLog(
-        'reader font scale read failed',
-        name: 'quran_yahdi/reader',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return 1.0;
-    }
-  }
-
-  static double _clampFontScale(double scale) =>
-      scale < 0.8 ? 0.8 : (scale > 2.0 ? 2.0 : scale);
-
-  Future<void> _persistFontScale(double scale) async {
-    try {
-      await _settings?.saveFontScale(scale);
-    } on Object catch (error, stackTrace) {
-      appLog(
-        'reader font scale write failed',
-        name: 'quran_yahdi/reader',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// Preview during a slider drag: updates the visible state only. No write.
-  Future<void> previewFontScale(double scale) async {
-    final current = state;
-    if (current is! ReaderReady || isClosed) return;
-    final safe = _clampFontScale(scale);
-    if (safe == current.fontScale) return;
-    emit(current.copyWith(fontScale: safe));
-  }
-
-  /// Commit once when the drag ends: persist the final visible value.
-  Future<void> commitFontScale() async {
-    final current = state;
-    if (current is! ReaderReady || isClosed) return;
-    await _persistFontScale(current.fontScale);
-  }
-
-  /// Sets the reader font scale (0.8–2.0); a failed write keeps the on-screen
-  /// value and only logs. Retained for non-slider callers and tests.
-  Future<void> setFontScale(double scale) async {
-    final current = state;
-    if (current is! ReaderReady || isClosed) return;
-    final safe = _clampFontScale(scale);
-    if (safe == current.fontScale) return;
-    emit(current.copyWith(fontScale: safe));
-    await _persistFontScale(safe);
-  }
-
-  Future<double> _loadLineHeight() async {
-    try {
-      return await _layout?.loadLineHeight() ??
-          ReaderLayoutSource.defaultLineHeight;
-    } on Object catch (error, stackTrace) {
-      appLog(
-        'reader line height read failed',
-        name: 'quran_yahdi/reader',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return ReaderLayoutSource.defaultLineHeight;
-    }
-  }
-
-  static double _clampLineHeight(double lineHeight) =>
-      lineHeight < ReaderLayoutSource.minLineHeight
-      ? ReaderLayoutSource.minLineHeight
-      : (lineHeight > ReaderLayoutSource.maxLineHeight
-            ? ReaderLayoutSource.maxLineHeight
-            : lineHeight);
-
-  Future<void> _persistLineHeight(double lineHeight) async {
-    try {
-      await _layout?.saveLineHeight(lineHeight);
-    } on Object catch (error, stackTrace) {
-      appLog(
-        'reader line height write failed',
-        name: 'quran_yahdi/reader',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// Preview during a slider drag: updates the visible state only. No write.
-  Future<void> previewLineHeight(double lineHeight) async {
-    final current = state;
-    if (current is! ReaderReady || isClosed) return;
-    final safe = _clampLineHeight(lineHeight);
-    if (safe == current.lineHeight) return;
-    emit(current.copyWith(lineHeight: safe));
-  }
-
-  /// Commit once when the drag ends: persist the final visible value.
-  Future<void> commitLineHeight() async {
-    final current = state;
-    if (current is! ReaderReady || isClosed) return;
-    await _persistLineHeight(current.lineHeight);
-  }
-
-  /// Sets the reader line height (1.6–3.0); a failed write keeps the
-  /// on-screen value and only logs. Retained for non-slider callers and tests.
-  Future<void> setLineHeight(double lineHeight) async {
-    final current = state;
-    if (current is! ReaderReady || isClosed) return;
-    final safe = _clampLineHeight(lineHeight);
-    if (safe == current.lineHeight) return;
-    emit(current.copyWith(lineHeight: safe));
-    await _persistLineHeight(safe);
   }
 
   /// The surah + ayah of [page]'s first row; null without a source or on a

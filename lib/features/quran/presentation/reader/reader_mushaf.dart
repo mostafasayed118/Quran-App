@@ -41,6 +41,7 @@ class _MushafPagerState extends State<_MushafPager> {
     final cubit = context.read<ReaderCubit>();
     final loc = AppLocalizations.of(context);
     final pages = widget.state.mushafPages;
+    final settings = context.watch<ReaderSettingsCubit>().state;
     if (pages.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -86,15 +87,13 @@ class _MushafPagerState extends State<_MushafPager> {
                     TextSpan(children: spans),
                     style: unicode
                         ? AppTheme.hafsAyah.copyWith(
-                            fontSize:
-                                AppType.quranMushaf * widget.state.fontScale,
-                            height: widget.state.lineHeight,
+                            fontSize: AppType.quranMushaf * settings.fontScale,
+                            height: settings.lineHeight,
                           )
                         : TextStyle(
                             fontFamily: QuranFonts.quran,
-                            fontSize:
-                                AppType.quranMushaf * widget.state.fontScale,
-                            height: widget.state.lineHeight,
+                            fontSize: AppType.quranMushaf * settings.fontScale,
+                            height: settings.lineHeight,
                           ),
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
@@ -209,14 +208,9 @@ class _PageJumpDialogState extends State<_PageJumpDialog> {
   }
 }
 
-void _showFontSheet(
-  BuildContext context,
-  ReaderCubit cubit,
-  double initial,
-  double initialLineHeight,
-) {
-  var value = initial;
-  var lineHeight = initialLineHeight;
+void _showFontSheet(BuildContext context, ReaderSettingsCubit cubit) {
+  var value = cubit.state.fontScale;
+  var lineHeight = cubit.state.lineHeight;
   unawaited(
     showAppSheet<void>(
       context: context,

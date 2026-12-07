@@ -123,11 +123,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int surahId,  int initialAyah)?  loading,TResult Function( int surahId,  String surahName,  int initialAyah,  List<Verse> ayahs,  int ayahCount,  String revelationType,  SurahVirtue? virtue,  int currentAyahId,  ReaderMode mode,  Set<int> bookmarkedAyahIds,  bool showBasmala,  double fontScale,  double lineHeight)?  ready,TResult Function( int? emptySurahId)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int surahId,  int initialAyah)?  loading,TResult Function( int surahId,  String surahName,  int initialAyah,  List<Verse> ayahs,  int ayahCount,  String revelationType,  SurahVirtue? virtue,  int currentAyahId,  ReaderMode mode,  Set<int> bookmarkedAyahIds,  bool showBasmala)?  ready,TResult Function( int? emptySurahId)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ReaderLoading() when loading != null:
 return loading(_that.surahId,_that.initialAyah);case ReaderReady() when ready != null:
-return ready(_that.surahId,_that.surahName,_that.initialAyah,_that.ayahs,_that.ayahCount,_that.revelationType,_that.virtue,_that.currentAyahId,_that.mode,_that.bookmarkedAyahIds,_that.showBasmala,_that.fontScale,_that.lineHeight);case ReaderFailed() when failed != null:
+return ready(_that.surahId,_that.surahName,_that.initialAyah,_that.ayahs,_that.ayahCount,_that.revelationType,_that.virtue,_that.currentAyahId,_that.mode,_that.bookmarkedAyahIds,_that.showBasmala);case ReaderFailed() when failed != null:
 return failed(_that.emptySurahId);case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return failed(_that.emptySurahId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int surahId,  int initialAyah)  loading,required TResult Function( int surahId,  String surahName,  int initialAyah,  List<Verse> ayahs,  int ayahCount,  String revelationType,  SurahVirtue? virtue,  int currentAyahId,  ReaderMode mode,  Set<int> bookmarkedAyahIds,  bool showBasmala,  double fontScale,  double lineHeight)  ready,required TResult Function( int? emptySurahId)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int surahId,  int initialAyah)  loading,required TResult Function( int surahId,  String surahName,  int initialAyah,  List<Verse> ayahs,  int ayahCount,  String revelationType,  SurahVirtue? virtue,  int currentAyahId,  ReaderMode mode,  Set<int> bookmarkedAyahIds,  bool showBasmala)  ready,required TResult Function( int? emptySurahId)  failed,}) {final _that = this;
 switch (_that) {
 case ReaderLoading():
 return loading(_that.surahId,_that.initialAyah);case ReaderReady():
-return ready(_that.surahId,_that.surahName,_that.initialAyah,_that.ayahs,_that.ayahCount,_that.revelationType,_that.virtue,_that.currentAyahId,_that.mode,_that.bookmarkedAyahIds,_that.showBasmala,_that.fontScale,_that.lineHeight);case ReaderFailed():
+return ready(_that.surahId,_that.surahName,_that.initialAyah,_that.ayahs,_that.ayahCount,_that.revelationType,_that.virtue,_that.currentAyahId,_that.mode,_that.bookmarkedAyahIds,_that.showBasmala);case ReaderFailed():
 return failed(_that.emptySurahId);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return failed(_that.emptySurahId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int surahId,  int initialAyah)?  loading,TResult? Function( int surahId,  String surahName,  int initialAyah,  List<Verse> ayahs,  int ayahCount,  String revelationType,  SurahVirtue? virtue,  int currentAyahId,  ReaderMode mode,  Set<int> bookmarkedAyahIds,  bool showBasmala,  double fontScale,  double lineHeight)?  ready,TResult? Function( int? emptySurahId)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int surahId,  int initialAyah)?  loading,TResult? Function( int surahId,  String surahName,  int initialAyah,  List<Verse> ayahs,  int ayahCount,  String revelationType,  SurahVirtue? virtue,  int currentAyahId,  ReaderMode mode,  Set<int> bookmarkedAyahIds,  bool showBasmala)?  ready,TResult? Function( int? emptySurahId)?  failed,}) {final _that = this;
 switch (_that) {
 case ReaderLoading() when loading != null:
 return loading(_that.surahId,_that.initialAyah);case ReaderReady() when ready != null:
-return ready(_that.surahId,_that.surahName,_that.initialAyah,_that.ayahs,_that.ayahCount,_that.revelationType,_that.virtue,_that.currentAyahId,_that.mode,_that.bookmarkedAyahIds,_that.showBasmala,_that.fontScale,_that.lineHeight);case ReaderFailed() when failed != null:
+return ready(_that.surahId,_that.surahName,_that.initialAyah,_that.ayahs,_that.ayahCount,_that.revelationType,_that.virtue,_that.currentAyahId,_that.mode,_that.bookmarkedAyahIds,_that.showBasmala);case ReaderFailed() when failed != null:
 return failed(_that.emptySurahId);case _:
   return null;
 
@@ -252,7 +252,7 @@ as int,
 
 
 class ReaderReady implements ReaderState {
-  const ReaderReady({required this.surahId, required this.surahName, required this.initialAyah, required  List<Verse> ayahs, this.ayahCount = 0, this.revelationType = '', this.virtue = null, this.currentAyahId = 0, this.mode = ReaderMode.verses,  Set<int> bookmarkedAyahIds = const <int>{}, this.showBasmala = true, this.fontScale = 1.0, this.lineHeight = 2.2}): _ayahs = ayahs,_bookmarkedAyahIds = bookmarkedAyahIds;
+  const ReaderReady({required this.surahId, required this.surahName, required this.initialAyah, required  List<Verse> ayahs, this.ayahCount = 0, this.revelationType = '', this.virtue = null, this.currentAyahId = 0, this.mode = ReaderMode.verses,  Set<int> bookmarkedAyahIds = const <int>{}, this.showBasmala = true}): _ayahs = ayahs,_bookmarkedAyahIds = bookmarkedAyahIds;
   
 
  final  int surahId;
@@ -284,8 +284,6 @@ class ReaderReady implements ReaderState {
 }
 
 @JsonKey() final  bool showBasmala;
-@JsonKey() final  double fontScale;
-@JsonKey() final  double lineHeight;
 
 /// Create a copy of ReaderState
 /// with the given fields replaced by the non-null parameter values.
@@ -297,18 +295,18 @@ $ReaderReadyCopyWith<ReaderReady> get copyWith => _$ReaderReadyCopyWithImpl<Read
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReaderReady&&(identical(other.surahId, surahId) || other.surahId == surahId)&&(identical(other.surahName, surahName) || other.surahName == surahName)&&(identical(other.initialAyah, initialAyah) || other.initialAyah == initialAyah)&&const DeepCollectionEquality().equals(other.ayahs, _ayahs)&&(identical(other.ayahCount, ayahCount) || other.ayahCount == ayahCount)&&(identical(other.revelationType, revelationType) || other.revelationType == revelationType)&&(identical(other.virtue, virtue) || other.virtue == virtue)&&(identical(other.currentAyahId, currentAyahId) || other.currentAyahId == currentAyahId)&&(identical(other.mode, mode) || other.mode == mode)&&const DeepCollectionEquality().equals(other.bookmarkedAyahIds, _bookmarkedAyahIds)&&(identical(other.showBasmala, showBasmala) || other.showBasmala == showBasmala)&&(identical(other.fontScale, fontScale) || other.fontScale == fontScale)&&(identical(other.lineHeight, lineHeight) || other.lineHeight == lineHeight));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReaderReady&&(identical(other.surahId, surahId) || other.surahId == surahId)&&(identical(other.surahName, surahName) || other.surahName == surahName)&&(identical(other.initialAyah, initialAyah) || other.initialAyah == initialAyah)&&const DeepCollectionEquality().equals(other.ayahs, _ayahs)&&(identical(other.ayahCount, ayahCount) || other.ayahCount == ayahCount)&&(identical(other.revelationType, revelationType) || other.revelationType == revelationType)&&(identical(other.virtue, virtue) || other.virtue == virtue)&&(identical(other.currentAyahId, currentAyahId) || other.currentAyahId == currentAyahId)&&(identical(other.mode, mode) || other.mode == mode)&&const DeepCollectionEquality().equals(other.bookmarkedAyahIds, _bookmarkedAyahIds)&&(identical(other.showBasmala, showBasmala) || other.showBasmala == showBasmala));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,surahId,surahName,initialAyah,const DeepCollectionEquality().hash(_ayahs),ayahCount,revelationType,virtue,currentAyahId,mode,const DeepCollectionEquality().hash(_bookmarkedAyahIds),showBasmala,fontScale,lineHeight);
+    return Object.hash(runtimeType,surahId,surahName,initialAyah,const DeepCollectionEquality().hash(_ayahs),ayahCount,revelationType,virtue,currentAyahId,mode,const DeepCollectionEquality().hash(_bookmarkedAyahIds),showBasmala);
 }
 
 @override
 String toString() {
-    return 'ReaderState.ready(surahId: $surahId, surahName: $surahName, initialAyah: $initialAyah, ayahs: $ayahs, ayahCount: $ayahCount, revelationType: $revelationType, virtue: $virtue, currentAyahId: $currentAyahId, mode: $mode, bookmarkedAyahIds: $bookmarkedAyahIds, showBasmala: $showBasmala, fontScale: $fontScale, lineHeight: $lineHeight)';
+    return 'ReaderState.ready(surahId: $surahId, surahName: $surahName, initialAyah: $initialAyah, ayahs: $ayahs, ayahCount: $ayahCount, revelationType: $revelationType, virtue: $virtue, currentAyahId: $currentAyahId, mode: $mode, bookmarkedAyahIds: $bookmarkedAyahIds, showBasmala: $showBasmala)';
 }
 
 
@@ -319,7 +317,7 @@ abstract mixin class $ReaderReadyCopyWith<$Res> implements $ReaderStateCopyWith<
   factory $ReaderReadyCopyWith(ReaderReady value, $Res Function(ReaderReady) _then) = _$ReaderReadyCopyWithImpl;
 @useResult
 $Res call({
- int surahId, String surahName, int initialAyah, List<Verse> ayahs, int ayahCount, String revelationType, SurahVirtue? virtue, int currentAyahId, ReaderMode mode, Set<int> bookmarkedAyahIds, bool showBasmala, double fontScale, double lineHeight
+ int surahId, String surahName, int initialAyah, List<Verse> ayahs, int ayahCount, String revelationType, SurahVirtue? virtue, int currentAyahId, ReaderMode mode, Set<int> bookmarkedAyahIds, bool showBasmala
 });
 
 
@@ -336,7 +334,7 @@ class _$ReaderReadyCopyWithImpl<$Res>
 
 /// Create a copy of ReaderState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? surahId = null,Object? surahName = null,Object? initialAyah = null,Object? ayahs = null,Object? ayahCount = null,Object? revelationType = null,Object? virtue = freezed,Object? currentAyahId = null,Object? mode = null,Object? bookmarkedAyahIds = null,Object? showBasmala = null,Object? fontScale = null,Object? lineHeight = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? surahId = null,Object? surahName = null,Object? initialAyah = null,Object? ayahs = null,Object? ayahCount = null,Object? revelationType = null,Object? virtue = freezed,Object? currentAyahId = null,Object? mode = null,Object? bookmarkedAyahIds = null,Object? showBasmala = null,}) {
   return _then(ReaderReady(
 surahId: null == surahId ? _self.surahId : surahId // ignore: cast_nullable_to_non_nullable
 as int,surahName: null == surahName ? _self.surahName : surahName // ignore: cast_nullable_to_non_nullable
@@ -349,9 +347,7 @@ as SurahVirtue?,currentAyahId: null == currentAyahId ? _self.currentAyahId : cur
 as int,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as ReaderMode,bookmarkedAyahIds: null == bookmarkedAyahIds ? _self._bookmarkedAyahIds : bookmarkedAyahIds // ignore: cast_nullable_to_non_nullable
 as Set<int>,showBasmala: null == showBasmala ? _self.showBasmala : showBasmala // ignore: cast_nullable_to_non_nullable
-as bool,fontScale: null == fontScale ? _self.fontScale : fontScale // ignore: cast_nullable_to_non_nullable
-as double,lineHeight: null == lineHeight ? _self.lineHeight : lineHeight // ignore: cast_nullable_to_non_nullable
-as double,
+as bool,
   ));
 }
 
