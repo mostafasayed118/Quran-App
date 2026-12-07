@@ -181,26 +181,31 @@ class DownloadsCubit extends Cubit<DownloadsState> {
     }
   }
 
+  /// Whether [rowId]/[surahNumber] is already queued, downloading, done, or
+  /// currently active. The single dedupe rule for [enqueue] and
+  /// [enqueueAll].
+  bool _isPending(String rowId, int surahNumber) {
+    final current = state.items[_key(rowId, surahNumber)];
+    if (current != null &&
+        (current.status == DownloadStatus.queued ||
+            current.status == DownloadStatus.downloading ||
+            current.status == DownloadStatus.done)) {
+      return true;
+    }
+    if (_queue.any((task) => task.$1 == rowId && task.$2 == surahNumber)) {
+      return true;
+    }
+    final active = _active;
+    return active != null && active.$1 == rowId && active.$2 == surahNumber;
+  }
+
   /// Queues the download of one surah for one reciter.
   ///
   /// A row that is already queued, downloading, done, or currently active is
   /// ignored.
   Future<void> enqueue(String rowId, int surahNumber) async {
+    if (_isPending(rowId, surahNumber)) return;
     final key = _key(rowId, surahNumber);
-    final current = state.items[key];
-    if (current != null &&
-        (current.status == DownloadStatus.queued ||
-            current.status == DownloadStatus.downloading ||
-            current.status == DownloadStatus.done)) {
-      return;
-    }
-    if (_queue.any((task) => task.$1 == rowId && task.$2 == surahNumber)) {
-      return;
-    }
-    final active = _active;
-    if (active != null && active.$1 == rowId && active.$2 == surahNumber) {
-      return;
-    }
     _queue.add((rowId, surahNumber));
     emit(
       state.copyWith(
@@ -223,21 +228,8 @@ class DownloadsCubit extends Cubit<DownloadsState> {
     await _ensureReconciled();
     final queued = <String, DownloadItem>{};
     for (final surahNumber in surahNumbers) {
+      if (_isPending(rowId, surahNumber)) continue;
       final key = _key(rowId, surahNumber);
-      final current = state.items[key];
-      if (current != null &&
-          (current.status == DownloadStatus.queued ||
-              current.status == DownloadStatus.downloading ||
-              current.status == DownloadStatus.done)) {
-        continue;
-      }
-      if (_queue.any((task) => task.$1 == rowId && task.$2 == surahNumber)) {
-        continue;
-      }
-      final active = _active;
-      if (active != null && active.$1 == rowId && active.$2 == surahNumber) {
-        continue;
-      }
       _queue.add((rowId, surahNumber));
       queued[key] = const DownloadItem(status: DownloadStatus.queued);
     }

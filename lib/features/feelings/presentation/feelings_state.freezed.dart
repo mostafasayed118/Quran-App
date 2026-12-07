@@ -968,11 +968,12 @@ extension SavedVersesStatePatterns on SavedVersesState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SavedVersesLoading value)?  loading,TResult Function( SavedVersesReady value)?  ready,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SavedVersesLoading value)?  loading,TResult Function( SavedVersesFailed value)?  failed,TResult Function( SavedVersesReady value)?  ready,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SavedVersesLoading() when loading != null:
-return loading(_that);case SavedVersesReady() when ready != null:
+return loading(_that);case SavedVersesFailed() when failed != null:
+return failed(_that);case SavedVersesReady() when ready != null:
 return ready(_that);case _:
   return orElse();
 
@@ -991,11 +992,12 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SavedVersesLoading value)  loading,required TResult Function( SavedVersesReady value)  ready,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SavedVersesLoading value)  loading,required TResult Function( SavedVersesFailed value)  failed,required TResult Function( SavedVersesReady value)  ready,}){
 final _that = this;
 switch (_that) {
 case SavedVersesLoading():
-return loading(_that);case SavedVersesReady():
+return loading(_that);case SavedVersesFailed():
+return failed(_that);case SavedVersesReady():
 return ready(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -1010,11 +1012,12 @@ return ready(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SavedVersesLoading value)?  loading,TResult? Function( SavedVersesReady value)?  ready,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SavedVersesLoading value)?  loading,TResult? Function( SavedVersesFailed value)?  failed,TResult? Function( SavedVersesReady value)?  ready,}){
 final _that = this;
 switch (_that) {
 case SavedVersesLoading() when loading != null:
-return loading(_that);case SavedVersesReady() when ready != null:
+return loading(_that);case SavedVersesFailed() when failed != null:
+return failed(_that);case SavedVersesReady() when ready != null:
 return ready(_that);case _:
   return null;
 
@@ -1032,10 +1035,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function()?  failed,TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SavedVersesLoading() when loading != null:
-return loading();case SavedVersesReady() when ready != null:
+return loading();case SavedVersesFailed() when failed != null:
+return failed();case SavedVersesReady() when ready != null:
 return ready(_that.verses,_that.refs,_that.query,_that.sort);case _:
   return orElse();
 
@@ -1054,10 +1058,11 @@ return ready(_that.verses,_that.refs,_that.query,_that.sort);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function()  failed,required TResult Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)  ready,}) {final _that = this;
 switch (_that) {
 case SavedVersesLoading():
-return loading();case SavedVersesReady():
+return loading();case SavedVersesFailed():
+return failed();case SavedVersesReady():
 return ready(_that.verses,_that.refs,_that.query,_that.sort);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -1072,10 +1077,11 @@ return ready(_that.verses,_that.refs,_that.query,_that.sort);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function()?  failed,TResult? Function( List<SavedFeelingVerse> verses,  Map<int, AyahRef> refs,  String query,  SavedVersesSort sort)?  ready,}) {final _that = this;
 switch (_that) {
 case SavedVersesLoading() when loading != null:
-return loading();case SavedVersesReady() when ready != null:
+return loading();case SavedVersesFailed() when failed != null:
+return failed();case SavedVersesReady() when ready != null:
 return ready(_that.verses,_that.refs,_that.query,_that.sort);case _:
   return null;
 
@@ -1108,6 +1114,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'SavedVersesState.loading()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SavedVersesFailed implements SavedVersesState {
+  const SavedVersesFailed();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedVersesFailed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SavedVersesState.failed()';
 }
 
 

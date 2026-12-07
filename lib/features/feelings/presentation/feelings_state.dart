@@ -44,6 +44,7 @@ enum SavedVersesSort { newest, mushaf }
 @freezed
 sealed class SavedVersesState with _$SavedVersesState {
   const factory SavedVersesState.loading() = SavedVersesLoading;
+  const factory SavedVersesState.failed() = SavedVersesFailed;
   const factory SavedVersesState.ready({
     required List<SavedFeelingVerse> verses,
 

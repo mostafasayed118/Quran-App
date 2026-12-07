@@ -78,6 +78,11 @@ class ReaderCubit extends Cubit<ReaderState> {
   final Set<int> _bookmarkedIds = <int>{};
   int? _lastVisibleAyahId;
 
+  /// The serialized position-write queue: at most one write in flight plus
+  /// the latest queued ayah (older queued reports are superseded).
+  Future<void>? _persistInFlight;
+  int? _pendingAyah;
+
   /// The live reading anchor. Kept off the state so scrolling does not emit;
   /// [toggleMode] copies it into the ready state for the next mode's first
   /// frame.
@@ -207,25 +212,50 @@ class ReaderCubit extends Cubit<ReaderState> {
   ///
   /// The verse list reports the leading visible index; duplicate reports for
   /// the same ayah are dropped, so scrolling within one card does not write
-  /// the database on every frame.
+  /// the database on every frame. Overlapping reports are serialized: only
+  /// the in-flight write and the latest queued one survive, so an older
+  /// report can never land after a newer one.
   Future<void> onVisibleAyah(int ayahId) async {
     if (ayahId <= 0 || ayahId == _lastVisibleAyahId) return;
     _lastVisibleAyahId = ayahId;
     _currentAyahId = ayahId;
-    await _saveLastRead(ayahId);
-    // Verse mode feeds the same wird plan as mushaf paging: scrolling past a
-    // verse advances the read-up-to pointer (max-wins on the sink side).
-    final sink = _wirdProgress;
-    if (sink == null) return;
-    try {
-      await sink.advanceTo(ayahId);
-    } on Object catch (error, stackTrace) {
-      appLog(
-        'wird progress advance failed',
-        name: 'quran_yahdi/reader',
-        error: error,
-        stackTrace: stackTrace,
-      );
+    await _persistPosition(ayahId);
+  }
+
+  /// Serializes the last-read + wird writes into one latest-wins queue.
+  Future<void> _persistPosition(int ayahId) {
+    _pendingAyah = ayahId;
+    final inFlight = _persistInFlight;
+    if (inFlight != null) return inFlight;
+    final run = _drainPersists();
+    _persistInFlight = run;
+    return run.whenComplete(() {
+      if (identical(_persistInFlight, run)) _persistInFlight = null;
+    });
+  }
+
+  Future<void> _drainPersists() async {
+    while (true) {
+      final ayahId = _pendingAyah;
+      if (ayahId == null) return;
+      _pendingAyah = null;
+      await _saveLastRead(ayahId);
+      // Verse mode and mushaf paging feed the same wird plan: advancing past
+      // an ayah moves the read-up-to pointer (max-wins on the sink side).
+      final sink = _wirdProgress;
+      if (sink != null) {
+        try {
+          await sink.advanceTo(ayahId);
+        } on Object catch (error, stackTrace) {
+          appLog(
+            'wird progress advance failed',
+            name: 'quran_yahdi/reader',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+      if (_pendingAyah == null) return;
     }
   }
 
@@ -429,19 +459,8 @@ class ReaderCubit extends Cubit<ReaderState> {
     final pageAyahs = current.mushafPages[blockIndex].ayahs;
     if (pageAyahs.isEmpty) return;
     _currentAyahId = pageAyahs.first.id;
-    await _saveLastRead(pageAyahs.first.id);
-    final sink = _wirdProgress;
-    if (sink == null) return;
-    try {
-      await sink.advanceTo(pageAyahs.first.id);
-    } on Object catch (error, stackTrace) {
-      appLog(
-        'wird progress advance failed',
-        name: 'quran_yahdi/reader',
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
+    _lastVisibleAyahId = pageAyahs.first.id;
+    await _persistPosition(pageAyahs.first.id);
   }
 
   /// Cancels the bookmark subscription before closing the cubit.

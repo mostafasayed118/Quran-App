@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Guards AR/EN ARB key parity (440 keys at the time of writing).
+/// Guards AR/EN ARB key parity (539 keys at the time of writing).
 ///
 /// A string added to one locale but not the other silently falls back at
 /// runtime (or shows the raw key), so a missing mirror is a user-visible

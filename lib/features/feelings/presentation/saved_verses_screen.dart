@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:quran_yahdi/core/l10n/app_localizations_digits.dart';
 import 'package:quran_yahdi/core/theme/app_spacing.dart';
 import 'package:quran_yahdi/core/utils/arabic_date.dart';
 import 'package:quran_yahdi/core/widgets/app_content_frame.dart';
+import 'package:quran_yahdi/core/widgets/empty_state.dart';
+import 'package:quran_yahdi/core/widgets/error_pane.dart';
+import 'package:quran_yahdi/core/widgets/loading_and_error_views.dart';
 import 'package:quran_yahdi/core/widgets/search_field.dart';
 import 'package:quran_yahdi/l10n/app_localizations.dart';
 
@@ -63,70 +69,86 @@ class _SavedVersesScreenState extends State<SavedVersesScreen> {
       ),
       body: AppContentFrame(
         child: BlocBuilder<SavedVersesCubit, SavedVersesState>(
-          builder: (context, state) {
-            if (state is SavedVersesLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final ready = state as SavedVersesReady;
-            if (ready.verses.isEmpty) {
-              return Center(child: Text(loc.feelingsEmpty));
-            }
-            final rows = cubit.visibleRows(loc);
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.md,
-                    AppSpacing.sm,
-                    AppSpacing.md,
-                    0,
-                  ),
-                  child: SearchField(
-                    controller: _search,
-                    hint: loc.feelingsSearchHint,
-                    onChanged: cubit.setQuery,
-                  ),
-                ),
-                Expanded(
-                  child: rows.isEmpty
-                      ? Center(child: Text(loc.noResults))
-                      : ListView.builder(
-                          itemCount: rows.length,
-                          itemBuilder: (context, index) {
-                            final row = rows[index];
-                            final name = feelingLabel(
-                              loc,
-                              row.verse.feeling.value,
-                            );
-                            final ref = row.ref;
-                            final label = ref == null
-                                ? name
-                                : '$name · ${ref.surahId}:${ref.numberInSurah}';
-                            return ListTile(
-                              title: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                formatArabicDate(row.verse.createdAt),
-                              ),
-                              trailing: IconButton(
-                                tooltip: loc.feelingsDelete,
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () => context
-                                    .read<SavedVersesCubit>()
-                                    .delete(row.verse.id),
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            );
+          builder: (context, state) => switch (state) {
+            SavedVersesLoading() => const LoadingView(),
+            SavedVersesFailed() => errorPane(
+              loc,
+              onRetry: () => unawaited(cubit.retry()),
+            ),
+            final SavedVersesReady ready => _readyBody(
+              context,
+              loc,
+              cubit,
+              ready,
+            ),
           },
         ),
       ),
+    );
+  }
+
+  Widget _readyBody(
+    BuildContext context,
+    AppLocalizations loc,
+    SavedVersesCubit cubit,
+    SavedVersesReady ready,
+  ) {
+    if (ready.verses.isEmpty) return EmptyState(loc.feelingsEmpty);
+    final rows = cubit.visibleRows(loc);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            0,
+          ),
+          child: SearchField(
+            controller: _search,
+            hint: loc.feelingsSearchHint,
+            onChanged: cubit.setQuery,
+          ),
+        ),
+        Expanded(
+          child: rows.isEmpty
+              ? EmptyState(loc.noResults)
+              : ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final row = rows[index];
+                    final name = feelingLabel(loc, row.verse.feeling.value);
+                    final ref = row.ref;
+                    final label = ref == null
+                        ? name
+                        : '$name · ${ref.surahId}:${ref.numberInSurah}';
+                    return ListTile(
+                      title: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        // The Arabic helper is byte-pinned by a frozen test;
+                        // every other locale uses the Material formatter so an
+                        // English screen never shows an Arabic month.
+                        loc.usesArabicIndicDigits
+                            ? formatArabicDate(row.verse.createdAt)
+                            : MaterialLocalizations.of(context)
+                                  .formatMediumDate(row.verse.createdAt),
+                      ),
+                      trailing: IconButton(
+                        tooltip: loc.feelingsDelete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => context
+                            .read<SavedVersesCubit>()
+                            .delete(row.verse.id),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }

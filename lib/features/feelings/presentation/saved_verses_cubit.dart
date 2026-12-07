@@ -47,8 +47,21 @@ class SavedVersesCubit extends Cubit<SavedVersesState> {
           error: error,
           stackTrace: stack,
         );
+        if (isClosed) return;
+        _started = false;
+        emit(const SavedVersesState.failed());
       },
     );
+  }
+
+  /// Re-subscribes after a failed watch: the old subscription is cancelled
+  /// first so a retry never leaves two live listeners behind.
+  Future<void> retry() async {
+    if (isClosed) return;
+    await _sub?.cancel();
+    _sub = null;
+    _started = false;
+    await start();
   }
 
   /// Sets the live search text; matching stays in this cubit.
