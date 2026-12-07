@@ -80,11 +80,7 @@ void main() {
     });
     expect(
       live,
-      {
-        'quran->library',
-        'quran->recitation',
-        'home->library',
-      },
+      {'quran->library', 'quran->recitation', 'home->library'},
       reason:
           'a new feature-to-feature dependency needs a conscious '
           'architecture decision; keep this set exact',
