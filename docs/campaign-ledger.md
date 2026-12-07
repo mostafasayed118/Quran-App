@@ -1967,3 +1967,11 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **Supersedes the two deferred lines above.** F23 landed `021b7a78`: `ReaderSettingsCubit` owns font scale and line height (clamp/preview/commit/persist); `ReaderCubit` keeps surah load, bookmarks and position. The four affected test files were migrated with every assertion preserved (no Class A intent weakened).
 - **F29 partial** `5f6522c7`: a text/HTML/JSON payload labelled `audio/mpeg` is rejected and the staging file discarded before promotion. The positive MP3 digest manifest remains owner-gated (it needs a hashing pipeline or a signed manifest).
 - **Final gates on `wave/audit-p2-tests`:** `flutter analyze` 0 · full `flutter test` **2091 passed / 0 failed** · `dart format` 0 changed. No push.
+
+### 2026-12-07 (audit remediation push window)
+
+- **Landed:** PR #94 merged by **fast-forward**, `c8380d61..4dc4ca10`; GitHub reports `state=MERGED` with merge commit `4dc4ca10`, and `git ls-remote` matches the remote tip. Unpushed 0.
+- **CI on the PR tip** (`4dc4ca10`): `analyze-test` pass 10m47s · `integration-test` pass 11m7s · `db-drift` pass 2m24s · `web-gates` (gates + data-drift) pass · Cloudflare Pages pass; CodeSnif and `release-artifact` skipped by design.
+- **CI on `main`** (`4dc4ca10`): **success** — `ci` 17m59s (run `47909550654`) · `db-drift` 3m22s (`47909550410`) · `web-gates` 4m10s (`47909550173`).
+- **Branches:** `wave/audit-p2-tests` deleted local and remote after the merge; the six stacked wave branches deleted locally (all merged).
+- **Local state:** `main` == `origin/main` == `4dc4ca10`; debris untouched (`M docs/store/licensing-matrix.md`, `?? docs/internal/`, `?? docs/previews/`, `?? docs/store/licensing-signoff-2026-12-05.md`).
