@@ -46,7 +46,11 @@ void main() {
     );
 
     router.go('${AppRoutes.feelingsVerses}?feeling=nope');
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
 
     expect(find.text('The required data is invalid.'), findsOneWidget);
     expect(find.text('Invalid feeling'), findsNothing);
@@ -60,7 +64,11 @@ void main() {
     );
 
     router.go('${AppRoutes.feelingsVerse}?feeling=qalaq&surah=abc&ayah=28');
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
 
     expect(find.text('The required data is invalid.'), findsOneWidget);
     expect(find.text('Invalid verse'), findsNothing);
@@ -72,7 +80,11 @@ void main() {
     );
 
     router.go('${AppRoutes.feelingsVerses}?feeling=nope');
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
     expect(find.text('البيانات المطلوبة غير صحيحة.'), findsOneWidget);
     expect(find.text('Invalid feeling'), findsNothing);
   });
