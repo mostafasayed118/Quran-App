@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_yahdi/core/domain/adhan_player.dart';
+import 'package:quran_yahdi/core/domain/surah_playback.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../../../../core/domain/quran_limits.dart';
@@ -23,7 +24,7 @@ part 'playback_controls.dart';
 part 'playback_queue.dart';
 
 /// The player: the current track, its position and the mini player's state.
-class PlaybackCubit extends Cubit<PlaybackState> {
+class PlaybackCubit extends Cubit<PlaybackState> implements SurahPlayback {
   /// Creates the cubit around the playback service.
   ///
   /// [backgroundActive] is the probe that decides how a load failure is
@@ -286,6 +287,7 @@ class PlaybackCubit extends Cubit<PlaybackState> {
   ///
   /// A missing default reciter fails with [PlaybackFailureKind.noReciters];
   /// a lookup error fails with [PlaybackFailureKind.network].
+  @override
   Future<void> playDefaultForSurah(
     int surahNumber, {
     String surahName = '',

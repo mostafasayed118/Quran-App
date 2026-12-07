@@ -21,9 +21,9 @@ import 'ayah_sheet_cubit.dart';
 import 'ayah_sheet_state.dart';
 
 /// Bottom sheet reading the INSTALLED tafsir/translation of one ayah;
-/// empty states route to /library. [downloader] is a widget-test seam:
-/// production callers omit it and the registered singleton is resolved here,
-/// so the reader presentation never depends on the library data layer.
+/// empty states route to /library. [downloader] is a widget-test seam: when it
+/// is omitted the registered singleton is used, and a boot without the library
+/// degrades to a localized error pane instead of throwing in `initState`.
 class AyahSheet extends StatefulWidget {
   const AyahSheet({
     super.key,
@@ -43,7 +43,7 @@ class AyahSheet extends StatefulWidget {
 }
 
 class _AyahSheetState extends State<AyahSheet> {
-  late final AyahSheetCubit _cubit;
+  AyahSheetCubit? _cubit;
 
   @override
   void initState() {
@@ -52,23 +52,37 @@ class _AyahSheetState extends State<AyahSheet> {
     // not inside a frame's build. The container is resolved through get_it
     // directly: a feature may not import the app layer (the composition
     // root), and the compatibility shim exists for the frozen suite only.
-    _cubit = AyahSheetCubit(
-      downloader: widget.downloader ?? GetIt.instance<PackDownloader>(),
-      surah: widget.surahId,
-      ayah: widget.ayah,
-    );
+    final injected = widget.downloader;
+    final registered = GetIt.instance.isRegistered<PackDownloader>()
+        ? GetIt.instance<PackDownloader>()
+        : null;
+    final downloader = injected ?? registered;
+    if (downloader != null) {
+      _cubit = AyahSheetCubit(
+        downloader: downloader,
+        surah: widget.surahId,
+        ayah: widget.ayah,
+      );
+    }
   }
 
   @override
   void dispose() {
-    unawaited(_cubit.close());
+    unawaited(_cubit?.close());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final cubit = _cubit;
+    if (cubit == null) {
+      return SafeArea(
+        top: false,
+        child: errorPane(AppLocalizations.of(context)),
+      );
+    }
     return BlocProvider<AyahSheetCubit>.value(
-      value: _cubit,
+      value: cubit,
       child: _AyahSheetView(surahName: widget.surahName, ayah: widget.ayah),
     );
   }

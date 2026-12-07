@@ -3,6 +3,8 @@ import 'package:drift/drift.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/sql_batching.dart';
 import '../../../core/domain/ayah_batch_lookup.dart';
+import '../../../core/domain/ayah_position_lookup.dart';
+import '../../../core/domain/ayah_ref.dart';
 import '../../../core/utils/app_log.dart';
 import 'ayah_source.dart';
 import 'bookmark_meta.dart';
@@ -13,7 +15,12 @@ export 'bookmark_pager.dart'
 
 /// Reads ayahs and bookmarks from the local database.
 class AyahRepository
-    implements AyahSource, BookmarkPager, AyahBatchLookup, BookmarkCountSource {
+    implements
+        AyahSource,
+        BookmarkPager,
+        AyahBatchLookup,
+        BookmarkCountSource,
+        AyahPositionLookup {
   AyahRepository(this._db, {BookmarkMetaSource? meta, int? maxSqlVariables})
     : _meta = meta,
       _maxSqlVariables = maxSqlVariables ?? kMaxSqlVariables;
@@ -47,6 +54,28 @@ class AyahRepository
   Future<Surah?> surahById(int surahId) => (_db.select(
     _db.surahs,
   )..where((s) => s.id.equals(surahId))).getSingleOrNull();
+
+  @override
+  Future<SurahRef?> surahRefFor(int surahId) async {
+    final row = await surahById(surahId);
+    return row == null
+        ? null
+        : SurahRef(nameAr: row.nameAr, nameEn: row.nameEn);
+  }
+
+  @override
+  Future<AyahRef?> ayahRefAt(int surahId, int numberInSurah) async {
+    final row = await ayahBySurahAndNumber(surahId, numberInSurah);
+    return row == null
+        ? null
+        : AyahRef(
+            surahId: row.surahId,
+            numberInSurah: row.numberInSurah,
+            textUthmani: row.textUthmani,
+            juz: row.juz,
+            id: row.id,
+          );
+  }
 
   /// Single ayah lookup for the home continue-reading card (W3).
   @override

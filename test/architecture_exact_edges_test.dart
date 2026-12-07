@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 /// The guard pins the same two invariants against its own scan. This file
 /// re-derives them with a separate scanner, so a resolver bug in either one
 /// cannot hide a violation: the live cross-feature edge set must stay exactly
-/// the ratified four, and `lib/core` must never import a feature.
+/// the ratified three, and `lib/core` must never import a feature.
 
 final _importRe = RegExp(r"""(?:import|export)\s+['"]([^'"]+)['"]""");
 
@@ -67,7 +67,7 @@ void main() {
     );
   });
 
-  test('the live cross-feature edges are exactly the ratified four', () {
+  test('the live cross-feature edges are exactly the ratified three', () {
     final live = <String>{};
     sources.forEach((rel, src) {
       if (!rel.startsWith('lib/features/')) return;
@@ -83,7 +83,6 @@ void main() {
       {
         'quran->library',
         'quran->recitation',
-        'feelings->quran',
         'home->library',
       },
       reason:

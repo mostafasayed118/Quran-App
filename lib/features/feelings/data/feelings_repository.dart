@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 
 import 'package:quran_yahdi/core/db/app_database.dart';
-import 'package:quran_yahdi/features/quran/data/ayah_repository.dart';
-import 'package:quran_yahdi/features/quran/data/uthmani_text_source.dart';
+import 'package:quran_yahdi/core/domain/ayah_position_lookup.dart';
+import 'package:quran_yahdi/core/domain/verse_text_source.dart';
 
 import '../domain/feeling.dart';
 import '../domain/saved_feeling_verse.dart';
@@ -39,13 +39,13 @@ class FeelingsRepository {
   FeelingsRepository(this._db, this._uthmani, this._ayahs);
 
   final AppDatabase _db;
-  final UthmaniTextSource _uthmani;
-  final AyahRepository _ayahs;
+  final VerseTextSource _uthmani;
+  final AyahPositionLookup _ayahs;
 
   Future<FeelingVerseView> load(FeelingKey feeling, FeelingVerse verse) async {
     final text = await _uthmani.forAyah(verse.surah, verse.ayah);
-    final surah = await _ayahs.surahById(verse.surah);
-    final row = await _ayahs.ayahBySurahAndNumber(verse.surah, verse.ayah);
+    final surah = await _ayahs.surahRefFor(verse.surah);
+    final row = await _ayahs.ayahRefAt(verse.surah, verse.ayah);
     if (row == null) {
       throw StateError('ayah ${verse.reference} not in database');
     }

@@ -1,22 +1,20 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:quran_yahdi/core/domain/verse_text_source.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
-/// The Unicode Uthmani reading of the Quran, one asset file per surah.
+/// The quran feature's view of the cross-feature text port.
 ///
-/// The database keeps `text_uthmani` as a private-use glyph encoding that only
-/// the bundled Hafs face can draw; copying or selecting it produces garbage in
-/// any other app. The real text ships separately (`assets/quran/uthmani/<id>.json`,
-/// UTF-8, `{"<ayah>":"<text>"}`) so no database migration and no user-data risk
-/// is involved: the column and every existing bookmark keep working untouched.
-abstract interface class UthmaniTextSource {
-  /// Ayah number → Unicode Uthmani text for [surahId]. Empty when unavailable.
-  Future<Map<int, String>> forSurah(int surahId);
-
-  /// The single ayah's Unicode text, or null when the surah/ayah is absent.
-  Future<String?> forAyah(int surahId, int ayah);
-}
+/// Adds no members: every implementation already provides [forSurah] and
+/// [forAyah], so the frozen test doubles keep compiling after the interface
+/// moved to `core/domain`.
+///
+/// Why the text is not in the database: `text_uthmani` is a private-use glyph
+/// encoding only the bundled Hafs face can draw, so copying it produces
+/// garbage elsewhere. The Unicode text ships as per-surah assets instead, and
+/// no database migration or user-data risk is involved.
+abstract interface class UthmaniTextSource implements VerseTextSource {}
 
 /// Loads the per-surah JSON assets, caching each surah after the first read.
 class AssetUthmaniTextSource implements UthmaniTextSource {

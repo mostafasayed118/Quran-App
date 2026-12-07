@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
+import 'package:quran_yahdi/core/domain/read_cache_trimmer.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../../../core/db/app_database.dart';
@@ -40,7 +41,7 @@ part 'pack_integrity.dart';
 ///   arrays verbatim into ONE documented wrapper
 ///   `{"pack":"<id>","tafsirs":[ <per-surah arrays verbatim>, ... ]}`;
 ///   any failed GET destroys the dot-part and installs no row.
-class PackDownloader {
+class PackDownloader implements ReadCacheTrimmer {
   PackDownloader(
     this._db, {
     Dio? dio,
@@ -216,6 +217,7 @@ class PackDownloader {
       _reader.tafsirFor(packId, surah, ayah);
 
   /// Drops the decoded pack cache; the next read re-decodes from disk.
+  @override
   void trimReadCache() => _reader.trim();
 
   /// A paged window of an installed hadith pack:

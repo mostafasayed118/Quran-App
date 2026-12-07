@@ -113,6 +113,9 @@ void _registerRecitation(
       surahNames: getIt<ReciterRepository>(),
     ),
   );
+  // The route table's "play this surah" seam: it depends on the port, not on
+  // the player cubit.
+  getIt.registerLazySingleton<SurahPlayback>(() => getIt<PlaybackCubit>());
 }
 
 void _registerPrayerAndNotifications(
@@ -250,6 +253,9 @@ void _registerLibraryAndHadith(
   if (libraryCatalogLoader != null && libraryRootResolver != null) {
     getIt.registerLazySingleton<PackDownloader>(
       () => PackDownloader(db, libraryRootResolver: libraryRootResolver),
+    );
+    getIt.registerLazySingleton<ReadCacheTrimmer>(
+      () => getIt<PackDownloader>(),
     );
     getIt.registerLazySingleton<TranslationSearchSource>(
       () => PackTranslationSearchSource(getIt<PackDownloader>()),

@@ -74,7 +74,7 @@ List<RouteBase> _feelingsRoutes() => [
           surah,
           ayah,
           playSurah: (s, name) =>
-              getIt<PlaybackCubit>().playDefaultForSurah(s, surahName: name),
+              getIt<SurahPlayback>().playDefaultForSurah(s, surahName: name),
         ),
         identity: '${AppRoutes.feelingsVerse}:$surah:$ayah:${key.value}',
         start: (cubit) => cubit.start(),

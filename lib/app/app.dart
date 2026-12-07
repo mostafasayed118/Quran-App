@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../core/domain/prayer_name.dart';
+import '../core/domain/read_cache_trimmer.dart';
 import '../core/domain/reminder_diagnostics.dart';
 import '../core/domain/reminders.dart';
 import '../core/l10n/app_locale_controller.dart';
@@ -13,7 +14,6 @@ import '../core/theme/app_system_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/app_theme_controller.dart';
 import '../core/theme/prayer_skin_controller.dart';
-import '../features/library/data/pack_downloader.dart';
 import '../l10n/app_localizations.dart';
 import 'bootstrap.dart';
 import 'di/injector.dart';
@@ -104,8 +104,8 @@ class _QuranYahdiAppState extends State<QuranYahdiApp>
         // Release the decoded pack projections while backgrounded; the next
         // read re-decodes from disk. Registration is optional (tests boot
         // without the library), so a missing downloader is not an error.
-        if (getIt.isRegistered<PackDownloader>()) {
-          getIt<PackDownloader>().trimReadCache();
+        if (getIt.isRegistered<ReadCacheTrimmer>()) {
+          getIt<ReadCacheTrimmer>().trimReadCache();
         }
       case AppLifecycleState.resumed:
         _refreshRemindersIfStale();
