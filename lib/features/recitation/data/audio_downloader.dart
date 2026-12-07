@@ -268,6 +268,12 @@ class AudioDownloader {
       } finally {
         await sink.close();
       }
+      if (await _startsWithTextMarkup(part)) {
+        await _discardPart(part, validatorFile);
+        throw DownloadFailure.permanent(
+          'audio body is a text document, not audio',
+        );
+      }
       final promoted = await _promotePart(part, target);
       if (await validatorFile.exists()) await validatorFile.delete();
       final size = await promoted.length();
@@ -337,6 +343,29 @@ class AudioDownloader {
   static int? _totalFromContentRange(String? value) {
     final match = RegExp(r'/(\d+)\s*$').firstMatch(value ?? '');
     return match == null ? null : int.tryParse(match.group(1)!);
+  }
+
+  /// Whether the first non-whitespace byte opens an HTML/XML/JSON document.
+  ///
+  /// The content-type check catches an honest captive portal; this catches a
+  /// host that lies and labels its text page `audio/mpeg`. Binary payloads
+  /// (even non-MP3 ones) pass: the positive MP3 check would need a pinned
+  /// digest manifest, which is a separate owner decision.
+  static Future<bool> _startsWithTextMarkup(File file) async {
+    final handle = await file.open();
+    try {
+      final head = await handle.read(64);
+      for (final byte in head) {
+        if (byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0D) {
+          continue;
+        }
+        // '<' HTML/XML, '{' or '[' JSON.
+        return byte == 0x3C || byte == 0x7B || byte == 0x5B;
+      }
+      return false;
+    } finally {
+      await handle.close();
+    }
   }
 
   /// Moves [part] onto [target] without discarding the previous target until
