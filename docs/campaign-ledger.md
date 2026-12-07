@@ -1961,3 +1961,9 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **F41 closed by measurement:** of 322 `pumpAndSettle` calls, 317 already carried a timeout; the 5 unbounded ones were bounded and `test/pump_settle_bounded_test.dart` now forbids a new bare call. The 79-file migration was not needed for the hang risk.
 - **Accepted risk (owner-approved direction):** F24 (DIP for 13 cubits: churn without user value) and F30 (SQLCipher: a dependency and migration for a rooted-device threat already bounded by the sandbox and the backup exclusion).
 - **Deferred:** F23 (ReaderCubit split: 650-line core screen, many frozen tests, needs its own gated wave) and F29 (audio integrity manifest/structure: scope is an owner decision).
+
+### 2026-12-07 (remediation close-out: F23 reader split + F29 audio guard)
+
+- **Supersedes the two deferred lines above.** F23 landed `021b7a78`: `ReaderSettingsCubit` owns font scale and line height (clamp/preview/commit/persist); `ReaderCubit` keeps surah load, bookmarks and position. The four affected test files were migrated with every assertion preserved (no Class A intent weakened).
+- **F29 partial** `5f6522c7`: a text/HTML/JSON payload labelled `audio/mpeg` is rejected and the staging file discarded before promotion. The positive MP3 digest manifest remains owner-gated (it needs a hashing pipeline or a signed manifest).
+- **Final gates on `wave/audit-p2-tests`:** `flutter analyze` 0 · full `flutter test` **2091 passed / 0 failed** · `dart format` 0 changed. No push.
