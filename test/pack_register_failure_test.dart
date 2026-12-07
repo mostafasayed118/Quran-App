@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,38 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/features/library/data/library_catalog.dart';
 import 'package:quran_yahdi/features/library/data/pack_downloader.dart';
 
+import 'support/fake_cdn.dart';
 import 'support/test_db.dart';
 
 /// Serves one valid pack body and records the dispatched URIs.
 ///
 /// Same fake-adapter idiom as `pack_redirect_guard_test.dart`; the pack seed
 /// must be a trusted `https://cdn.jsdelivr.net` URL now.
-class _FakeCdn implements HttpClientAdapter {
-  final List<String> requested = <String>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requested.add(options.uri.toString());
-    final bytes = Uint8List.fromList(
-      utf8.encode('{"quran":[{"chapter":1,"verse":1,"text":"text"}]}'),
-    );
-    return ResponseBody(
-      Stream<Uint8List>.value(bytes),
-      200,
-      headers: <String, List<String>>{
-        Headers.contentLengthHeader: ['${bytes.length}'],
-        Headers.contentTypeHeader: ['application/json'],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
 
 void main() {
   test('a failed registry write does not leave a promoted pack orphan', () async {
@@ -49,7 +22,9 @@ void main() {
       if (await root.exists()) await root.delete(recursive: true);
       await db.close();
     });
-    final adapter = _FakeCdn();
+    final adapter = FakeCdn(
+      body: '{"quran":[{"chapter":1,"verse":1,"text":"text"}]}',
+    );
 
     // Force the registry insert to fail after the file has been promoted.
     await db.customStatement(

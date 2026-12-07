@@ -77,3 +77,17 @@ String formatDurationHms(Duration duration, {bool arabicIndic = true}) {
       '${safe.inSeconds.remainder(60).toString().padLeft(2, '0')}';
   return arabicIndic ? clock.toArabicIndicDigits : clock;
 }
+
+/// m:ss (h:mm:ss past an hour) label for a media position or duration.
+///
+/// The minutes are total minutes below the hour, matching the player sheet's
+/// long-standing shape. A negative position clamps to zero.
+String formatDurationMs(Duration duration, {bool arabicIndic = true}) {
+  final safe = duration.isNegative ? Duration.zero : duration;
+  final seconds = safe.inSeconds.remainder(60).toString().padLeft(2, '0');
+  final minutes = safe.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final clock = safe.inHours > 0
+      ? '${safe.inHours}:$minutes:$seconds'
+      : '${safe.inMinutes}:$seconds';
+  return arabicIndic ? clock.toArabicIndicDigits : clock;
+}

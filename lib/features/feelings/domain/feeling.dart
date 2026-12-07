@@ -1,18 +1,17 @@
 /// The eight feelings in display order, with their stable keys.
 enum FeelingKey {
-  qalaq('qalaq', 'قلق'),
-  huzn('huzn', 'حزن'),
-  wahda('wahda', 'وحدة'),
-  hayra('hayra', 'حيرة'),
-  khawf('khawf', 'خوف'),
-  ghadab('ghadab', 'غضب'),
-  imtinam('imtinam', 'امتنان'),
-  amal('amal', 'أمل');
+  qalaq('qalaq'),
+  huzn('huzn'),
+  wahda('wahda'),
+  hayra('hayra'),
+  khawf('khawf'),
+  ghadab('ghadab'),
+  imtinam('imtinam'),
+  amal('amal');
 
-  const FeelingKey(this.value, this.nameAr);
+  const FeelingKey(this.value);
 
   final String value;
-  final String nameAr;
 
   static FeelingKey? fromValue(String? value) {
     for (final key in FeelingKey.values) {
@@ -56,8 +55,6 @@ class Feeling {
   final FeelingKey key;
   final String iconName;
   final List<FeelingVerse> verses;
-
-  String get nameAr => key.nameAr;
 }
 
 /// Fixed content catalog. References are authoritative; excerpts were selected

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
@@ -10,42 +9,14 @@ import 'package:quran_yahdi/core/db/app_database.dart';
 import 'package:quran_yahdi/features/library/data/library_catalog.dart';
 import 'package:quran_yahdi/features/library/data/pack_downloader.dart';
 
+import 'support/fake_cdn.dart';
 import 'support/test_db.dart';
 
 /// One canned CDN response: a status code and a JSON body.
-typedef _Reply = ({int status, String body});
 
 /// Serves the scripted [handler] for every request. Same fake-adapter idiom as
 /// `pack_redirect_guard_test.dart`; the pack seed must be a trusted
 /// `https://cdn.jsdelivr.net` URL now.
-class _FakeCdn implements HttpClientAdapter {
-  Future<_Reply> Function(RequestOptions request)? handler;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    final scripted = handler;
-    if (scripted == null) {
-      throw StateError('unexpected request: ${options.uri}');
-    }
-    final reply = await scripted(options);
-    final bytes = Uint8List.fromList(utf8.encode(reply.body));
-    return ResponseBody(
-      Stream<Uint8List>.value(bytes),
-      reply.status,
-      headers: <String, List<String>>{
-        Headers.contentLengthHeader: ['${bytes.length}'],
-        Headers.contentTypeHeader: ['application/json'],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
 
 /// Install-path memory contract: a per-surah-hash-pinned tafsir install must
 /// build its ayah index from the loop bodies (zero extra decodes), while an
@@ -53,12 +24,12 @@ class _FakeCdn implements HttpClientAdapter {
 void main() {
   late AppDatabase db;
   late Directory tempRoot;
-  late _FakeCdn adapter;
+  late FakeCdn adapter;
 
   setUp(() async {
     db = newTestDb();
     tempRoot = await Directory.systemTemp.createTemp('qy_install_prime');
-    adapter = _FakeCdn();
+    adapter = FakeCdn();
   });
 
   tearDown(() async {

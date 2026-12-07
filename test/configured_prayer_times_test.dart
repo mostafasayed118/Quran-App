@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/prayer_config.dart';
@@ -7,25 +5,7 @@ import 'package:quran_yahdi/core/domain/prayer_times.dart' show PrayerName;
 import 'package:quran_yahdi/features/prayer/data/configured_prayer_times.dart';
 import 'package:quran_yahdi/features/prayer/data/prayer_calculator.dart';
 
-class _FakeSource implements PrayerConfigSource {
-  PrayerConfig _current = PrayerConfig.egyptian;
-  final _changes = StreamController<PrayerConfig>.broadcast();
-
-  @override
-  PrayerConfig get current => _current;
-
-  @override
-  Stream<PrayerConfig> get changes => _changes.stream;
-
-  @override
-  Future<PrayerConfig> load() async => _current;
-
-  @override
-  Future<void> save(PrayerConfig config) async {
-    _current = config;
-    _changes.add(config);
-  }
-}
+import 'support/fake_prayer_config_source.dart';
 
 void main() {
   const cairo = CityCoordinates(30.0444, 31.2357);
@@ -34,7 +14,7 @@ void main() {
   test(
     'configured port delegates to the calculator with the cached config',
     () {
-      final source = _FakeSource();
+      final source = FakePrayerConfigSource();
       final port = ConfiguredPrayerTimes(source);
 
       final configured = port.today(cairo, day);
@@ -48,7 +28,7 @@ void main() {
   );
 
   test('a changed source changes the next computed times', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final port = ConfiguredPrayerTimes(source);
     final before = port.today(cairo, day);
     await source.save(
@@ -63,7 +43,7 @@ void main() {
   });
 
   test('nextPrayer uses the configured method and wraps after Isha', () {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final port = ConfiguredPrayerTimes(source);
     final entries = port.today(cairo, day);
     final afterIsha = entries.last.time.add(const Duration(minutes: 1));

@@ -5,6 +5,7 @@ import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_type.dart';
+import '../../../../core/utils/arabic_numbers.dart';
 import '../../../../core/utils/insets.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -85,15 +86,10 @@ class _PlayerSheetState extends State<_PlayerSheet> {
   /// The dragged position in milliseconds; null when the thumb is released.
   double? _dragging;
 
-  String _clock(Duration d) {
-    final loc = AppLocalizations.of(context);
-    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    if (d.inHours > 0) {
-      return loc.digits('${d.inHours}:$minutes:$seconds');
-    }
-    return loc.digits('${d.inMinutes}:$seconds');
-  }
+  String _clock(Duration d) => formatDurationMs(
+    d,
+    arabicIndic: AppLocalizations.of(context).usesArabicIndicDigits,
+  );
 
   _Track? _trackOf(BuildContext context, PlaybackState state) {
     final loc = AppLocalizations.of(context);

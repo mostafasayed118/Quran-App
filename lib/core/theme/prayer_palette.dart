@@ -112,12 +112,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFFE9DFF0),
     onTint: Color(0xFF26232F),
     gold: Color(0xFFB06F18),
-    goldText: Color(0xFF8A5A14),
+    goldText: _StatusColors.lightGoldText,
     onGold: Color(0xFFFFFDF7),
-    success: Color(0xFF14603C),
-    warning: Color(0xFF7A4E00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF0E7490),
+    success: _StatusColors.lightSuccess,
+    warning: _StatusColors.lightWarning,
+    error: _StatusColors.lightError,
+    info: _StatusColors.lightInfo,
   );
   static const PrayerPalette _sunriseLight = PrayerPalette(
     brightness: Brightness.light,
@@ -132,12 +132,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFFF6E0DA),
     onTint: Color(0xFF2C2320),
     gold: Color(0xFFB06F18),
-    goldText: Color(0xFF8A5A14),
+    goldText: _StatusColors.lightGoldText,
     onGold: Color(0xFFFFFDF7),
-    success: Color(0xFF14603C),
-    warning: Color(0xFF7A4E00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF0E7490),
+    success: _StatusColors.lightSuccess,
+    warning: _StatusColors.lightWarning,
+    error: _StatusColors.lightError,
+    info: _StatusColors.lightInfo,
   );
   static const PrayerPalette _dhuhrLight = PrayerPalette(
     brightness: Brightness.light,
@@ -152,12 +152,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFFDCE8E1),
     onTint: Color(0xFF232D28),
     gold: Color(0xFFB06F18),
-    goldText: Color(0xFF8A5A14),
+    goldText: _StatusColors.lightGoldText,
     onGold: Color(0xFFFFFDF7),
-    success: Color(0xFF14603C),
-    warning: Color(0xFF7A4E00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF0E7490),
+    success: _StatusColors.lightSuccess,
+    warning: _StatusColors.lightWarning,
+    error: _StatusColors.lightError,
+    info: _StatusColors.lightInfo,
   );
   static const PrayerPalette _asrLight = PrayerPalette(
     brightness: Brightness.light,
@@ -172,12 +172,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFFDEE8D8),
     onTint: Color(0xFF232D28),
     gold: Color(0xFFB06F18),
-    goldText: Color(0xFF8A5A14),
+    goldText: _StatusColors.lightGoldText,
     onGold: Color(0xFFFFFDF7),
-    success: Color(0xFF14603C),
-    warning: Color(0xFF7A4E00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF0E7490),
+    success: _StatusColors.lightSuccess,
+    warning: _StatusColors.lightWarning,
+    error: _StatusColors.lightError,
+    info: _StatusColors.lightInfo,
   );
   static const PrayerPalette _maghribLight = PrayerPalette(
     brightness: Brightness.light,
@@ -192,12 +192,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFFF3DDD0),
     onTint: Color(0xFF2E2320),
     gold: Color(0xFFB06F18),
-    goldText: Color(0xFF8A5A14),
+    goldText: _StatusColors.lightGoldText,
     onGold: Color(0xFFFFFDF7),
-    success: Color(0xFF14603C),
-    warning: Color(0xFF7A4E00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF0E7490),
+    success: _StatusColors.lightSuccess,
+    warning: _StatusColors.lightWarning,
+    error: _StatusColors.lightError,
+    info: _StatusColors.lightInfo,
   );
   static const PrayerPalette _ishaLight = PrayerPalette(
     brightness: Brightness.light,
@@ -212,12 +212,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFFDFE2F0),
     onTint: Color(0xFF22252E),
     gold: Color(0xFFB06F18),
-    goldText: Color(0xFF8A5A14),
+    goldText: _StatusColors.lightGoldText,
     onGold: Color(0xFFFFFDF7),
-    success: Color(0xFF14603C),
-    warning: Color(0xFF7A4E00),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF0E7490),
+    success: _StatusColors.lightSuccess,
+    warning: _StatusColors.lightWarning,
+    error: _StatusColors.lightError,
+    info: _StatusColors.lightInfo,
   );
   static const PrayerPalette _fajrDark = PrayerPalette(
     brightness: Brightness.dark,
@@ -232,12 +232,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFF2A1F40),
     onTint: Color(0xFFECE6F4),
     gold: Color(0xFFE3A53E),
-    goldText: Color(0xFFE3A53E),
+    goldText: _StatusColors.darkGoldText,
     onGold: Color(0xFF101410),
-    success: Color(0xFF6FD3A0),
-    warning: Color(0xFFF0B45A),
-    error: Color(0xFFFF8A80),
-    info: Color(0xFF67E8F9),
+    success: _StatusColors.darkSuccess,
+    warning: _StatusColors.darkWarning,
+    error: _StatusColors.darkError,
+    info: _StatusColors.darkInfo,
   );
   static const PrayerPalette _sunriseDark = PrayerPalette(
     brightness: Brightness.dark,
@@ -252,12 +252,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFF3A2522),
     onTint: Color(0xFFF4E9E3),
     gold: Color(0xFFE3A53E),
-    goldText: Color(0xFFE3A53E),
+    goldText: _StatusColors.darkGoldText,
     onGold: Color(0xFF101410),
-    success: Color(0xFF6FD3A0),
-    warning: Color(0xFFF0B45A),
-    error: Color(0xFFFF8A80),
-    info: Color(0xFF67E8F9),
+    success: _StatusColors.darkSuccess,
+    warning: _StatusColors.darkWarning,
+    error: _StatusColors.darkError,
+    info: _StatusColors.darkInfo,
   );
   static const PrayerPalette _dhuhrDark = PrayerPalette(
     brightness: Brightness.dark,
@@ -272,12 +272,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFF1E2F27),
     onTint: Color(0xFFE8E2D2),
     gold: Color(0xFFE3A53E),
-    goldText: Color(0xFFE3A53E),
+    goldText: _StatusColors.darkGoldText,
     onGold: Color(0xFF101410),
-    success: Color(0xFF6FD3A0),
-    warning: Color(0xFFF0B45A),
-    error: Color(0xFFFF8A80),
-    info: Color(0xFF67E8F9),
+    success: _StatusColors.darkSuccess,
+    warning: _StatusColors.darkWarning,
+    error: _StatusColors.darkError,
+    info: _StatusColors.darkInfo,
   );
   static const PrayerPalette _asrDark = PrayerPalette(
     brightness: Brightness.dark,
@@ -292,12 +292,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFF243026),
     onTint: Color(0xFFE6E8DA),
     gold: Color(0xFFE3A53E),
-    goldText: Color(0xFFE3A53E),
+    goldText: _StatusColors.darkGoldText,
     onGold: Color(0xFF101410),
-    success: Color(0xFF6FD3A0),
-    warning: Color(0xFFF0B45A),
-    error: Color(0xFFFF8A80),
-    info: Color(0xFF67E8F9),
+    success: _StatusColors.darkSuccess,
+    warning: _StatusColors.darkWarning,
+    error: _StatusColors.darkError,
+    info: _StatusColors.darkInfo,
   );
   static const PrayerPalette _maghribDark = PrayerPalette(
     brightness: Brightness.dark,
@@ -312,12 +312,12 @@ abstract final class PrayerPalettes {
     tint: Color(0xFF3A241B),
     onTint: Color(0xFFF2E4D8),
     gold: Color(0xFFE3A53E),
-    goldText: Color(0xFFE3A53E),
+    goldText: _StatusColors.darkGoldText,
     onGold: Color(0xFF101410),
-    success: Color(0xFF6FD3A0),
-    warning: Color(0xFFF0B45A),
-    error: Color(0xFFFF8A80),
-    info: Color(0xFF67E8F9),
+    success: _StatusColors.darkSuccess,
+    warning: _StatusColors.darkWarning,
+    error: _StatusColors.darkError,
+    info: _StatusColors.darkInfo,
   );
   static const PrayerPalette _ishaDark = PrayerPalette(
     brightness: Brightness.dark,
@@ -332,11 +332,30 @@ abstract final class PrayerPalettes {
     tint: Color(0xFF1D2440),
     onTint: Color(0xFFE7E8F2),
     gold: Color(0xFFE3A53E),
-    goldText: Color(0xFFE3A53E),
+    goldText: _StatusColors.darkGoldText,
     onGold: Color(0xFF101410),
-    success: Color(0xFF6FD3A0),
-    warning: Color(0xFFF0B45A),
-    error: Color(0xFFFF8A80),
-    info: Color(0xFF67E8F9),
+    success: _StatusColors.darkSuccess,
+    warning: _StatusColors.darkWarning,
+    error: _StatusColors.darkError,
+    info: _StatusColors.darkInfo,
   );
+}
+
+/// The status tones shared by every palette of one brightness.
+///
+/// Six prayer palettes × light/dark used to repeat the same hexes each; a
+/// drift in one copy was invisible. One source per brightness keeps them
+/// together (the containers are still derived per palette).
+abstract final class _StatusColors {
+  static const lightSuccess = Color(0xFF14603C);
+  static const lightWarning = Color(0xFF7A4E00);
+  static const lightError = Color(0xFFB3261E);
+  static const lightInfo = Color(0xFF0E7490);
+  static const lightGoldText = Color(0xFF8A5A14);
+
+  static const darkSuccess = Color(0xFF6FD3A0);
+  static const darkWarning = Color(0xFFF0B45A);
+  static const darkError = Color(0xFFFF8A80);
+  static const darkInfo = Color(0xFF67E8F9);
+  static const darkGoldText = Color(0xFFE3A53E);
 }

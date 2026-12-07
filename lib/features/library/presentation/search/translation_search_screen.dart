@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_content_frame.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_pane.dart';
 import '../../../../core/widgets/loading_and_error_views.dart';
+import '../../../../core/widgets/search_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'translation_search_cubit.dart';
 import 'translation_search_state.dart';
@@ -98,15 +99,11 @@ class _Results extends StatelessWidget {
             AppSpacing.md,
             AppSpacing.sm,
           ),
-          child: TextField(
+          child: SearchField(
             controller: controller,
             autofocus: true,
+            hint: loc.translationSearchHint,
             textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: loc.translationSearchHint,
-              prefixIcon: const Icon(Icons.search),
-              border: const OutlineInputBorder(),
-            ),
             onChanged: cubit.setQuery,
           ),
         ),

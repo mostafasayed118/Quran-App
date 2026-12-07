@@ -428,12 +428,6 @@ abstract class AppLocalizations {
   /// **'الصلاة القادمة'**
   String get nextPrayer;
 
-  /// No description provided for @continueReading.
-  ///
-  /// In ar, this message translates to:
-  /// **'متابعة القراءة'**
-  String get continueReading;
-
   /// No description provided for @continueReadingAyah.
   ///
   /// In ar, this message translates to:
@@ -860,12 +854,6 @@ abstract class AppLocalizations {
   /// **'البداية'**
   String get onboardingTitle;
 
-  /// No description provided for @onboardingIntro.
-  ///
-  /// In ar, this message translates to:
-  /// **'خطوتان سريعتان ويصبح التطبيق جاهزًا لك.'**
-  String get onboardingIntro;
-
   /// No description provided for @onboardingCityDone.
   ///
   /// In ar, this message translates to:
@@ -1243,12 +1231,6 @@ abstract class AppLocalizations {
   /// **'لا زكاة عليك'**
   String get zakatNotDue;
 
-  /// No description provided for @zakatFootnote.
-  ///
-  /// In ar, this message translates to:
-  /// **'النسبة ثابتة 2.5% والعتبار على العتبة — راجع أهل العلم في تقديرك.'**
-  String get zakatFootnote;
-
   /// No description provided for @zakatRateNote.
   ///
   /// In ar, this message translates to:
@@ -1554,12 +1536,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تذكير: صلاة الفجر'**
   String get reminderFajrFollowUp;
-
-  /// No description provided for @stopAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقف'**
-  String get stopAction;
 
   /// No description provided for @previousMonth.
   ///

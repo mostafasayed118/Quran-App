@@ -190,9 +190,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextPrayer => 'Next Prayer';
 
   @override
-  String get continueReading => 'Continue Reading';
-
-  @override
   String continueReadingAyah(String ayah) {
     return '﴿$ayah﴾ Continue Reading';
   }
@@ -440,9 +437,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingTitle => 'Get started';
 
   @override
-  String get onboardingIntro => 'Two quick steps and the app is ready for you.';
-
-  @override
   String onboardingCityDone(String city) {
     return 'City: $city';
   }
@@ -661,10 +655,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zakatNotDue => 'No zakat due';
 
   @override
-  String get zakatFootnote =>
-      'The rate is fixed at 2.5% and the threshold applies — consult scholars for your estimate.';
-
-  @override
   String get zakatRateNote =>
       'The rate is fixed at 2.5% and the threshold applies — consult scholars for your estimate.';
 
@@ -832,9 +822,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderFajrFollowUp => 'Fajr reminder';
-
-  @override
-  String get stopAction => 'Stop';
 
   @override
   String get previousMonth => 'Previous month';

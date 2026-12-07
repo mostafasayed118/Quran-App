@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +8,7 @@ import 'package:quran_yahdi/core/db/app_database.dart';
 import 'package:quran_yahdi/features/library/data/library_catalog.dart';
 import 'package:quran_yahdi/features/library/data/pack_downloader.dart';
 
+import 'support/fake_cdn.dart';
 import 'support/test_db.dart';
 
 /// One canned CDN response: a status code and a JSON body.
@@ -22,47 +22,17 @@ _Reply _status(int status) => (status: status, body: '');
 ///
 /// The downloader now refuses a seed outside `https://cdn.jsdelivr.net`, so the
 /// transport is faked instead of bound to a loopback HTTP server.
-class _FakeCdn implements HttpClientAdapter {
-  Future<_Reply> Function(RequestOptions request)? handler;
-  final List<String> requested = <String>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requested.add(options.uri.toString());
-    final scripted = handler;
-    if (scripted == null) {
-      throw StateError('unexpected request: ${options.uri}');
-    }
-    final reply = await scripted(options);
-    final bytes = Uint8List.fromList(utf8.encode(reply.body));
-    return ResponseBody(
-      Stream<Uint8List>.value(bytes),
-      reply.status,
-      headers: <String, List<String>>{
-        Headers.contentLengthHeader: ['${bytes.length}'],
-        Headers.contentTypeHeader: ['application/json'],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
 
 void main() {
   late AppDatabase db;
   late Directory tempRoot;
-  late _FakeCdn adapter;
+  late FakeCdn adapter;
   late PackDownloader downloader;
 
   setUp(() async {
     db = newTestDb();
     tempRoot = await Directory.systemTemp.createTemp('qy_library_test');
-    adapter = _FakeCdn();
+    adapter = FakeCdn();
   });
 
   tearDown(() async {

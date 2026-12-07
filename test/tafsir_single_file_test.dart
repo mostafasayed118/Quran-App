@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
@@ -8,33 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/features/library/data/library_catalog.dart';
 import 'package:quran_yahdi/features/library/data/pack_downloader.dart';
 
+import 'support/fake_cdn.dart';
 import 'support/test_db.dart';
-
-class _FakeCdn implements HttpClientAdapter {
-  _FakeCdn(this.body);
-
-  final String body;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    final bytes = Uint8List.fromList(utf8.encode(body));
-    return ResponseBody(
-      Stream<Uint8List>.value(bytes),
-      200,
-      headers: <String, List<String>>{
-        Headers.contentLengthHeader: ['${bytes.length}'],
-        Headers.contentTypeHeader: ['application/json'],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
 
 const _body = '{"quran":[{"chapter":1,"verse":1,"text":"تفسير البسملة"}]}';
 
@@ -96,7 +70,7 @@ void main() {
     final hash = sha256.convert(utf8.encode(_body)).toString();
     final downloader = PackDownloader(
       db,
-      dio: Dio()..httpClientAdapter = _FakeCdn(_body),
+      dio: Dio()..httpClientAdapter = FakeCdn(body: _body),
       libraryRootResolver: () async => tempRoot,
     );
 
@@ -115,7 +89,7 @@ void main() {
     const body = '{"not_quran":[]}';
     final downloader = PackDownloader(
       db,
-      dio: Dio()..httpClientAdapter = _FakeCdn(body),
+      dio: Dio()..httpClientAdapter = FakeCdn(body: body),
       libraryRootResolver: () async => tempRoot,
     );
 

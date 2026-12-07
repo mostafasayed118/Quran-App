@@ -97,7 +97,6 @@
   },
   "translationSearchAction": "Search translations",
   "nextPrayer": "Next Prayer",
-  "continueReading": "Continue Reading",
   "continueReadingAyah": "﴿{ayah}﴾ Continue Reading",
   "@continueReadingAyah": {
     "placeholders": {
@@ -282,7 +281,6 @@
   },
   "selectCity": "Select your city",
   "onboardingTitle": "Get started",
-  "onboardingIntro": "Two quick steps and the app is ready for you.",
   "onboardingCityDone": "City: {city}",
   "@onboardingCityDone": {
     "placeholders": {
@@ -423,7 +421,6 @@
   "nisabBySilver": "Threshold: silver",
   "zakatDue": "Zakat due",
   "zakatNotDue": "No zakat due",
-  "zakatFootnote": "The rate is fixed at 2.5% and the threshold applies — consult scholars for your estimate.",
   "zakatRateNote": "The rate is fixed at 2.5% and the threshold applies — consult scholars for your estimate.",
   "zakatableLabel": "Money subject to zakat",
   "nisabLabel": "Threshold",
@@ -516,7 +513,6 @@
   "fajrFollowUp": "Fajr follow-up",
   "fajrFollowUpHint": "Two extra nudges 5 and 10 minutes after Fajr",
   "reminderFajrFollowUp": "Fajr reminder",
-  "stopAction": "Stop",
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
   "clearSelection": "Clear selection",

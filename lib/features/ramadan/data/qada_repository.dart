@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/settings_store.dart';
+import '../../../core/utils/date_only.dart';
 import 'qada_source.dart';
 
 /// Stores the missed-fast dates as one JSON array in the settings table.
@@ -58,9 +59,5 @@ class QadaRepository implements QadaSource {
     }
   }
 
-  static String _encodeDate(DateTime date) {
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '${date.year}-$month-$day';
-  }
+  static String _encodeDate(DateTime date) => paddedDayKey(date);
 }

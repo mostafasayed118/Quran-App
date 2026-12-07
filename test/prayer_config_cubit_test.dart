@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/core/domain/prayer_config.dart';
 import 'package:quran_yahdi/core/domain/prayer_name.dart';
@@ -7,32 +5,7 @@ import 'package:quran_yahdi/core/domain/pre_adhan_canceller.dart';
 import 'package:quran_yahdi/features/prayer/presentation/prayer_config/prayer_config_cubit.dart';
 import 'package:quran_yahdi/features/prayer/presentation/prayer_config/prayer_config_state.dart';
 
-class _FakeSource implements PrayerConfigSource {
-  PrayerConfig _current = PrayerConfig.egyptian;
-  final _changes = StreamController<PrayerConfig>.broadcast();
-  bool throwOnLoad = false;
-  bool throwOnSave = false;
-  int saves = 0;
-  @override
-  PrayerConfig get current => _current;
-
-  @override
-  Stream<PrayerConfig> get changes => _changes.stream;
-
-  @override
-  Future<PrayerConfig> load() async {
-    if (throwOnLoad) throw StateError('load');
-    return _current;
-  }
-
-  @override
-  Future<void> save(PrayerConfig config) async {
-    if (throwOnSave) throw StateError('save');
-    saves++;
-    _current = config;
-    _changes.add(config);
-  }
-}
+import 'support/fake_prayer_config_source.dart';
 
 class _FakeCanceller implements PreAdhanCanceller {
   int calls = 0;
@@ -45,7 +18,7 @@ class _FakeCanceller implements PreAdhanCanceller {
 
 void main() {
   test('start loads the persisted configuration', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
 
     await cubit.start();
@@ -56,7 +29,7 @@ void main() {
   });
 
   test('setters persist and emit once per change', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
     await cubit.start();
 
@@ -70,7 +43,7 @@ void main() {
   });
 
   test('selecting the current value does not write again', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
     await cubit.start();
 
@@ -80,7 +53,7 @@ void main() {
   });
 
   test('a failed save keeps the last confirmed state', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
     await cubit.start();
     source.throwOnSave = true;
@@ -92,7 +65,7 @@ void main() {
   });
 
   test('a failed load emits failed', () async {
-    final source = _FakeSource()..throwOnLoad = true;
+    final source = FakePrayerConfigSource()..throwOnLoad = true;
     final cubit = PrayerConfigCubit(source: source);
 
     await cubit.start();
@@ -101,7 +74,7 @@ void main() {
   });
 
   test('overlapping method and madhab selections both persist', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
     await cubit.start();
 
@@ -115,7 +88,7 @@ void main() {
   });
 
   test('per-prayer toggles and pre-adhan minutes persist', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
     await cubit.start();
 
@@ -131,7 +104,7 @@ void main() {
   });
 
   test('pre-adhan minutes are clamped to the supported range', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
     await cubit.start();
 
@@ -143,7 +116,7 @@ void main() {
   });
 
   test('turning the pre-adhan off clears the OS alarm', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final canceller = _FakeCanceller();
     final cubit = PrayerConfigCubit(
       source: source,
@@ -161,7 +134,7 @@ void main() {
   test(
     'queued mutations survive a close without overwriting each other',
     () async {
-      final source = _FakeSource();
+      final source = FakePrayerConfigSource();
       final cubit = PrayerConfigCubit(source: source);
       await cubit.start();
 
@@ -176,7 +149,7 @@ void main() {
   );
 
   test('setters before the first load are dropped', () async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
 
     await cubit.setMethod(PrayerCalculationMethod.karachi);

@@ -6,29 +6,12 @@ import 'package:quran_yahdi/core/domain/prayer_name.dart';
 import 'package:quran_yahdi/features/prayer/presentation/prayer_config/prayer_config_cubit.dart';
 import 'package:quran_yahdi/features/prayer/presentation/prayer_config/prayer_config_screen.dart';
 
+import 'support/fake_prayer_config_source.dart';
 import 'support/host.dart';
-
-class _FakeSource implements PrayerConfigSource {
-  PrayerConfig _current = PrayerConfig.egyptian;
-
-  @override
-  PrayerConfig get current => _current;
-
-  @override
-  Stream<PrayerConfig> get changes => const Stream.empty();
-
-  @override
-  Future<PrayerConfig> load() async => _current;
-
-  @override
-  Future<void> save(PrayerConfig config) async {
-    _current = config;
-  }
-}
 
 void main() {
   testWidgets('lists the methods and persists a selection', (tester) async {
-    final source = _FakeSource();
+    final source = FakePrayerConfigSource();
     final cubit = PrayerConfigCubit(source: source);
     await cubit.start();
 

@@ -10,54 +10,10 @@ class _TimesList extends StatefulWidget {
   State<_TimesList> createState() => _TimesListState();
 }
 
-class _TimesListState extends State<_TimesList> with WidgetsBindingObserver {
-  Timer? _ticker;
-
+class _TimesListState extends State<_TimesList>
+    with ForegroundTicker<_TimesList> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    // A screen can mount while the app is already backgrounded; the binding's
-    // current state decides, not the fact that initState ran.
-    final state = WidgetsBinding.instance.lifecycleState;
-    if (state == null || state == AppLifecycleState.resumed) _startTicker();
-  }
-
-  void _startTicker() {
-    if (_ticker != null) return;
-    final cubit = context.read<PrayerTimesCubit>();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      cubit.refreshCountdown();
-    });
-  }
-
-  void _stopTicker() {
-    _ticker?.cancel();
-    _ticker = null;
-  }
-
-  @override
-  void dispose() {
-    _stopTicker();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!mounted) return;
-    switch (state) {
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.paused:
-      case AppLifecycleState.hidden:
-        _stopTicker();
-      case AppLifecycleState.resumed:
-        _startTicker();
-      case AppLifecycleState.detached:
-        break;
-    }
-  }
+  void onTick() => context.read<PrayerTimesCubit>().refreshCountdown();
 
   @override
   Widget build(BuildContext context) {

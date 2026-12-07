@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_content_frame.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_pane.dart';
 import '../../../../core/widgets/loading_and_error_views.dart';
+import '../../../../core/widgets/search_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'hadith_cubit.dart';
 import 'hadith_state.dart';
@@ -106,27 +107,17 @@ class _SearchBarState extends State<_SearchBar> {
         AppSpacing.lg,
         AppSpacing.xs,
       ),
-      child: TextField(
+      child: SearchField(
         controller: _controller,
+        hint: loc.hadithSearchHint,
         textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: loc.hadithSearchHint,
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: _controller.text.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: loc.clearSearch,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _controller.clear();
-                    cubit.clearSearch();
-                    setState(() {});
-                  },
-                ),
-          border: const OutlineInputBorder(),
-          isDense: true,
-        ),
+        clearTooltip: loc.clearSearch,
         onChanged: (_) => setState(() {}),
+        onClear: () {
+          _controller.clear();
+          cubit.clearSearch();
+          setState(() {});
+        },
         onSubmitted: cubit.search,
       ),
     );

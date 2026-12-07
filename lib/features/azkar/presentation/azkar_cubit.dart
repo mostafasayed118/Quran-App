@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
+import 'package:quran_yahdi/core/utils/date_only.dart';
 
 import '../data/azkar_repository.dart';
 import '../data/azkar_saved_state.dart';
@@ -304,12 +305,7 @@ class AzkarCubit extends Cubit<AzkarState> {
   }
 
   /// The local day stamp written with the counters.
-  String get _today {
-    final now = _clock();
-    final month = now.month.toString().padLeft(2, '0');
-    final day = now.day.toString().padLeft(2, '0');
-    return '${now.year}-$month-$day';
-  }
+  String get _today => paddedDayKey(_clock());
 
   Future<void> _persistRemaining(
     String collectionId,
