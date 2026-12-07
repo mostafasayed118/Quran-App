@@ -244,3 +244,30 @@ class _ImportPassphraseDialogState extends State<_ImportPassphraseDialog> {
     );
   }
 }
+
+/// Confirms before the unencrypted export: the file leaves the app through
+/// the share sheet, so the warning must be acknowledged, not just displayed.
+Future<void> _confirmPlaintextExport(
+  BuildContext context,
+  BackupCubit cubit,
+) async {
+  final loc = AppLocalizations.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(loc.backupPlaintextExportTitle),
+      content: Text(loc.backupUnencryptedWarning),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(loc.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(loc.backupExportAnyway),
+        ),
+      ],
+    ),
+  );
+  if (confirmed == true) await cubit.export();
+}

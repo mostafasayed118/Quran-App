@@ -622,6 +622,8 @@
   "wirdNewPlan": "ختمة جديدة",
   "backupSectionTitle": "النسخ الاحتياطي والاستعادة",
   "backupExport": "تصدير البيانات",
+  "backupPlaintextExportTitle": "تصدير غير مشفّر؟",
+  "backupExportAnyway": "تصدير على أي حال",
   "backupImport": "استيراد البيانات",
   "backupPreviewTitle": "مراجعة الاستيراد",
   "backupPreviewNothing": "لا توجد تغييرات — النسخة مطابقة لبياناتك الحالية",

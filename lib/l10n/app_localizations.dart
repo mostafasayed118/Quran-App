@@ -1765,6 +1765,18 @@ abstract class AppLocalizations {
   /// **'تصدير البيانات'**
   String get backupExport;
 
+  /// No description provided for @backupPlaintextExportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير غير مشفّر؟'**
+  String get backupPlaintextExportTitle;
+
+  /// No description provided for @backupExportAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير على أي حال'**
+  String get backupExportAnyway;
+
   /// No description provided for @backupImport.
   ///
   /// In ar, this message translates to:

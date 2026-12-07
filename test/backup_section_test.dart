@@ -136,6 +136,8 @@ void main() {
 
     await tester.tap(find.text('تصدير البيانات'));
     await settle(tester);
+    await tester.tap(find.text('تصدير على أي حال'));
+    await settle(tester);
 
     expect(find.text('تعذّر تصدير البيانات'), findsOneWidget);
   });
@@ -152,6 +154,8 @@ void main() {
     );
 
     await tester.tap(find.text('تصدير البيانات'));
+    await settle(tester);
+    await tester.tap(find.text('تصدير على أي حال'));
     await settle(tester);
 
     expect(shared, isNotNull);

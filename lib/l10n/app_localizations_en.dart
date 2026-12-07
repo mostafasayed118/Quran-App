@@ -956,6 +956,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupExport => 'Export data';
 
   @override
+  String get backupPlaintextExportTitle => 'Export unencrypted?';
+
+  @override
+  String get backupExportAnyway => 'Export anyway';
+
+  @override
   String get backupImport => 'Import data';
 
   @override

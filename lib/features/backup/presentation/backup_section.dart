@@ -97,10 +97,34 @@ class BackupSection extends StatelessWidget {
           children: [
             SectionHeader(title: loc.backupSectionTitle),
             ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(loc.backupExportEncrypted),
+              enabled: canAct,
+              onTap: canAct
+                  ? () => unawaited(
+                      showDialog<void>(
+                        context: context,
+                        builder: (dialogContext) => _ExportPassphraseDialog(
+                          onConfirmed: (passphrase) {
+                            Navigator.of(dialogContext).pop();
+                            cubit.exportEncrypted(passphrase);
+                          },
+                        ),
+                      ),
+                    )
+                  : null,
+              subtitle: Text(
+                loc.backupEncryptedExportHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            ListTile(
               leading: const Icon(Icons.upload_file_outlined),
               title: Text(loc.backupExport),
               enabled: canAct,
-              onTap: canAct ? cubit.export : null,
+              onTap: canAct
+                  ? () => unawaited(_confirmPlaintextExport(context, cubit))
+                  : null,
             ),
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
@@ -124,28 +148,6 @@ class BackupSection extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.lock_outline),
-              title: Text(loc.backupExportEncrypted),
-              enabled: canAct,
-              onTap: canAct
-                  ? () => unawaited(
-                      showDialog<void>(
-                        context: context,
-                        builder: (dialogContext) => _ExportPassphraseDialog(
-                          onConfirmed: (passphrase) {
-                            Navigator.of(dialogContext).pop();
-                            cubit.exportEncrypted(passphrase);
-                          },
-                        ),
-                      ),
-                    )
-                  : null,
-              subtitle: Text(
-                loc.backupEncryptedExportHint,
-                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
             ListTile(

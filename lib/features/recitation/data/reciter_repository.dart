@@ -105,6 +105,10 @@ class ReciterRepository
   final Dio _client;
   final String _endpoint;
 
+  /// Caps for the unsigned upstream strings (names and the surah CSV).
+  static const int _maxNameLength = 120;
+  static const int _maxSurahListLength = 4096;
+
   /// Catalog refresh budget; a hung API must not block the reciter list.
   final Duration _catalogTimeout;
 
@@ -204,10 +208,16 @@ class ReciterRepository
         rows.add(
           RecitersCompanion.insert(
             id: '$reciterIdInt$reciterRowSeparator${moshafId.toInt()}',
-            reciterName: reciterName is String ? reciterName : '',
-            moshafName: moshafName is String ? moshafName : '',
+            reciterName: reciterName is String
+                ? _capped(reciterName, _maxNameLength)
+                : '',
+            moshafName: moshafName is String
+                ? _capped(moshafName, _maxNameLength)
+                : '',
             server: server,
-            surahList: surahList is String ? surahList : '',
+            surahList: surahList is String
+                ? _capped(surahList, _maxSurahListLength)
+                : '',
             surahTotal: surahTotal is num ? surahTotal.toInt() : 0,
           ),
         );
@@ -221,11 +231,25 @@ class ReciterRepository
         'mp3quran payload failed the sanity floor: ${rows.length} trusted rows, featured=$featuredPresent',
       );
     }
+    // Merge-only: the catalog may grow but an existing row is never rewritten.
+    // The API is unsigned, so a tampered payload must not be able to rename a
+    // reciter or repoint an already-validated server; new ids still arrive
+    // with their servers checked by the allowlist above.
     await _db.transaction(() async {
-      await _db.delete(_db.reciters).go();
-      await _db.batch((b) => b.insertAll(_db.reciters, rows));
+      final existing = await _db.select(_db.reciters).get();
+      final known = {for (final row in existing) row.id};
+      final fresh = [
+        for (final row in rows)
+          if (!known.contains(row.id.value)) row,
+      ];
+      if (fresh.isEmpty) return;
+      await _db.batch((b) => b.insertAll(_db.reciters, fresh));
     });
   }
+
+  /// Keeps an untrusted upstream string from growing without bound.
+  static String _capped(String value, int max) =>
+      value.length <= max ? value : value.substring(0, max);
 
   @override
   Stream<List<ReciterRow>> watchAll() => _db.select(_db.reciters).watch();

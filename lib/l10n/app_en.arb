@@ -616,6 +616,8 @@
   "wirdNewPlan": "New khatma",
   "backupSectionTitle": "Backup & restore",
   "backupExport": "Export data",
+  "backupPlaintextExportTitle": "Export unencrypted?",
+  "backupExportAnyway": "Export anyway",
   "backupImport": "Import data",
   "backupPreviewTitle": "Review import",
   "backupPreviewNothing": "No changes - this backup matches your current data",

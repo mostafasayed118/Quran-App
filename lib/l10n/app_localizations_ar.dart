@@ -953,6 +953,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupExport => 'تصدير البيانات';
 
   @override
+  String get backupPlaintextExportTitle => 'تصدير غير مشفّر؟';
+
+  @override
+  String get backupExportAnyway => 'تصدير على أي حال';
+
+  @override
   String get backupImport => 'استيراد البيانات';
 
   @override

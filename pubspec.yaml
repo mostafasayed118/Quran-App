@@ -26,7 +26,7 @@ dependencies:
   just_audio: ^0.10.6
   adhan: ^2.0.0+1
   hijri: ^3.0.1
-  just_audio_background: ^0.0.1-beta.17
+  just_audio_background: 0.0.1-beta.17
   geolocator: ^14.0.1
   sensors_plus: ^7.1.1
   flutter_local_notifications: ^23.0.4
