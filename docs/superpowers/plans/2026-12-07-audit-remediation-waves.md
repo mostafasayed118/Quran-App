@@ -429,3 +429,12 @@ Covered by Task 1.7 (README test count, ARB comment). Optional follow-ups, no ga
 2. For each approved wave: `git switch -c wave/audit-<name> main` (no push), execute tasks in order, run the wave gate, report exact counts.
 3. Commit only on explicit GO, with explicit pathspecs, one commit per task or logical group.
 4. STOP and report on: a frozen Class A test needing an edit, a gate failure that is not obviously caused by the wave, or a finding that does not reproduce.
+
+## Dispositions (2026-12-07, end of the pairing session)
+
+- **F41 — CLOSED, measured:** 322 `pumpAndSettle` calls across 113 files; 317 already pass a timeout, only 5 were unbounded (two feelings test files). Those are bounded now and `test/pump_settle_bounded_test.dart` forbids a new bare call. The 79-file migration is not needed for the hang risk it was meant to remove.
+- **F24 — ACCEPTED RISK:** DIP for 13 cubits is churn with no user value; the ports that matter (prayer, reminders, playback, version, library, search) already exist.
+- **F30 — ACCEPTED RISK:** SQLCipher adds a dependency, native size, key management and a migration for a threat (rooted/ADB device) already bounded by the sandbox and the full backup exclusion.
+- **F23 — DEFERRED, planned:** the ReaderCubit split touches a 650-line core screen and many frozen tests; it needs its own gated wave.
+- **F29 — OPTIONAL:** audio structure checks were not landed; the manifest scope is an owner decision.
+- **Landed:** W1, W2, W3 core, the three owner-ruled pin migrations, P1 (F27/F28/F31), P2 (F41).

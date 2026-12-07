@@ -1953,3 +1953,11 @@ All ten are inventory membership / count lines; no behaviour assertion, no secti
 - **F03 digits:** `test/features/feelings/saved_verses_batch_test.dart` (`'قلق · 13:28'` → `'قلق · ١٣:٢٨'`) and `test/saved_verses_search_sort_test.dart` (every `surah:ayah` label now Arabic-Indic under `ar`). The saved-verse title now goes through `loc.number`, matching the already-Arabic-Indic date.
 - **F34 search-total LRU:** `test/quran_search_total_cache_test.dart` — "storing a new signature replaces the entry" (asserted `lookup('الصلاة')` is null after a second store) became "keeps the older entry (LRU)" plus an eviction-at-capacity case. `SearchTotalCache` now holds 8 signatures.
 - **F38 qibla emission gate:** `test/qibla_heading_smoothing_test.dart` — the third identical magnetometer sample used to assert a new state at 93.285; it now asserts no rebuild while the rounded degree is unchanged, and a real turn (130°) still emits.
+
+### 2026-12-07 (audit remediation waves)
+
+- **Landed locally, not pushed:** W1 `c8b6f54a` · W2 `2f4bb762` · integration `aca4fdc2` · W3 `ee6226d3` · pin migrations `bfe63921` · privacy/supply chain `2bc2eb6c` (+ `69bb8571`) · test hygiene `a4389fb7`. Stack: `wave/audit-p2-tests` on top of the previous wave branches.
+- **Final gates at `a4389fb7`:** `flutter analyze` 0 · full `flutter test` **2090 passed / 0 failed** · `dart format` 0 changed.
+- **F41 closed by measurement:** of 322 `pumpAndSettle` calls, 317 already carried a timeout; the 5 unbounded ones were bounded and `test/pump_settle_bounded_test.dart` now forbids a new bare call. The 79-file migration was not needed for the hang risk.
+- **Accepted risk (owner-approved direction):** F24 (DIP for 13 cubits: churn without user value) and F30 (SQLCipher: a dependency and migration for a rooted-device threat already bounded by the sandbox and the backup exclusion).
+- **Deferred:** F23 (ReaderCubit split: 650-line core screen, many frozen tests, needs its own gated wave) and F29 (audio integrity manifest/structure: scope is an owner decision).
