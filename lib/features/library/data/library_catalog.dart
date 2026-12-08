@@ -4,7 +4,12 @@ import '../domain/library_pack.dart';
 // Compat: existing importers of this file keep resolving the pack model,
 // which now lives in domain/ so presentation stays off the data layer.
 export '../domain/library_pack.dart'
-    show LibraryPackKind, LibraryPackInfo, kindFor;
+    show
+        LibraryPackKind,
+        LibraryPackKindPolicy,
+        LibraryPackInfo,
+        LibraryPackPolicy,
+        kindFor;
 
 /// Library content-pack catalog (bundled, curated, version-pinned).
 ///
@@ -26,21 +31,16 @@ export '../domain/library_pack.dart'
 /// Returns null when the pack is fully pinned, or a diagnostic naming the
 /// missing hashes.
 String? catalogIntegrityGap(LibraryPackInfo pack) {
-  switch (pack.kind) {
-    case LibraryPackKind.tafsir:
-      if (pack.urlTemplate == null) {
-        return pack.sha256 == null ? 'requires a sha256 hash' : null;
-      }
-      final hashes = pack.sha256PerSurah;
-      if (hashes == null ||
-          (pack.fileCount != null && hashes.length != pack.fileCount)) {
-        return 'requires sha256PerSurah covering its ${pack.fileCount} files';
-      }
-      return null;
-    case LibraryPackKind.translation:
-    case LibraryPackKind.hadith:
-      return pack.sha256 == null ? 'requires a sha256 hash' : null;
+  final policy = pack.kind.policy;
+  if (policy.supportsPerSurahDelivery && pack.urlTemplate != null) {
+    final hashes = pack.sha256PerSurah;
+    if (hashes == null ||
+        (pack.fileCount != null && hashes.length != pack.fileCount)) {
+      return 'requires sha256PerSurah covering its ${pack.fileCount} files';
+    }
+    return null;
   }
+  return pack.sha256 == null ? 'requires a sha256 hash' : null;
 }
 
 /// Throws a [FormatException] when [pack] is not fully integrity-pinned.

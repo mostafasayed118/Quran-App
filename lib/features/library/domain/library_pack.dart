@@ -6,6 +6,69 @@ library;
 /// Library content-pack catalog (bundled, curated, version-pinned).
 enum LibraryPackKind { tafsir, translation, hadith }
 
+/// The single behaviour policy for a [LibraryPackKind] (P-022).
+///
+/// Every kind-dependent decision in the library feature reads this policy
+/// instead of switching on the kind at each site: delivery shape, decoded
+/// JSON shape, tab label, read-cache priming and hadith-specific handling.
+/// Adding a kind means adding one policy row here, nowhere else.
+class LibraryPackPolicy {
+  const LibraryPackPolicy({
+    required this.supportsPerSurahDelivery,
+    required this.topLevelListKey,
+    required this.tabLabelKey,
+    required this.primesAyahReadCache,
+    required this.isHadith,
+  });
+
+  /// True only for tafsir: a per-surah template delivery is possible, with a
+  /// single-file edition as the fallback.
+  final bool supportsPerSurahDelivery;
+
+  /// The top-level list key of a decoded single-file pack body. For tafsir
+  /// this is the wrapper key (`tafsirs`); a single-file tafsir edition keeps
+  /// the `quran` shape and is handled as the fallback at the sniff site.
+  final String topLevelListKey;
+
+  /// Stable id of the library tab label for this kind.
+  final String tabLabelKey;
+
+  /// Whether the install primes the ayah read cache. Hadith reads go through
+  /// its DB index instead, so it never primes.
+  final bool primesAyahReadCache;
+
+  /// Whether this kind is the hadith kind.
+  final bool isHadith;
+}
+
+/// The policy lookup: one row per kind, the only kind switch that remains.
+extension LibraryPackKindPolicy on LibraryPackKind {
+  /// The behaviour policy for this kind.
+  LibraryPackPolicy get policy => switch (this) {
+    LibraryPackKind.tafsir => const LibraryPackPolicy(
+      supportsPerSurahDelivery: true,
+      topLevelListKey: 'tafsirs',
+      tabLabelKey: 'tafsirTab',
+      primesAyahReadCache: true,
+      isHadith: false,
+    ),
+    LibraryPackKind.translation => const LibraryPackPolicy(
+      supportsPerSurahDelivery: false,
+      topLevelListKey: 'quran',
+      tabLabelKey: 'translationsTab',
+      primesAyahReadCache: true,
+      isHadith: false,
+    ),
+    LibraryPackKind.hadith => const LibraryPackPolicy(
+      supportsPerSurahDelivery: false,
+      topLevelListKey: 'hadiths',
+      tabLabelKey: 'hadithTab',
+      primesAyahReadCache: false,
+      isHadith: true,
+    ),
+  };
+}
+
 /// Pack ids compose filesystem paths (`<root>/library/<id>.json`), so they
 /// are restricted to a safe charset — this also guards the future remote
 /// catalog manifest seam against path traversal.
@@ -137,24 +200,20 @@ void _validatePackShape(
   if (!_isHttps(sourceUrl) || !_isHttps(urlTemplate)) {
     throw const FormatException('pack urls must be https');
   }
-  switch (kind) {
-    case LibraryPackKind.tafsir:
-      final hasTemplate =
-          urlTemplate != null &&
-          urlTemplate.isNotEmpty &&
-          fileCount != null &&
-          fileCount > 0;
-      final hasSingleFile = sourceUrl != null && sourceUrl.isNotEmpty;
-      if (!hasTemplate && !hasSingleFile) {
-        throw const FormatException(
-          'tafsir pack requires urlTemplate/fileCount or sourceUrl',
-        );
-      }
-    case LibraryPackKind.translation:
-    case LibraryPackKind.hadith:
-      if (sourceUrl == null || sourceUrl.isEmpty) {
-        throw FormatException('$kind pack requires sourceUrl');
-      }
+  if (kind.policy.supportsPerSurahDelivery) {
+    final hasTemplate =
+        urlTemplate != null &&
+        urlTemplate.isNotEmpty &&
+        fileCount != null &&
+        fileCount > 0;
+    final hasSingleFile = sourceUrl != null && sourceUrl.isNotEmpty;
+    if (!hasTemplate && !hasSingleFile) {
+      throw const FormatException(
+        'tafsir pack requires urlTemplate/fileCount or sourceUrl',
+      );
+    }
+  } else if (sourceUrl == null || sourceUrl.isEmpty) {
+    throw FormatException('$kind pack requires sourceUrl');
   }
 }
 

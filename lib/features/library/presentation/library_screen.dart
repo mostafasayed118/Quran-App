@@ -177,10 +177,10 @@ List<LibraryPackKind> visibleLibraryKinds(Iterable<LibraryPackInfo> packs) {
 }
 
 String _libraryTabLabel(AppLocalizations loc, LibraryPackKind kind) =>
-    switch (kind) {
-      LibraryPackKind.tafsir => loc.tafsirTab,
-      LibraryPackKind.translation => loc.translationsTab,
-      LibraryPackKind.hadith => loc.hadithTab,
+    switch (kind.policy.tabLabelKey) {
+      'tafsirTab' => loc.tafsirTab,
+      'translationsTab' => loc.translationsTab,
+      _ => loc.hadithTab,
     };
 
 class _PackList extends StatelessWidget {
@@ -299,7 +299,7 @@ class _PackRow extends StatelessWidget {
               fontSize: AppType.caption,
             ),
           ),
-        if (installed && pack.kind == LibraryPackKind.hadith)
+        if (installed && pack.kind.policy.isHadith)
           IconButton(
             tooltip: loc.hadithRead,
             icon: const Icon(Icons.menu_book_outlined),
