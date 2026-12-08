@@ -79,8 +79,14 @@ class AudioDownloader {
   Future<Directory> _root() async {
     final resolver = _audioRoot;
     if (resolver != null) return resolver();
-    throw DownloadFailure.permanent(
-      'audioRootResolver not configured — call ensureAudioBindings() first',
+    // Developer detail stays in the debug log; callers only see the code.
+    appLog(
+      'audioRootResolver not configured, call ensureAudioBindings() first',
+      name: 'quran_yahdi/downloads',
+    );
+    throw DownloadFailure.coded(
+      DownloadFailureCode.audioRootNotConfigured,
+      retryable: false,
     );
   }
 
