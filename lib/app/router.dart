@@ -204,7 +204,9 @@ abstract final class AppRouter {
         // The ayah sheet reads its downloader from this scope, supplied by
         // the composition root instead of a locator lookup in the widget.
         child: PackDownloaderScope(
-          downloader: getIt<PackDownloader>(),
+          downloader: getIt.isRegistered<PackDownloader>()
+              ? getIt<PackDownloader>()
+              : null,
           child: AppShell(location: state.uri.path, child: child),
         ),
       ),

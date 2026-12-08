@@ -115,7 +115,9 @@ List<RouteBase> _readerRoutes() => [
           // which capture this inherited theme) never sees a palette.
           child: NeutralReadingTheme(
             child: PackDownloaderScope(
-              downloader: getIt<PackDownloader>(),
+              downloader: getIt.isRegistered<PackDownloader>()
+                  ? getIt<PackDownloader>()
+                  : null,
               child: const ReaderScreen(createSettings: _createReaderSettings),
             ),
           ),

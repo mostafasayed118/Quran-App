@@ -15,8 +15,11 @@ class PackDownloaderScope extends InheritedWidget {
     required super.child,
   });
 
-  /// The downloader supplied by the composition root.
-  final PackDownloader downloader;
+  /// The downloader supplied by the composition root, or null when the
+  /// composition root has none registered (a degraded boot, or a widget
+  /// test that never registered the library): the sheet then shows its
+  /// localized error pane instead of the router throwing during build.
+  final PackDownloader? downloader;
 
   /// The scoped downloader for [context], or null when no scope is present
   /// (widget tests, or a boot that skipped the library registration).
