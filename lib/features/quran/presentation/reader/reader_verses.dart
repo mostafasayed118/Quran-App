@@ -551,15 +551,23 @@ class _AyahActions extends StatelessWidget {
               IconButton(
                 tooltip: loc.ayahSheetTitle,
                 icon: const Icon(Icons.menu_book_outlined),
-                onPressed: () => showAppSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (_) => AyahSheet(
-                    surahId: ayah.surahId,
-                    surahName: surahName,
-                    ayah: ayah.numberInSurah,
-                  ),
-                ),
+                onPressed: () {
+                  // The sheet route lives on the root navigator, above this
+                  // scope, so capture the downloader here and pass it in.
+                  final packDownloader = PackDownloaderScope.maybeOf(context);
+                  unawaited(
+                    showAppSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => AyahSheet(
+                        surahId: ayah.surahId,
+                        surahName: surahName,
+                        ayah: ayah.numberInSurah,
+                        downloader: packDownloader,
+                      ),
+                    ),
+                  );
+                },
               ),
               IconButton(
                 tooltip: bookmarked ? loc.bookmarkRemove : loc.bookmarkSave,

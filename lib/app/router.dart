@@ -63,6 +63,7 @@ import '../features/library/data/pack_downloader.dart';
 import '../features/library/data/translation_search_source.dart';
 import '../features/library/presentation/hadith/hadith_cubit.dart';
 import '../features/library/presentation/hadith/hadith_screen.dart';
+import '../features/library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import '../features/library/presentation/library_cubit.dart';
 import '../features/library/presentation/library_screen.dart';
 import '../features/library/presentation/search/translation_search_cubit.dart';
@@ -200,7 +201,12 @@ abstract final class AppRouter {
         // The player is an app-level singleton (registered in DI) so the
         // mini player can live above the tabs instead of inside the reader.
         value: getIt<PlaybackCubit>(),
-        child: AppShell(location: state.uri.path, child: child),
+        // The ayah sheet reads its downloader from this scope, supplied by
+        // the composition root instead of a locator lookup in the widget.
+        child: PackDownloaderScope(
+          downloader: getIt<PackDownloader>(),
+          child: AppShell(location: state.uri.path, child: child),
+        ),
       ),
       routes: [
         GoRoute(

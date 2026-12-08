@@ -538,15 +538,23 @@ class _DailyAyahCard extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(
                 key: const Key('home-daily-ayah-cta'),
-                onPressed: () => showAppSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (_) => AyahSheet(
-                    surahId: ayah.surah,
-                    surahName: surahName,
-                    ayah: ayah.ayah,
-                  ),
-                ),
+                onPressed: () {
+                  // The sheet route lives on the root navigator, above this
+                  // scope, so capture the downloader here and pass it in.
+                  final packDownloader = PackDownloaderScope.maybeOf(context);
+                  unawaited(
+                    showAppSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => AyahSheet(
+                        surahId: ayah.surah,
+                        surahName: surahName,
+                        ayah: ayah.ayah,
+                        downloader: packDownloader,
+                      ),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.menu_book_outlined),
                 label: Text(loc.homeDailyAyahCta),
               ),

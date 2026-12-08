@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/app_localizations_digits.dart';
@@ -19,11 +18,13 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/pack_downloader.dart';
 import 'ayah_sheet_cubit.dart';
 import 'ayah_sheet_state.dart';
+import 'pack_downloader_scope.dart';
 
 /// Bottom sheet reading the INSTALLED tafsir/translation of one ayah;
-/// empty states route to /library. [downloader] is a widget-test seam: when it
-/// is omitted the registered singleton is used, and a boot without the library
-/// degrades to a localized error pane instead of throwing in `initState`.
+/// empty states route to /library. [downloader] is a widget-test seam: when
+/// it is omitted the [PackDownloaderScope] supplied by the composition root
+/// is used, and a boot without either degrades to a localized error pane
+/// instead of throwing in `initState`.
 class AyahSheet extends StatefulWidget {
   const AyahSheet({
     super.key,
@@ -49,14 +50,11 @@ class _AyahSheetState extends State<AyahSheet> {
   void initState() {
     super.initState();
     // Created outside build so the pack reads start in the mount lifecycle,
-    // not inside a frame's build. The container is resolved through get_it
-    // directly: a feature may not import the app layer (the composition
-    // root), and the compatibility shim exists for the frozen suite only.
-    final injected = widget.downloader;
-    final registered = GetIt.instance.isRegistered<PackDownloader>()
-        ? GetIt.instance<PackDownloader>()
-        : null;
-    final downloader = injected ?? registered;
+    // not inside a frame's build. The downloader arrives as a constructor
+    // argument (tests) or through the composition root's scope (production);
+    // a feature widget never touches the service locator (P-017).
+    final downloader =
+        widget.downloader ?? PackDownloaderScope.maybeOf(context);
     if (downloader != null) {
       _cubit = AyahSheetCubit(
         downloader: downloader,

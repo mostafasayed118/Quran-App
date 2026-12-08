@@ -33,6 +33,7 @@ import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/service_tile.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../library/presentation/ayah_sheet/library_sheet.dart';
+import '../../library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import 'home_cubit.dart';
 import 'home_state.dart';
 

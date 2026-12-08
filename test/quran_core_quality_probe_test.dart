@@ -10,6 +10,7 @@ import 'package:quran_yahdi/core/db/app_database.dart';
 import 'package:quran_yahdi/core/di/injector.dart';
 import 'package:quran_yahdi/core/theme/app_theme.dart';
 import 'package:quran_yahdi/features/library/data/pack_downloader.dart';
+import 'package:quran_yahdi/features/library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import 'package:quran_yahdi/features/quran/data/ayah_repository.dart';
 import 'package:quran_yahdi/features/quran/data/last_read_repository.dart';
 import 'package:quran_yahdi/features/quran/data/surah_repository.dart';
@@ -193,15 +194,13 @@ void main() {
   testWidgets(
     'textScale 2.0: the reader (verses + mushaf) and the ayah sheet survive',
     (tester) async {
-      await getIt.reset();
-      getIt.registerLazySingleton<PackDownloader>(
-        () => PackDownloader(
-          db,
-          libraryRootResolver: () async => tempRoot,
-          fileDecoder: _syncDecode,
-        ),
+      // P-017 test migration (setup only, assertions unchanged): the sheet
+      // reads its downloader from the composition-root scope.
+      final scopedDownloader = PackDownloader(
+        db,
+        libraryRootResolver: () async => tempRoot,
+        fileDecoder: _syncDecode,
       );
-      addTearDown(getIt.reset);
 
       final cubit = ReaderCubit(
         ayahRepository: _TeardownSafeAyahRepository(db),
@@ -228,7 +227,10 @@ void main() {
               BlocProvider<ReaderCubit>.value(value: cubit),
               BlocProvider<PlaybackCubit>.value(value: playbackCubit),
             ],
-            child: const ReaderScreen(),
+            child: PackDownloaderScope(
+              downloader: scopedDownloader,
+              child: const ReaderScreen(),
+            ),
           ),
           textScaler: const TextScaler.linear(2.0),
         ),

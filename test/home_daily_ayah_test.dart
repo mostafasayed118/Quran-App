@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/core/db/app_database.dart';
-import 'package:quran_yahdi/core/di/injector.dart';
 import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/daily_ayah.dart';
 import 'package:quran_yahdi/core/domain/ramadan_calendar.dart';
 import 'package:quran_yahdi/features/home/presentation/home_cubit.dart';
 import 'package:quran_yahdi/features/home/presentation/home_screen.dart';
 import 'package:quran_yahdi/features/library/data/pack_downloader.dart';
+import 'package:quran_yahdi/features/library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import 'package:quran_yahdi/features/quran/data/ayah_repository.dart';
 import 'package:quran_yahdi/features/quran/data/last_read_repository.dart';
 
@@ -73,6 +73,7 @@ void main() {
     WidgetTester tester, {
     DailyAyahSource? dailyAyah,
     double? textScale,
+    PackDownloader? packDownloader,
   }) async {
     final cubit = HomeCubit(
       lastRead: lastRead,
@@ -87,7 +88,12 @@ void main() {
     await pumpAppHost(
       tester,
       wrap: (app) => BlocProvider<HomeCubit>.value(value: cubit, child: app),
-      home: const HomeScreen(),
+      home: packDownloader == null
+          ? const HomeScreen()
+          : PackDownloaderScope(
+              downloader: packDownloader,
+              child: const HomeScreen(),
+            ),
       textScale: textScale,
     );
     return cubit;
@@ -126,13 +132,18 @@ void main() {
   testWidgets('the CTA opens the installed-tafsir sheet', (tester) async {
     final tempRoot = Directory.systemTemp.createTempSync('qy_home_ayah');
     addTearDown(() => tempRoot.deleteSync(recursive: true));
-    await getIt.reset();
-    getIt.registerLazySingleton<PackDownloader>(
-      () => PackDownloader(db, libraryRootResolver: () async => tempRoot),
+    // P-017 test migration (setup only, assertion unchanged): the sheet
+    // reads its downloader from the composition-root scope.
+    final scopedDownloader = PackDownloader(
+      db,
+      libraryRootResolver: () async => tempRoot,
     );
-    addTearDown(getIt.reset);
 
-    await pumpHome(tester, dailyAyah: _FixedDailyAyah(_approvedAyah));
+    await pumpHome(
+      tester,
+      dailyAyah: _FixedDailyAyah(_approvedAyah),
+      packDownloader: scopedDownloader,
+    );
     await tester.tap(find.byKey(const Key('home-daily-ayah-cta')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
