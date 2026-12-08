@@ -107,18 +107,23 @@ class _SearchBarState extends State<_SearchBar> {
         AppSpacing.lg,
         AppSpacing.xs,
       ),
-      child: SearchField(
-        controller: _controller,
-        hint: loc.hadithSearchHint,
-        textInputAction: TextInputAction.search,
-        clearTooltip: loc.clearSearch,
-        onChanged: (_) => setState(() {}),
-        onClear: () {
-          _controller.clear();
-          cubit.clearSearch();
-          setState(() {});
-        },
-        onSubmitted: cubit.search,
+      // P-010: the clear button follows the controller through a
+      // ValueListenableBuilder scoped to this field, so typing rebuilds only
+      // the search field, never the verses list below it.
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _controller,
+        builder: (context, _, _) => SearchField(
+          controller: _controller,
+          hint: loc.hadithSearchHint,
+          textInputAction: TextInputAction.search,
+          clearTooltip: loc.clearSearch,
+          onChanged: (_) {},
+          onClear: () {
+            _controller.clear();
+            cubit.clearSearch();
+          },
+          onSubmitted: cubit.search,
+        ),
       ),
     );
   }
