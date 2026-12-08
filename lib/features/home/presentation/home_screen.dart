@@ -38,6 +38,7 @@ import 'home_cubit.dart';
 import 'home_state.dart';
 
 part 'home_cards.dart';
+part 'home_aux_cards.dart';
 part 'home_services.dart';
 
 /// The dashboard.
