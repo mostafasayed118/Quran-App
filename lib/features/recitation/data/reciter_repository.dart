@@ -84,7 +84,22 @@ bool isTrustedAudioServer(String server) {
       (uri.host == 'mp3quran.net' || uri.host.endsWith('.mp3quran.net'));
 }
 
+/// The production reciter-catalog endpoint (the mp3quran API).
 const recitersApiEndpoint = 'https://mp3quran.net/api/v3/reciters?language=ar';
+
+/// The catalog endpoint for this build, mirroring the version-policy URL
+/// pattern (`QURAN_VERSION_POLICY_URL`): overridable for tests and staging
+/// via `--dart-define=QURAN_RECITERS_API_URL=https://...`, and force-disabled
+/// with `off` (an empty endpoint makes the refresh fail open at boot).
+String recitersApiUrl() {
+  const override = String.fromEnvironment('QURAN_RECITERS_API_URL');
+  if (override == 'off') return '';
+  if (override.isEmpty) return recitersApiEndpoint;
+  // An override must not downgrade the transport: the catalog decides which
+  // audio hosts the app trusts, so a plaintext endpoint is refused.
+  return Uri.tryParse(override)?.scheme == 'https' ? override : '';
+}
+
 const selectedMoshafKey = 'selected_moshaf_row';
 
 /// Keeps the reciter catalog in sync with the remote API and the local database.
@@ -96,7 +111,7 @@ class ReciterRepository
     String? apiEndpointOverride,
     Duration? catalogTimeout,
   }) : _client = client ?? Dio(),
-       _endpoint = apiEndpointOverride ?? recitersApiEndpoint,
+       _endpoint = apiEndpointOverride ?? recitersApiUrl(),
        _catalogTimeout = catalogTimeout ?? const Duration(seconds: 20);
 
   final AppDatabase _db;
