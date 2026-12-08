@@ -91,7 +91,10 @@ void main() {
     final payload = _catalogPayload();
     payload['signature'] = await _sign(payload, keyPair);
     // Tamper after signing: repoint the audio server at a foreign host.
-    (payload['reciters'] as List).first['moshaf'][0]['server'] =
+    final reciters = payload['reciters']! as List;
+    final firstReciter = reciters.first as Map<String, dynamic>;
+    final moshafs = firstReciter['moshaf']! as List;
+    (moshafs.first as Map<String, dynamic>)['server'] =
         'https://evil.example/x/';
     final url = await serveJson(jsonEncode(payload));
 

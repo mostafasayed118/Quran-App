@@ -116,7 +116,7 @@ List<RouteBase> _readerRoutes() => [
           child: NeutralReadingTheme(
             child: PackDownloaderScope(
               downloader: getIt<PackDownloader>(),
-              child: ReaderScreen(createSettings: _createReaderSettings),
+              child: const ReaderScreen(createSettings: _createReaderSettings),
             ),
           ),
         ),

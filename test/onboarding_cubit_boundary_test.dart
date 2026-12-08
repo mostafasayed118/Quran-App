@@ -52,9 +52,7 @@ class _Scheduler implements ReminderSchedulerPort {
 }
 
 class _Config implements PrayerConfigSource {
-  _Config({this.config = PrayerConfig.egyptian});
-
-  PrayerConfig config;
+  PrayerConfig config = PrayerConfig.egyptian;
   int saves = 0;
 
   @override

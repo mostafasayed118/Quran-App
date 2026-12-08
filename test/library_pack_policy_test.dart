@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/features/library/data/library_catalog.dart';
-import 'package:quran_yahdi/features/library/domain/library_pack.dart';
 
 // P-022: one policy row per kind drives validation, integrity gaps and the
 // delivery/sniff shapes. These tests pin the policy table itself.
@@ -43,7 +42,7 @@ void main() {
       'fileCount': 2,
     },
     if (kind != 'tafsir') 'sourceUrl': 'https://x.example/pack.json',
-    if (sha256 != null) 'sha256': sha256,
+    'sha256': ?sha256,
     if (kind == 'tafsir' && sha256 != null) 'sha256PerSurah': [sha256, sha256],
   };
 

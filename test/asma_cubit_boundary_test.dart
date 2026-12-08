@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:quran_yahdi/features/asma/data/asma_repository.dart';
-import 'package:quran_yahdi/features/asma/domain/asma_models.dart';
 import 'package:quran_yahdi/features/asma/presentation/asma_cubit.dart';
 import 'package:quran_yahdi/features/asma/presentation/asma_state.dart';
 
