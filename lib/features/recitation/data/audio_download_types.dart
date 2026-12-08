@@ -83,6 +83,17 @@ class DownloadFailure implements Exception {
   String toString() => 'DownloadFailure: $message';
 }
 
+/// Collects the digest a chunked sha256 conversion produces at close.
+class _AudioDigestSink implements Sink<Digest> {
+  Digest? value;
+
+  @override
+  void add(Digest data) => value = data;
+
+  @override
+  void close() {}
+}
+
 /// Whether [error] (or the error a [DioException] wraps) reports a full disk.
 ///
 /// ENOSPC is 28 on Android/Linux and ERROR_DISK_FULL is 112 on Windows; the
