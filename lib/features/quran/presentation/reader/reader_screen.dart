@@ -38,6 +38,7 @@ import 'verse_share_sheet.dart';
 part 'reader_error_views.dart';
 part 'reader_actions.dart';
 part 'reader_verses.dart';
+part 'reader_ayah_card.dart';
 part 'reader_mushaf.dart';
 
 class ReaderScreen extends StatelessWidget {
