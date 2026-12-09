@@ -40,10 +40,7 @@ void main() {
         imported: const {backupKeyHadithPositions: 'not json'},
       );
       expect(merged.toWrite, isNot(contains(backupKeyHadithPositions)));
-      expect(
-        merged.skippedDocuments,
-        contains(backupKeyHadithPositions),
-      );
+      expect(merged.skippedDocuments, contains(backupKeyHadithPositions));
     });
   });
 
@@ -55,8 +52,7 @@ void main() {
           '"prayerLog":[],"tasbih":{"count":-5,"target":-3},"settings":{}}}';
       final decoded = decode(raw);
       expect(decoded, isA<BackupDecodeSuccess>());
-      final tasbih =
-          (decoded as BackupDecodeSuccess).document.data.tasbih;
+      final tasbih = (decoded as BackupDecodeSuccess).document.data.tasbih;
       expect(tasbih, isNotNull);
       expect(tasbih!.count, greaterThanOrEqualTo(0));
       expect(tasbih.target, greaterThanOrEqualTo(0));

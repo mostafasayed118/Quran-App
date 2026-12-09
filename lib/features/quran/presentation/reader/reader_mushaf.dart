@@ -235,9 +235,8 @@ void _showFontSheet(BuildContext context, ReaderSettingsCubit cubit) {
                     min: 0.8,
                     max: 2,
                     divisions: 12,
-                    label: AppLocalizations.of(
-                      context,
-                    ).digits(value.toStringAsFixed(1)),
+                    label: AppLocalizations.of(context)
+                        .digits(value.toStringAsFixed(1)),
                     onChanged: (next) {
                       setSheetState(() => value = next);
                       unawaited(cubit.previewFontScale(next));
@@ -254,9 +253,8 @@ void _showFontSheet(BuildContext context, ReaderSettingsCubit cubit) {
                     min: ReaderLayoutSource.minLineHeight,
                     max: ReaderLayoutSource.maxLineHeight,
                     divisions: 14,
-                    label: AppLocalizations.of(
-                      context,
-                    ).digits(lineHeight.toStringAsFixed(1)),
+                    label: AppLocalizations.of(context)
+                        .digits(lineHeight.toStringAsFixed(1)),
                     onChanged: (next) {
                       setSheetState(() => lineHeight = next);
                       unawaited(cubit.previewLineHeight(next));

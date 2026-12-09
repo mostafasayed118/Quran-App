@@ -156,8 +156,9 @@ class _AdhanRow extends StatelessWidget {
     // other language stays as the subtitle.
     final english = Localizations.localeOf(context).languageCode == 'en';
     final label = title ?? (english ? track!.nameEn : track!.nameAr);
-    final subtitle =
-        track == null ? null : (english ? track!.nameAr : track!.nameEn);
+    final subtitle = track == null
+        ? null
+        : (english ? track!.nameAr : track!.nameEn);
 
     return MergeSemantics(
       child: Semantics(

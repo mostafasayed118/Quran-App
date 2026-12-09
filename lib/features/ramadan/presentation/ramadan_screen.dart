@@ -45,9 +45,7 @@ class RamadanScreen extends StatelessWidget {
               icon: Icons.location_off_outlined,
               actionLabel: loc.selectCity,
               onAction: () async {
-                final changed = await context.push<bool>(
-                  AppRoutes.cityPicker,
-                );
+                final changed = await context.push<bool>(AppRoutes.cityPicker);
                 if (changed == true && context.mounted) {
                   await cubit.start();
                 }

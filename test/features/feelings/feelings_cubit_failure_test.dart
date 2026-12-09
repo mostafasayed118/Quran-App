@@ -85,7 +85,12 @@ void main() {
 
   test('verse detail: closing mid-load does not throw on completion', () async {
     final verse = FeelingsCatalog.byKey(FeelingKey.qalaq)!.verses.first;
-    final cubit = VerseDetailCubit(repo, FeelingKey.qalaq, verse.surah, verse.ayah);
+    final cubit = VerseDetailCubit(
+      repo,
+      FeelingKey.qalaq,
+      verse.surah,
+      verse.ayah,
+    );
     repo.loadGate = Completer<void>();
     final started = cubit.start();
     await cubit.close();
@@ -93,26 +98,37 @@ void main() {
     await expectLater(started, completes);
   });
 
-  test('feeling verses: closing mid-load does not throw on completion', () async {
-    final cubit = FeelingVersesCubit(repo, FeelingKey.qalaq);
-    repo.loadGate = Completer<void>();
-    final started = cubit.start();
-    await cubit.close();
-    repo.loadGate!.complete();
-    await expectLater(started, completes);
-  });
+  test(
+    'feeling verses: closing mid-load does not throw on completion',
+    () async {
+      final cubit = FeelingVersesCubit(repo, FeelingKey.qalaq);
+      repo.loadGate = Completer<void>();
+      final started = cubit.start();
+      await cubit.close();
+      repo.loadGate!.complete();
+      await expectLater(started, completes);
+    },
+  );
 
-  test('verse detail: a failed save reports false and keeps the state', () async {
-    final verse = FeelingsCatalog.byKey(FeelingKey.qalaq)!.verses.first;
-    final cubit = VerseDetailCubit(repo, FeelingKey.qalaq, verse.surah, verse.ayah);
-    addTearDown(cubit.close);
-    await cubit.start();
-    repo.saveThrows = true;
+  test(
+    'verse detail: a failed save reports false and keeps the state',
+    () async {
+      final verse = FeelingsCatalog.byKey(FeelingKey.qalaq)!.verses.first;
+      final cubit = VerseDetailCubit(
+        repo,
+        FeelingKey.qalaq,
+        verse.surah,
+        verse.ayah,
+      );
+      addTearDown(cubit.close);
+      await cubit.start();
+      repo.saveThrows = true;
 
-    expect(await cubit.toggleSave(), isFalse);
-    final state = cubit.state as VerseDetailReady;
-    expect(state.isSaved, isFalse);
-  });
+      expect(await cubit.toggleSave(), isFalse);
+      final state = cubit.state as VerseDetailReady;
+      expect(state.isSaved, isFalse);
+    },
+  );
 
   test('feelings: a watch error after Ready surfaces Failed', () async {
     final cubit = FeelingsCubit(repo);

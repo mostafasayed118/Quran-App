@@ -109,9 +109,7 @@ class BookmarksBody extends StatelessWidget {
                     const Icon(Icons.error_outline),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: Text(
-                        AppLocalizations.of(context).genericError,
-                      ),
+                      child: Text(AppLocalizations.of(context).genericError),
                     ),
                     TextButton(
                       onPressed: () =>

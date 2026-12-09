@@ -70,7 +70,9 @@ void main() {
     expect((cubit.state as AdhanPickerReady).previewingId, isNull);
   });
 
-  testWidgets('picker rows put the locale name first in English', (tester) async {
+  testWidgets('picker rows put the locale name first in English', (
+    tester,
+  ) async {
     final cubit = AdhanPickerCubit(
       prefs: _FakePrefs(),
       player: _FakePlayer(),
