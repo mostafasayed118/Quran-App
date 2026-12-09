@@ -110,6 +110,42 @@ abstract class AppLocalizations {
   /// **'القرآن الكريم بين يديك'**
   String get splashTagline;
 
+  /// No description provided for @splashLatinBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'QURAN YAHDI'**
+  String get splashLatinBrand;
+
+  /// No description provided for @nextPrayerNoFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح بطاقة الصلاة القادمة من الرئيسية لعرض العد التنازلي'**
+  String get nextPrayerNoFocus;
+
+  /// No description provided for @onboardingNorth.
+  ///
+  /// In ar, this message translates to:
+  /// **'شمال'**
+  String get onboardingNorth;
+
+  /// No description provided for @onboardingSouth.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنوب'**
+  String get onboardingSouth;
+
+  /// No description provided for @onboardingEast.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرق'**
+  String get onboardingEast;
+
+  /// No description provided for @onboardingWest.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرب'**
+  String get onboardingWest;
+
   /// No description provided for @home.
   ///
   /// In ar, this message translates to:
