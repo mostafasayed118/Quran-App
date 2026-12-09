@@ -83,7 +83,16 @@ class VerseDetailScreen extends StatelessWidget {
                     _action(
                       icon: isSaved ? Icons.bookmark : Icons.bookmark_border,
                       label: isSaved ? loc.feelingsSaved : loc.feelingsSave,
-                      onPressed: context.read<VerseDetailCubit>().toggleSave,
+                      onPressed: () async {
+                        final saved = await context
+                            .read<VerseDetailCubit>()
+                            .toggleSave();
+                        if (!saved && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(loc.genericError)),
+                          );
+                        }
+                      },
                     ),
                     _action(
                       icon: Icons.share,

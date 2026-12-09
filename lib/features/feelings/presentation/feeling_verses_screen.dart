@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:quran_yahdi/core/theme/app_spacing.dart';
 import 'package:quran_yahdi/core/utils/app_routes.dart';
 import 'package:quran_yahdi/core/widgets/app_content_frame.dart';
+import 'package:quran_yahdi/core/widgets/empty_state.dart';
 import 'package:quran_yahdi/core/widgets/error_pane.dart';
 import 'package:quran_yahdi/core/widgets/loading_and_error_views.dart';
 import 'package:quran_yahdi/l10n/app_localizations.dart';
@@ -44,6 +45,7 @@ class FeelingVersesScreen extends StatelessWidget {
                       : loc.feelingsGenericSubtitle,
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (verses.isEmpty) EmptyState(loc.noResults),
                 for (final verse in verses)
                   Card(
                     child: Padding(
