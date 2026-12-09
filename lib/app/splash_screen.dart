@@ -282,7 +282,7 @@ class _SplashContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'QURAN YAHDI',
+                    l10n.splashLatinBrand,
                     style: TextStyle(
                       fontFamily: QuranFonts.ui,
                       fontSize: AppType.caption,

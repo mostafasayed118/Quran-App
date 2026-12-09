@@ -43,7 +43,10 @@ class _MushafPagerState extends State<_MushafPager> {
     final pages = widget.state.mushafPages;
     final settings = context.watch<ReaderSettingsCubit>().state;
     if (pages.isEmpty) {
-      return const SizedBox.shrink();
+      // A Ready state with no assembled pages is a data failure, not an
+      // empty screen: surface it with the standard retry instead of a
+      // blank body.
+      return errorPane(loc, onRetry: cubit.reload);
     }
     return PageView.builder(
       controller: _controller,
@@ -232,7 +235,9 @@ void _showFontSheet(BuildContext context, ReaderSettingsCubit cubit) {
                     min: 0.8,
                     max: 2,
                     divisions: 12,
-                    label: value.toStringAsFixed(1),
+                    label: AppLocalizations.of(
+                      context,
+                    ).digits(value.toStringAsFixed(1)),
                     onChanged: (next) {
                       setSheetState(() => value = next);
                       unawaited(cubit.previewFontScale(next));
@@ -249,7 +254,9 @@ void _showFontSheet(BuildContext context, ReaderSettingsCubit cubit) {
                     min: ReaderLayoutSource.minLineHeight,
                     max: ReaderLayoutSource.maxLineHeight,
                     divisions: 14,
-                    label: lineHeight.toStringAsFixed(1),
+                    label: AppLocalizations.of(
+                      context,
+                    ).digits(lineHeight.toStringAsFixed(1)),
                     onChanged: (next) {
                       setSheetState(() => lineHeight = next);
                       unawaited(cubit.previewLineHeight(next));

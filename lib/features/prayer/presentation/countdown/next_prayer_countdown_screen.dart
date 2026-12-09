@@ -45,7 +45,7 @@ class NextPrayerCountdownScreen extends StatelessWidget {
             children: [
               const Spacer(),
               if (focus == null)
-                _MissingFocus(message: loc.noCity)
+                _MissingFocus(message: loc.nextPrayerNoFocus)
               else ...[
                 _FocusHeader(focus: focus),
                 const SizedBox(height: AppSpacing.xl),

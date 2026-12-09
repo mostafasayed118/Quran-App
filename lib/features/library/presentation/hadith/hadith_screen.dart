@@ -117,7 +117,13 @@ class _SearchBarState extends State<_SearchBar> {
           hint: loc.hadithSearchHint,
           textInputAction: TextInputAction.search,
           clearTooltip: loc.clearSearch,
-          onChanged: (_) {},
+          onChanged: (value) {
+            if (value.trim().isEmpty) {
+              cubit.clearSearch();
+            } else {
+              cubit.search(value);
+            }
+          },
           onClear: () {
             _controller.clear();
             cubit.clearSearch();
@@ -135,7 +141,6 @@ class _HadithTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HadithCubit, HadithState>(
-      buildWhen: (a, b) => a is HadithLoading || b is HadithReady,
       builder: (context, state) {
         final s = state;
         final title = s is HadithReady ? s.packTitle : '';

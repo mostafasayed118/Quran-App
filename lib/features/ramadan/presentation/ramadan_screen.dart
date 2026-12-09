@@ -43,6 +43,15 @@ class RamadanScreen extends StatelessWidget {
             RamadanReady(:final days) when days.isEmpty => EmptyState(
               loc.noCity,
               icon: Icons.location_off_outlined,
+              actionLabel: loc.selectCity,
+              onAction: () async {
+                final changed = await context.push<bool>(
+                  AppRoutes.cityPicker,
+                );
+                if (changed == true && context.mounted) {
+                  await cubit.start();
+                }
+              },
             ),
             RamadanReady(
               :final monthName,

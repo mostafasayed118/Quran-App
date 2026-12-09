@@ -96,6 +96,31 @@ class BookmarksBody extends StatelessWidget {
                 folders: metaState is BookmarkMetaReady ? folders.length : null,
               ),
             if (folders.isNotEmpty) _FolderChips(folders: folders),
+            if (metaState is BookmarkMetaFailed)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context).genericError,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          context.read<BookmarkMetaCubit>().start(),
+                      child: Text(AppLocalizations.of(context).retry),
+                    ),
+                  ],
+                ),
+              ),
             Expanded(
               child: _BookmarkList(
                 state: state,
