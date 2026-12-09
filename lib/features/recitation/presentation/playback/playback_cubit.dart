@@ -209,6 +209,9 @@ class PlaybackCubit extends Cubit<PlaybackState> implements SurahPlayback {
         'untrusted reciter server rejected at playback',
         name: 'quran_yahdi/playback',
       );
+      // Surface the refusal: a silent return leaves the tapped row dead with
+      // no loading and no error.
+      _emit(const PlaybackState.failed(kind: PlaybackFailureKind.network));
       return;
     }
     final episode = ++_episode;
@@ -251,6 +254,9 @@ class PlaybackCubit extends Cubit<PlaybackState> implements SurahPlayback {
           downloaded,
         );
       } on Object catch (error, stackTrace) {
+        // A check that could not run must not pass: fail closed and let the
+        // mismatch path below forget the unverifiable file.
+        verified = false;
         appLog(
           'download integrity check failed',
           name: 'quran_yahdi/playback',

@@ -65,10 +65,16 @@ class _ReciterSurahsScreenState extends State<ReciterSurahsScreen> {
               _ => const SizedBox.shrink(),
             },
           ),
-          IconButton(
-            tooltip: loc.setAsDefaultReciter,
-            icon: const Icon(Icons.star_border),
-            onPressed: () => _setDefault(context),
+          BlocBuilder<ReciterSurahsCubit, ReciterSurahsState>(
+            builder: (context, state) => IconButton(
+              tooltip: loc.setAsDefaultReciter,
+              icon: const Icon(Icons.star_border),
+              // Disabled until a reciter row is actually loaded; acting on
+              // Loading/Failed could only fail.
+              onPressed: state is ReciterSurahsReady
+                  ? () => _setDefault(context)
+                  : null,
+            ),
           ),
         ],
       ),
@@ -137,7 +143,13 @@ class _ReciterSurahsScreenState extends State<ReciterSurahsScreen> {
                               ]
                             : surahNumbers;
                         if (visible.isEmpty) {
-                          return Center(child: Text(loc.noDownloadedSurahs));
+                          return Center(
+                            child: Text(
+                              _downloadedOnly
+                                  ? loc.noDownloadedSurahs
+                                  : loc.noResults,
+                            ),
+                          );
                         }
                         return ListView.builder(
                           padding: EdgeInsets.only(

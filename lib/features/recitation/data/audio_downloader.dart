@@ -395,6 +395,13 @@ class AudioDownloader {
           'audio body is a text document, not audio',
         );
       }
+      if (received == 0) {
+        // An empty 200 body (no Content-Length, or Content-Length: 0) must
+        // never promote to a zero-byte "done" file: playback would fail on
+        // it instead of streaming.
+        await _discardPart(part, validatorFile);
+        throw DownloadFailure.permanent('audio body is empty, not audio');
+      }
       if (expected != null) {
         hasher?.close();
         final digest = digestSink?.value;

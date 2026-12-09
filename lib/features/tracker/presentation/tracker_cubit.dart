@@ -155,16 +155,16 @@ class TrackerCubit extends Cubit<TrackerState> {
     if (repo == null) return;
     try {
       final plan = await repo.currentPlan();
-      if (plan == null) return;
+      if (plan == null) return _markActionFailed();
       final anchor = await repo.anchorFor(plan.ayahId);
-      if (anchor == null) return;
+      if (anchor == null) return _markActionFailed();
       final nextPage =
           anchor.page + KhatmaProgress.dailyPagesFor(plan.targetPages);
       if (nextPage >= KhatmaProgress.totalPages) {
         await repo.complete();
       } else {
         final first = await repo.firstAyahIdOfPage(nextPage);
-        if (first == null) return;
+        if (first == null) return _markActionFailed();
         await repo.advanceTo(first);
       }
     } on Object catch (error, stackTrace) {
