@@ -3,6 +3,7 @@ part of 'backup_merger.dart';
 const Set<String> _documentSettings = <String>{
   backupKeyBookmarkMeta,
   backupKeyHadithBookmarks,
+  backupKeyHadithPositions,
   backupKeyQadaMissedFasts,
   backupKeyAzkarFavorites,
 };
@@ -59,6 +60,7 @@ bool _isValidDocument(String key, String raw) {
   switch (key) {
     case backupKeyBookmarkMeta:
     case backupKeyHadithBookmarks:
+    case backupKeyHadithPositions:
       return _jsonObject(raw) != null;
     case backupKeyQadaMissedFasts:
     case backupKeyAzkarFavorites:
@@ -77,6 +79,8 @@ String? _mergeSettingValue(String key, String? current, String imported) {
       return _mergeJsonObjects(current, imported);
     case backupKeyHadithBookmarks:
       return _mergeHadithBookmarks(current, imported);
+    case backupKeyHadithPositions:
+      return _mergeHadithPositions(current, imported);
     case backupKeyQadaMissedFasts:
     case backupKeyAzkarFavorites:
       return _mergeStringCollections(current, imported);
@@ -133,6 +137,29 @@ String? _mergeHadithBookmarks(String current, String imported) {
       merged[pack] = numbers.toList()..sort();
     }
   }
+  return jsonEncode(merged);
+}
+
+/// Hadith reading positions: `{packId: offset}`, merged per pack taking the
+/// furthest offset and keeping packs the import does not carry. Invalid
+/// entries (non-int or negative) are dropped rather than stored.
+String? _mergeHadithPositions(String current, String imported) {
+  final existing = _jsonObject(current);
+  final incoming = _jsonObject(imported);
+  if (existing == null) return imported;
+  if (incoming == null) return null;
+  final merged = <String, int>{};
+  final packs = <String>{...existing.keys, ...incoming.keys};
+  for (final pack in packs) {
+    int? best;
+    for (final source in <Object?>[existing[pack], incoming[pack]]) {
+      if (source is int && source >= 0 && (best == null || source > best)) {
+        best = source;
+      }
+    }
+    if (best != null) merged[pack] = best;
+  }
+  if (merged.isEmpty) return null;
   return jsonEncode(merged);
 }
 

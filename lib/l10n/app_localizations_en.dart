@@ -1133,6 +1133,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backupPreviewFeelings(String count) {
+    return '$count new saved feeling verses';
+  }
+
+  @override
   String get backupPreviewLastRead => 'Last-read position will be updated';
 
   @override

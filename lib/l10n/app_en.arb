@@ -677,6 +677,14 @@
       }
     }
   },
+  "backupPreviewFeelings": "{count} new saved feeling verses",
+  "@backupPreviewFeelings": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "backupPreviewLastRead": "Last-read position will be updated",
   "backupPreviewPrayerDays": "{count} worship days",
   "@backupPreviewPrayerDays": {

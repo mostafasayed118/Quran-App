@@ -17,6 +17,10 @@ class _PreviewDialog extends StatelessWidget {
     final lines = <String>[
       if (summary.newBookmarks > 0)
         loc.backupPreviewBookmarks(loc.number(summary.newBookmarks)),
+      if (summary.newSavedFeelingVerses > 0)
+        loc.backupPreviewFeelings(
+          loc.number(summary.newSavedFeelingVerses),
+        ),
       if (summary.lastReadChanged) loc.backupPreviewLastRead,
       if (summary.mergedPrayerDays > 0)
         loc.backupPreviewPrayerDays(loc.number(summary.mergedPrayerDays)),

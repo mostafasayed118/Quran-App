@@ -255,7 +255,14 @@ BackupTasbih? _decodeTasbih(Object? raw, _SkipCounter skipped) {
     skipped.value++;
     return null;
   }
-  return BackupTasbih(count: count.toInt(), target: target.toInt());
+  // A crafted file must not write a negative counter/target into the
+  // store; negatives decode as zero.
+  final safeCount = count.toInt();
+  final safeTarget = target.toInt();
+  return BackupTasbih(
+    count: safeCount < 0 ? 0 : safeCount,
+    target: safeTarget < 0 ? 0 : safeTarget,
+  );
 }
 
 Map<String, String> _decodeSettings(Object? raw, _SkipCounter skipped) {

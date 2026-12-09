@@ -683,6 +683,14 @@
       }
     }
   },
+  "backupPreviewFeelings": "{count} آية مشاعر جديدة",
+  "@backupPreviewFeelings": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "backupPreviewLastRead": "سيُحدَّث موضع القراءة",
   "backupPreviewPrayerDays": "{count} يوم عبادات",
   "@backupPreviewPrayerDays": {

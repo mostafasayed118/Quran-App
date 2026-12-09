@@ -242,5 +242,6 @@ class BackupSummary {
       !tasbihChanged &&
       !lastReadChanged &&
       settingsKeysApplied == 0 &&
-      rejectedEntries == 0;
+      rejectedEntries == 0 &&
+      newSavedFeelingVerses == 0;
 }

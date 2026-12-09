@@ -1130,6 +1130,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String backupPreviewFeelings(String count) {
+    return '$count آية مشاعر جديدة';
+  }
+
+  @override
   String get backupPreviewLastRead => 'سيُحدَّث موضع القراءة';
 
   @override

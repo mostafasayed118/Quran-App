@@ -2089,6 +2089,12 @@ abstract class AppLocalizations {
   /// **'{count} علامة جديدة'**
   String backupPreviewBookmarks(String count);
 
+  /// No description provided for @backupPreviewFeelings.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} آية مشاعر جديدة'**
+  String backupPreviewFeelings(String count);
+
   /// No description provided for @backupPreviewLastRead.
   ///
   /// In ar, this message translates to:
