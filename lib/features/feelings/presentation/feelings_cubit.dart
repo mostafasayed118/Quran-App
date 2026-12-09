@@ -83,9 +83,9 @@ class FeelingsCubit extends Cubit<FeelingsState> {
     final sub = _sub;
     _sub = null;
     unawaited(sub?.cancel());
-    if (state is FeelingsLoading || state is FeelingsFailed) {
-      emit(const FeelingsState.failed());
-    }
+    // From Ready too: a dead watch must not leave a stale list on screen
+    // with no way to retry.
+    emit(const FeelingsState.failed());
   }
 
   @override

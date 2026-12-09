@@ -35,19 +35,20 @@ class VerseDetailCubit extends Cubit<VerseDetailState> {
     try {
       final feeling = FeelingsCatalog.byKey(_feeling);
       if (feeling == null) {
-        emit(const VerseDetailState.failed());
+        if (!isClosed) emit(const VerseDetailState.failed());
         return;
       }
       final index = feeling.verses.indexWhere(
         (v) => v.surah == _surah && v.ayah == _ayah,
       );
       if (index < 0) {
-        emit(const VerseDetailState.failed());
+        if (!isClosed) emit(const VerseDetailState.failed());
         return;
       }
       final verse = await _repo.load(_feeling, feeling.verses[index]);
       _verse = verse;
       final saved = await _repo.isSaved(verse.ayahId);
+      if (isClosed) return;
       emit(VerseDetailState.ready(verse: verse, isSaved: saved));
     } on Object catch (error, stackTrace) {
       appLog(
@@ -56,22 +57,27 @@ class VerseDetailCubit extends Cubit<VerseDetailState> {
         error: error,
         stackTrace: stackTrace,
       );
-      emit(const VerseDetailState.failed());
+      if (!isClosed) emit(const VerseDetailState.failed());
     }
   }
 
-  Future<void> toggleSave() async {
+  /// Toggles the saved mark; false when the write failed (the screen toasts
+  /// it) or there is nothing to toggle.
+  Future<bool> toggleSave() async {
     final verse = _verse;
     final current = state;
-    if (verse == null || current is! VerseDetailReady) return;
+    if (verse == null || current is! VerseDetailReady) return false;
     try {
       if (current.isSaved) {
         await _repo.unsave(verse.ayahId);
+        if (isClosed) return false;
         emit(VerseDetailState.ready(verse: verse, isSaved: false));
       } else {
         await _repo.save(verse.ayahId, _feeling);
+        if (isClosed) return false;
         emit(VerseDetailState.ready(verse: verse, isSaved: true));
       }
+      return true;
     } on Object catch (error, stackTrace) {
       appLog(
         'verse save failed',
@@ -79,6 +85,7 @@ class VerseDetailCubit extends Cubit<VerseDetailState> {
         error: error,
         stackTrace: stackTrace,
       );
+      return false;
     }
   }
 }

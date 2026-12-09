@@ -182,7 +182,22 @@ class SavedVersesCubit extends Cubit<SavedVersesState> {
     );
   }
 
-  Future<void> delete(int id) => _repo.delete(id);
+  /// Deletes one saved row; false when the write failed (the screen toasts
+  /// it) instead of surfacing an unhandled async error.
+  Future<bool> delete(int id) async {
+    try {
+      await _repo.delete(id);
+      return true;
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'saved verse delete failed',
+        name: 'quran_yahdi/feelings',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
 
   @override
   Future<void> close() async {
