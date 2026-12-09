@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_yahdi/features/backup/data/backup_codec.dart';
 import 'package:quran_yahdi/features/backup/data/backup_inventory.dart';
 import 'package:quran_yahdi/features/backup/data/backup_merger.dart';
-import 'package:quran_yahdi/features/backup/domain/backup_models.dart';
 
 void main() {
   group('BackupSummary.isEmpty', () {
