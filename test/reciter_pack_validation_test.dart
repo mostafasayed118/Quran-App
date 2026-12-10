@@ -116,10 +116,43 @@ void main() {
   test(
     'nothing ships in kReciterPacks yet, and anything added must validate',
     () {
-      expect(kReciterPacks, isEmpty, reason: 'no pack is signed yet');
       for (final pack in kReciterPacks) {
-        expect(validateReciterPack(pack), isEmpty, reason: pack.id);
+        final defects = validateReciterPack(pack);
+        // The first pack waits on its reviewer signature (REVIEWER NEEDED);
+        // it must pass every other rule, with missingReviewer as its only
+        // defect, until a human signs it.
+        expect(
+          defects,
+          everyElement(ReciterPackDefect.missingReviewer),
+          reason: pack.id,
+        );
       }
     },
   );
+
+  test('the shipped first pack is the candidate with reviewer pending', () {
+    expect(kReciterPacks, hasLength(1));
+    final pack = kReciterPacks.single;
+    expect(pack.titleAr, 'أساسيات التلاوة');
+    expect(pack.entries.map((entry) => entry.rowId), const <String>[
+      '51-51',
+      '118-118',
+      '112-114',
+      '123-123',
+      '102-102',
+      '51-52',
+    ]);
+    const liveCatalogRowIds = <String>{
+      '51-51',
+      '118-118',
+      '112-114',
+      '123-123',
+      '102-102',
+      '51-52',
+    };
+    expect(
+      validateReciterPack(pack, knownRowIds: liveCatalogRowIds),
+      <ReciterPackDefect>[ReciterPackDefect.missingReviewer],
+    );
+  });
 }
