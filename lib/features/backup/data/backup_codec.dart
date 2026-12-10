@@ -181,6 +181,20 @@ BackupBookmark? _decodeBookmark(Object? raw) {
   return BackupBookmark(ayahId: ayahId.toInt(), createdAt: createdAt);
 }
 
+/// The feelings this build knows. Duplicated here on purpose: the backup
+/// layer must not import the feelings feature (dependency direction), and
+/// the eight values are stable file-format constants.
+const Set<String> kKnownFeelingValues = <String>{
+  'qalaq',
+  'huzn',
+  'wahda',
+  'hayra',
+  'khawf',
+  'ghadab',
+  'imtinam',
+  'amal',
+};
+
 BackupSavedFeelingVerse? _decodeSavedFeelingVerse(Object? raw) {
   if (raw is! Map<String, dynamic>) return null;
   final ayahId = raw['ayahId'];
@@ -189,6 +203,10 @@ BackupSavedFeelingVerse? _decodeSavedFeelingVerse(Object? raw) {
   if (ayahId is! num || feeling is! String || createdAtRaw is! String) {
     return null;
   }
+  // An unknown feeling string is SKIPPED (counted by _decodeList), never
+  // stored and never mislabeled as another feeling. The rest of the backup
+  // restores normally.
+  if (!kKnownFeelingValues.contains(feeling)) return null;
   final createdAt = DateTime.tryParse(createdAtRaw);
   if (createdAt == null) return null;
   return BackupSavedFeelingVerse(

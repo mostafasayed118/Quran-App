@@ -211,4 +211,47 @@ void main() {
     expect(success.document.schemaVersion, 0);
     expect(success.document.exportedAt.millisecondsSinceEpoch, 0);
   });
+
+  test('an unknown feeling is skipped, known feelings still restore', () {
+    final success = decode(
+      wrapper(
+        '{"feelingSavedVerses":['
+        '{"ayahId":1,"feeling":"qalaq","createdAt":"2026-01-01T00:00:00.000"},'
+        '{"ayahId":2,"feeling":"mystery","createdAt":"2026-01-01T00:00:00.000"},'
+        '{"ayahId":3,"feeling":"huzn","createdAt":"2026-01-01T00:00:00.000"}]}',
+      ),
+    ) as BackupDecodeSuccess;
+
+    expect(success.skippedEntries, 1);
+    final rows = success.document.data.feelingSavedVerses;
+    expect(rows.map((row) => row.ayahId), [1, 3]);
+    expect(rows.map((row) => row.feeling), ['qalaq', 'huzn']);
+  });
+
+  test('all eight known feeling values restore', () {
+    const feelings = [
+      'qalaq',
+      'huzn',
+      'wahda',
+      'hayra',
+      'khawf',
+      'ghadab',
+      'imtinam',
+      'amal',
+    ];
+    final entries = [
+      for (var i = 0; i < feelings.length; i++)
+        '{"ayahId":${i + 1},"feeling":"${feelings[i]}",'
+            '"createdAt":"2026-01-01T00:00:00.000"}',
+    ].join(',');
+    final success = decode(
+      wrapper('{"feelingSavedVerses":[$entries]}'),
+    ) as BackupDecodeSuccess;
+
+    expect(success.skippedEntries, 0);
+    expect(
+      success.document.data.feelingSavedVerses.map((row) => row.feeling),
+      feelings,
+    );
+  });
 }
