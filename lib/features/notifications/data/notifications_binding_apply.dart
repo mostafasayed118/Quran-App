@@ -39,17 +39,21 @@ extension NotificationsBindingApply on NotificationsBinding {
 
   /// True while the OS still holds the next scheduled alarms.
   ///
-  /// Two upcoming alarms are sampled, and ANY missing one triggers a rearm —
-  /// there is no tolerance for a single legitimate disappearance. A rearm is
-  /// idempotent, so a spurious rearm is cheap next to a missed reminder. A
-  /// probe error counts as "missing" for the same reason.
+  /// Up to ten upcoming alarms are sampled, and ANY missing one triggers a
+  /// rearm. The cap covers a full day of prayer reminders (at most six
+  /// prayers plus pre-adhan and follow-ups) with headroom, while bounding
+  /// the platform round-trips per apply; a partial OS clear beyond the cap
+  /// is still caught when the plan fingerprint changes or at next boot.
+  /// There is no tolerance for a single legitimate disappearance. A rearm
+  /// is idempotent, so a spurious rearm is cheap next to a missed reminder.
+  /// A probe error counts as "missing" for the same reason.
   Future<bool> _alarmsStillScheduled(List<ScheduledReminder> reminders) async {
     final probe = _alarmProbe;
     if (probe == null) return true;
     final now = DateTime.now();
     final upcoming = reminders.where((r) => r.fireAt.isAfter(now)).toList()
       ..sort((a, b) => a.fireAt.compareTo(b.fireAt));
-    for (final reminder in upcoming.take(2)) {
+    for (final reminder in upcoming.take(10)) {
       try {
         if (!await probe.alarmExists(reminder.id)) return false;
       } on MissingPluginException {
