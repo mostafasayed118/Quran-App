@@ -60,4 +60,46 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets('a lost route extra recovers the focus from storage', (
+    tester,
+  ) async {
+    final target = DateTime.now().add(const Duration(hours: 1));
+    await tester.pumpWidget(
+      appShell(
+        home: NextPrayerCountdownScreen(
+          recoverFocus: () async => NextPrayerFocus(
+            prayer: PrayerName.dhuhr,
+            time: target,
+            cityName: 'الجيزة',
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('الظهر'), findsOneWidget);
+    expect(find.text('الجيزة'), findsOneWidget);
+
+    final semantics = tester.ensureSemantics();
+    expect(find.bySemanticsLabel(_clock), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('lost extra with empty storage shows the honest message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      appShell(home: NextPrayerCountdownScreen(recoverFocus: () async => null)),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.text('افتح بطاقة الصلاة القادمة من الرئيسية لعرض العد التنازلي'),
+      findsOneWidget,
+    );
+    expect(find.text('مواقيت الصلاة'), findsOneWidget);
+  });
 }

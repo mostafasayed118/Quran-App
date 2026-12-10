@@ -260,10 +260,26 @@ abstract final class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.nextPrayerCountdown,
-          builder: (_, state) => NextPrayerCountdownScreen(
+          builder: (context, state) => NextPrayerCountdownScreen(
             focus: state.extra is NextPrayerFocus
                 ? state.extra! as NextPrayerFocus
                 : null,
+            // Route extra lost (deep link, restored route): recover the
+            // focus from the saved city through the prayer port.
+            recoverFocus: () async {
+              final city = await getIt<CitySource>().selectedCity();
+              if (city == null) return null;
+              final choice = getIt<PrayerTimesPort>().nextPrayer(
+                city.coordinates,
+                DateTime.now(),
+              );
+              return NextPrayerFocus(
+                prayer: choice.name,
+                time: choice.time,
+                cityName: city.nameAr,
+                timezone: city.timezone,
+              );
+            },
           ),
         ),
         GoRoute(
