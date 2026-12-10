@@ -20,8 +20,13 @@ List<RouteBase> _recitationRoutes() => [
     // The cubit is app-scoped on purpose (the queue survives leaving the
     // route); a second instance here would desync its done rows from the
     // per-surah delete affordances.
-    builder: (_, _) => BlocProvider<DownloadsCubit>.value(
-      value: getIt<DownloadsCubit>(),
+    builder: (_, _) => MultiBlocProvider(
+      providers: [
+        BlocProvider<DownloadsCubit>.value(value: getIt<DownloadsCubit>()),
+        // Same playback wiring the reciter screen uses, so a downloaded row
+        // tap starts playback through the one PlaybackCubit path.
+        BlocProvider<PlaybackCubit>.value(value: getIt<PlaybackCubit>()),
+      ],
       child: const DownloadsScreen(),
     ),
   ),
