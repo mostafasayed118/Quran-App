@@ -27,8 +27,10 @@ class AudioDownloader {
     Future<Directory> Function()? audioRootResolver,
     AudioIntegritySource? integritySource,
     String? integrityPublicKey,
+    bool Function(String server)? serverTrustCheck,
     this.retryDelay = const Duration(seconds: 3),
-  }) : _integritySource = integritySource,
+  }) : _serverTrustCheck = serverTrustCheck ?? isTrustedAudioServer,
+       _integritySource = integritySource,
        _integrityPublicKey = integrityPublicKey ?? audioManifestPublicKeyB64,
        _dio =
            dio ??
@@ -50,6 +52,12 @@ class AudioDownloader {
 
   final AppDatabase _db;
   final Dio _dio;
+
+  /// Defense-in-depth host guard at download entry: production checks the
+  /// catalog allowlist ([isTrustedAudioServer]); transfer tests inject an
+  /// allow-all seam for their local HTTP server instead of weakening it.
+  final bool Function(String server) _serverTrustCheck;
+
   final Future<Directory> Function()? _audioRoot;
   final AudioIntegritySource? _integritySource;
   final String _integrityPublicKey;
@@ -260,6 +268,13 @@ class AudioDownloader {
     void Function(int received, int total)? onProgress,
     CancelToken? cancelToken,
   }) async {
+    // Refuse before any network or file work when the row's server is not
+    // in the trusted set (legacy or edited catalog rows included).
+    if (!_serverTrustCheck(reciter.server)) {
+      throw DownloadFailure.permanent(
+        'untrusted reciter server refused for download',
+      );
+    }
     final target = await _targetFile(reciter.id, surahNumber);
     final part = File('${target.path}.part');
     final validatorFile = File('${part.path}.validator');

@@ -61,6 +61,7 @@ void main() {
     final repo = ReciterRepository(db);
     final downloader = AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       dio: Dio(),
       audioRootResolver: () async => tempRoot,
     );
@@ -104,6 +105,7 @@ void main() {
     final repo = ReciterRepository(db);
     final downloader = AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       dio: Dio(),
       audioRootResolver: () async => tempRoot,
     );
@@ -140,6 +142,7 @@ void main() {
   test('refreshDone mirrors completed DB rows into state', () async {
     final downloader = AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       audioRootResolver: () async => tempRoot,
     );
     await db

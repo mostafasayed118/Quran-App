@@ -120,6 +120,7 @@ void main() {
       final reciter = await (db.select(db.reciters)).getSingle();
       final downloader = AudioDownloader(
         db,
+        serverTrustCheck: (_) => true,
         dio: Dio()..httpClientAdapter = _ShortAdapter(),
         audioRootResolver: () async => root,
         // One attempt: the resume/retry contract has its own file.
@@ -154,6 +155,7 @@ void main() {
     await _seedDoneRow(db, reciter, target);
     final downloader = AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       dio: Dio()..httpClientAdapter = _ShortAdapter(),
       audioRootResolver: () async => root,
       // One attempt: the resume/retry contract has its own file.
@@ -197,6 +199,7 @@ void main() {
       final newBytes = List<int>.generate(128, (i) => i % 251);
       final downloader = AudioDownloader(
         db,
+        serverTrustCheck: (_) => true,
         dio: Dio()..httpClientAdapter = _FixedBodyAdapter(newBytes),
         audioRootResolver: () async => root,
       );

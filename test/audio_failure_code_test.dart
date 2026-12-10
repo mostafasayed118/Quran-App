@@ -44,7 +44,11 @@ void main() {
           ),
         );
     final reciter = await db.select(db.reciters).getSingle();
-    final downloader = AudioDownloader(db, dio: Dio());
+    final downloader = AudioDownloader(
+      db,
+      serverTrustCheck: (_) => true,
+      dio: Dio(),
+    );
 
     await expectLater(
       downloader.downloadSurah(reciter: reciter, surahNumber: 1),

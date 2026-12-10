@@ -62,6 +62,7 @@ void main() {
     );
     return AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       dio: Dio(),
       audioRootResolver: () async => tempRoot,
       retryDelay: retryDelay,
