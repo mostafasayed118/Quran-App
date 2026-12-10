@@ -130,9 +130,13 @@ class _CityCard extends StatelessWidget {
                         child: Text(
                           loc.onboardingCoordinatesHemis(
                             loc.digits(city.lat.abs().toStringAsFixed(4)),
-                            city.lat >= 0 ? 'N' : 'S',
+                            city.lat >= 0
+                                ? loc.onboardingNorth
+                                : loc.onboardingSouth,
                             loc.digits(city.lng.abs().toStringAsFixed(4)),
-                            city.lng >= 0 ? 'E' : 'W',
+                            city.lng >= 0
+                                ? loc.onboardingEast
+                                : loc.onboardingWest,
                           ),
                           textDirection: TextDirection.ltr,
                           textAlign: TextAlign.end,

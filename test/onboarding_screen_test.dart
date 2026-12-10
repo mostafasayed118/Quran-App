@@ -98,7 +98,11 @@ const _saoPaulo = City(
 );
 
 /// A tiny router so the screen can push the city picker and pop on finish.
-Widget _host({required Widget home, double? textScale}) {
+Widget _host({
+  required Widget home,
+  double? textScale,
+  Locale locale = const Locale('ar'),
+}) {
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => home),
@@ -110,7 +114,7 @@ Widget _host({required Widget home, double? textScale}) {
   );
   return MaterialApp.router(
     routerConfig: router,
-    locale: const Locale('ar'),
+    locale: locale,
     supportedLocales: const [Locale('ar'), Locale('en')],
     localizationsDelegates: const [
       AppLocalizations.delegate,
@@ -133,9 +137,11 @@ Future<void> _pump(
   WidgetTester tester,
   OnboardingCubit cubit, {
   double? textScale,
+  Locale locale = const Locale('ar'),
 }) async {
   await tester.pumpWidget(
     _host(
+      locale: locale,
       textScale: textScale,
       home: BlocProvider<OnboardingCubit>.value(
         value: cubit,
@@ -171,8 +177,11 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
 /// The welcome page is longer than the test viewport, so the CTA is reached
 /// the same way a user reaches it: by scrolling.
 Future<void> _openSetup(WidgetTester tester) async {
-  await _scrollTo(tester, find.text('متابعة'));
-  await tester.tap(find.text('متابعة'));
+  final cta = find.text('متابعة').evaluate().isNotEmpty
+      ? find.text('متابعة')
+      : find.text('Continue');
+  await _scrollTo(tester, cta);
+  await tester.tap(cta);
   await tester.pumpAndSettle(
     const Duration(milliseconds: 100),
     EnginePhase.sendSemanticsUpdate,
@@ -302,11 +311,11 @@ void main() {
     expect(find.text('المدينة: القاهرة'), findsOneWidget);
     expect(find.text('تغيير المدينة'), findsOneWidget);
 
-    // The coordinates are a Latin/number run: without an explicit LTR
-    // direction RTL bidi reorders the N/E and the two values on screen.
+    // The coordinates carry the localized hemisphere word: without an
+    // explicit LTR direction RTL bidi reorders the two values on screen.
     final coordinates = tester
         .widgetList<Text>(find.byType(Text))
-        .firstWhere((text) => (text.data ?? '').contains('° N'));
+        .firstWhere((text) => (text.data ?? '').contains('° شمال'));
     expect(coordinates.textDirection, TextDirection.ltr);
   });
 
@@ -324,7 +333,24 @@ void main() {
     await _pump(tester, cubit);
     await _openSetup(tester);
 
-    expect(find.text('٢٣.٥٥٠٥° S، ٤٦.٦٣٣٣° W'), findsOneWidget);
+    expect(find.text('٢٣.٥٥٠٥° جنوب، ٤٦.٦٣٣٣° غرب'), findsOneWidget);
+  });
+
+  testWidgets('english locale keeps the N/S/E/W hemisphere letters', (
+    tester,
+  ) async {
+    final cubit = OnboardingCubit(
+      city: _City(_saoPaulo),
+      status: _Status(),
+      reminders: _Scheduler(),
+      prayerConfig: _Config(),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+    await _pump(tester, cubit, locale: const Locale('en'));
+    await _openSetup(tester);
+
+    expect(find.text('23.5505° S, 46.6333° W'), findsOneWidget);
   });
 
   testWidgets('the reminder action asks through the scheduler seam', (
