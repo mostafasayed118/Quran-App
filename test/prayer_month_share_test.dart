@@ -27,6 +27,26 @@ class _City implements CitySource {
   Future<void> select(City city) async {}
 }
 
+class _NoCity implements CitySource {
+  const _NoCity();
+
+  @override
+  Future<City?> selectedCity() async => null;
+
+  @override
+  Future<void> select(City city) async {}
+}
+
+class _ThrowingCity implements CitySource {
+  const _ThrowingCity();
+
+  @override
+  Future<City?> selectedCity() async => throw StateError('city lookup failed');
+
+  @override
+  Future<void> select(City city) async {}
+}
+
 class _Prayer implements PrayerTimesPort {
   @override
   List<PrayerChoice> today(CityCoordinates c, DateTime dayLocal) => [
@@ -98,6 +118,41 @@ void main() {
     expect(text, contains('٠٥:٠٠'));
   });
 
+  test('canShareMonth is true only for a ready city with days', () {
+    const city = City(
+      id: 'cairo',
+      nameAr: 'القاهرة',
+      nameEn: 'Cairo',
+      lat: 30.0444,
+      lng: 31.2357,
+    );
+    final day = PrayerMonthDay(
+      date: DateTime(2026, 11, 1),
+      prayers: [PrayerChoice(PrayerName.fajr, DateTime(2026, 11, 1, 5))],
+    );
+
+    expect(canShareMonth(const PrayerMonthState.loading()), isFalse);
+    expect(canShareMonth(const PrayerMonthState.failed()), isFalse);
+    expect(
+      canShareMonth(PrayerMonthState.ready(year: 2026, month: 11, days: [day])),
+      isFalse,
+      reason: 'no city means nothing to share',
+    );
+    expect(
+      canShareMonth(
+        const PrayerMonthState.ready(city: city, year: 2026, month: 11),
+      ),
+      isFalse,
+      reason: 'empty days means nothing to share',
+    );
+    expect(
+      canShareMonth(
+        PrayerMonthState.ready(city: city, year: 2026, month: 11, days: [day]),
+      ),
+      isTrue,
+    );
+  });
+
   testWidgets('the month app bar exposes the share action', (tester) async {
     final cubit = PrayerMonthCubit(
       city: const _City(),
@@ -117,5 +172,92 @@ void main() {
 
     expect(find.byTooltip('مشاركة الجدول'), findsOneWidget);
     expect(find.byIcon(Icons.share_outlined), findsOneWidget);
+    final share = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('مشاركة الجدول'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(share.onPressed, isNotNull, reason: 'a ready month can be shared');
+  });
+
+  testWidgets('share stays disabled while loading', (tester) async {
+    final cubit = PrayerMonthCubit(
+      city: const _City(),
+      prayer: _Prayer(),
+      clock: () => DateTime(2026, 11, 15),
+    );
+    addTearDown(cubit.close);
+
+    // Bounded pump: the loading view animates forever, so settling times out.
+    await pumpAppHost(
+      tester,
+      settle: false,
+      home: BlocProvider<PrayerMonthCubit>.value(
+        value: cubit,
+        child: const PrayerMonthScreen(),
+      ),
+    );
+    await tester.pump();
+
+    final share = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('مشاركة الجدول'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(share.onPressed, isNull);
+  });
+
+  testWidgets('share stays disabled after a failed load', (tester) async {
+    final cubit = PrayerMonthCubit(
+      city: const _ThrowingCity(),
+      prayer: _Prayer(),
+      clock: () => DateTime(2026, 11, 15),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+
+    await pumpAppHost(
+      tester,
+      home: BlocProvider<PrayerMonthCubit>.value(
+        value: cubit,
+        child: const PrayerMonthScreen(),
+      ),
+    );
+
+    final share = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('مشاركة الجدول'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(share.onPressed, isNull);
+  });
+
+  testWidgets('share stays disabled with no city selected', (tester) async {
+    final cubit = PrayerMonthCubit(
+      city: const _NoCity(),
+      prayer: _Prayer(),
+      clock: () => DateTime(2026, 11, 15),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+
+    await pumpAppHost(
+      tester,
+      home: BlocProvider<PrayerMonthCubit>.value(
+        value: cubit,
+        child: const PrayerMonthScreen(),
+      ),
+    );
+
+    final share = tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('مشاركة الجدول'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(share.onPressed, isNull);
   });
 }
