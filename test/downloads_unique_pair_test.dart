@@ -172,6 +172,7 @@ class _Harness {
   late final AudioDownloader downloader = AudioDownloader(
     db,
     dio: Dio(),
+    serverTrustCheck: (_) => true,
     audioRootResolver: () async => root,
   );
 
