@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../data/backup_crypto.dart' show kBackupMinPassphraseLength;
+import '../data/backup_io.dart' show BackupExportTooLarge;
 import '../data/backup_service.dart';
 import '../domain/backup_models.dart';
 import 'backup_platform.dart';
@@ -50,6 +51,12 @@ class BackupCubit extends Cubit<BackupState> {
       await _shareJson(json);
       if (isClosed) return;
       emit(const BackupState.exported());
+    } on BackupExportTooLarge {
+      if (isClosed) return;
+      emit(const BackupState.failed(duringExport: true, tooLarge: true));
+    } on BackupTooLarge {
+      if (isClosed) return;
+      emit(const BackupState.failed(duringExport: true, tooLarge: true));
     } on Object catch (error, stackTrace) {
       appLog(
         'backup export failed',
@@ -134,6 +141,12 @@ class BackupCubit extends Cubit<BackupState> {
       await _shareJson(encrypted);
       if (isClosed) return;
       emit(const BackupState.exported());
+    } on BackupExportTooLarge {
+      if (isClosed) return;
+      emit(const BackupState.failed(duringExport: true, tooLarge: true));
+    } on BackupTooLarge {
+      if (isClosed) return;
+      emit(const BackupState.failed(duringExport: true, tooLarge: true));
     } on Object catch (error, stackTrace) {
       appLog(
         'backup export failed',

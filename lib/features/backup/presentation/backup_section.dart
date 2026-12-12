@@ -159,7 +159,9 @@ class BackupSection extends StatelessWidget {
             if (state is BackupFailed)
               ErrorStrip(
                 state.duringExport
-                    ? loc.backupExportFailure
+                    ? (state.tooLarge
+                          ? loc.backupExportTooLarge
+                          : loc.backupExportFailure)
                     : loc.backupImportFailure,
                 icon: Icons.error_outline,
                 onDismiss: cubit.acknowledge,

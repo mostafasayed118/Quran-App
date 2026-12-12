@@ -135,14 +135,14 @@ return passphraseRequired(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool busy)?  idle,TResult Function( BackupDocument document,  BackupSummary summary)?  preview,TResult Function()?  exported,TResult Function( BackupSummary summary)?  imported,TResult Function( bool duringExport)?  failed,TResult Function()?  invalidFile,TResult Function()?  passphraseRequired,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool busy)?  idle,TResult Function( BackupDocument document,  BackupSummary summary)?  preview,TResult Function()?  exported,TResult Function( BackupSummary summary)?  imported,TResult Function( bool duringExport,  bool tooLarge)?  failed,TResult Function()?  invalidFile,TResult Function()?  passphraseRequired,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BackupIdle() when idle != null:
 return idle(_that.busy);case BackupPreviewReady() when preview != null:
 return preview(_that.document,_that.summary);case BackupExported() when exported != null:
 return exported();case BackupImported() when imported != null:
 return imported(_that.summary);case BackupFailed() when failed != null:
-return failed(_that.duringExport);case BackupInvalidFile() when invalidFile != null:
+return failed(_that.duringExport,_that.tooLarge);case BackupInvalidFile() when invalidFile != null:
 return invalidFile();case BackupPassphraseRequired() when passphraseRequired != null:
 return passphraseRequired();case _:
   return orElse();
@@ -162,14 +162,14 @@ return passphraseRequired();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool busy)  idle,required TResult Function( BackupDocument document,  BackupSummary summary)  preview,required TResult Function()  exported,required TResult Function( BackupSummary summary)  imported,required TResult Function( bool duringExport)  failed,required TResult Function()  invalidFile,required TResult Function()  passphraseRequired,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool busy)  idle,required TResult Function( BackupDocument document,  BackupSummary summary)  preview,required TResult Function()  exported,required TResult Function( BackupSummary summary)  imported,required TResult Function( bool duringExport,  bool tooLarge)  failed,required TResult Function()  invalidFile,required TResult Function()  passphraseRequired,}) {final _that = this;
 switch (_that) {
 case BackupIdle():
 return idle(_that.busy);case BackupPreviewReady():
 return preview(_that.document,_that.summary);case BackupExported():
 return exported();case BackupImported():
 return imported(_that.summary);case BackupFailed():
-return failed(_that.duringExport);case BackupInvalidFile():
+return failed(_that.duringExport,_that.tooLarge);case BackupInvalidFile():
 return invalidFile();case BackupPassphraseRequired():
 return passphraseRequired();}
 }
@@ -185,14 +185,14 @@ return passphraseRequired();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool busy)?  idle,TResult? Function( BackupDocument document,  BackupSummary summary)?  preview,TResult? Function()?  exported,TResult? Function( BackupSummary summary)?  imported,TResult? Function( bool duringExport)?  failed,TResult? Function()?  invalidFile,TResult? Function()?  passphraseRequired,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool busy)?  idle,TResult? Function( BackupDocument document,  BackupSummary summary)?  preview,TResult? Function()?  exported,TResult? Function( BackupSummary summary)?  imported,TResult? Function( bool duringExport,  bool tooLarge)?  failed,TResult? Function()?  invalidFile,TResult? Function()?  passphraseRequired,}) {final _that = this;
 switch (_that) {
 case BackupIdle() when idle != null:
 return idle(_that.busy);case BackupPreviewReady() when preview != null:
 return preview(_that.document,_that.summary);case BackupExported() when exported != null:
 return exported();case BackupImported() when imported != null:
 return imported(_that.summary);case BackupFailed() when failed != null:
-return failed(_that.duringExport);case BackupInvalidFile() when invalidFile != null:
+return failed(_that.duringExport,_that.tooLarge);case BackupInvalidFile() when invalidFile != null:
 return invalidFile();case BackupPassphraseRequired() when passphraseRequired != null:
 return passphraseRequired();case _:
   return null;
@@ -444,10 +444,11 @@ as BackupSummary,
 
 
 class BackupFailed implements BackupState {
-  const BackupFailed({required this.duringExport});
+  const BackupFailed({required this.duringExport, this.tooLarge = false});
   
 
  final  bool duringExport;
+@JsonKey() final  bool tooLarge;
 
 /// Create a copy of BackupState
 /// with the given fields replaced by the non-null parameter values.
@@ -459,18 +460,18 @@ $BackupFailedCopyWith<BackupFailed> get copyWith => _$BackupFailedCopyWithImpl<B
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is BackupFailed&&(identical(other.duringExport, duringExport) || other.duringExport == duringExport));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BackupFailed&&(identical(other.duringExport, duringExport) || other.duringExport == duringExport)&&(identical(other.tooLarge, tooLarge) || other.tooLarge == tooLarge));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,duringExport);
+    return Object.hash(runtimeType,duringExport,tooLarge);
 }
 
 @override
 String toString() {
-    return 'BackupState.failed(duringExport: $duringExport)';
+    return 'BackupState.failed(duringExport: $duringExport, tooLarge: $tooLarge)';
 }
 
 
@@ -481,7 +482,7 @@ abstract mixin class $BackupFailedCopyWith<$Res> implements $BackupStateCopyWith
   factory $BackupFailedCopyWith(BackupFailed value, $Res Function(BackupFailed) _then) = _$BackupFailedCopyWithImpl;
 @useResult
 $Res call({
- bool duringExport
+ bool duringExport, bool tooLarge
 });
 
 
@@ -498,9 +499,10 @@ class _$BackupFailedCopyWithImpl<$Res>
 
 /// Create a copy of BackupState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? duringExport = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? duringExport = null,Object? tooLarge = null,}) {
   return _then(BackupFailed(
 duringExport: null == duringExport ? _self.duringExport : duringExport // ignore: cast_nullable_to_non_nullable
+as bool,tooLarge: null == tooLarge ? _self.tooLarge : tooLarge // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

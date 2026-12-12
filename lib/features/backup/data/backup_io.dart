@@ -10,6 +10,15 @@ import 'backup_crypto.dart';
 export 'backup_codec.dart'
     show BackupDecodeResult, BackupDecodeSuccess, kBackupMaxBytes;
 
+/// The export corpus cannot fit under [kBackupMaxBytes]: the encoded
+/// document would be one the app's own importer rejects. Thrown by the
+/// service before any payload is shared; the cubit maps it to the
+/// localized too-large failure state.
+class BackupExportTooLarge implements Exception {
+  /// Creates the marker; the message is never shown to the user.
+  const BackupExportTooLarge();
+}
+
 /// Whether the encoded document is over the size its own importer accepts.
 bool exceedsBackupLimit(String json) =>
     utf8.encode(json).length > kBackupMaxBytes;

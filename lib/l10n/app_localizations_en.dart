@@ -1003,6 +1003,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupExportFailure => 'Couldn\'t export the data';
 
   @override
+  String get backupExportTooLarge => 'The data is too large for a backup file';
+
+  @override
   String get backupImportFailure => 'Couldn\'t import the data';
 
   @override

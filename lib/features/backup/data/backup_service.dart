@@ -61,6 +61,11 @@ class BackupService {
   /// into one round-trip.
   static const int _batchThreshold = 64;
 
+  /// Rows per gather page: the export-side tables are unbounded (the prayer
+  /// log grows daily forever), so they are read in bounded pages instead of
+  /// one whole-table select.
+  static const int _gatherChunk = 500;
+
   int get _threshold => _batchThresholdOverride ?? _batchThreshold;
 
   /// Decodes an import through the fail-closed guards.
@@ -97,10 +102,17 @@ class BackupService {
         data: data,
       ),
     );
+    final String json;
     if (Platform.environment['FLUTTER_TEST'] == 'true') {
-      return jsonEncode(payload);
+      json = jsonEncode(payload);
+    } else {
+      json = await Isolate.run(() => jsonEncode(payload));
     }
-    return Isolate.run(() => jsonEncode(payload));
+    // Never hand back a payload the importer would reject; [_gather] has
+    // already refused corpora that provably cannot fit, so this is the
+    // exact check for the borderline band in between.
+    if (exceedsBackupLimit(json)) throw const BackupExportTooLarge();
+    return json;
   }
 
   /// Computes the per-entity merge counts WITHOUT writing anything.
@@ -143,10 +155,20 @@ class BackupService {
   }
 
   Future<BackupData> _gather() async {
-    final bookmarkRows = await _db.select(_db.bookmarks).get();
-    final feelingRows = await _db.select(_db.feelingSavedVerses).get();
+    final counts = await _rowCounts();
+    // Minimum encoded bytes per row (shortest id/date, false booleans,
+    // empty feeling) sit safely below every real encoded row, so breaching
+    // the cap on this estimate proves the document cannot fit and the
+    // gather stops before loading a corpus that must be refused anyway.
+    final minimumBytes =
+        counts.bookmarks * 44 + counts.feelings * 56 + counts.prayerLog * 88;
+    if (minimumBytes > kBackupMaxBytes) {
+      throw const BackupExportTooLarge();
+    }
+    final bookmarkRows = await _allBookmarks();
+    final feelingRows = await _allFeelings();
     final khatmaRow = await _db.select(_db.khatmaProgress).getSingleOrNull();
-    final prayerRows = await _db.select(_db.prayerLog).get();
+    final prayerRows = await _allPrayerDays();
     final lastReadRow = await _readSetting(backupKeyLastReadAyahId);
     final tasbihRow = await _readSetting(backupKeyTasbihState);
     final whitelistRows = await (_db.select(
@@ -189,6 +211,60 @@ class BackupService {
       tasbih: _decodeTasbihValue(tasbihRow?.value),
       settings: _exportedSettings(whitelistRows),
     );
+  }
+
+  Future<({int bookmarks, int feelings, int prayerLog})> _rowCounts() async {
+    Future<int> count(String table) async {
+      final row = await _db
+          .customSelect('SELECT COUNT(*) AS c FROM $table')
+          .getSingle();
+      return row.read<int>('c');
+    }
+
+    return (
+      bookmarks: await count('bookmarks'),
+      feelings: await count('feeling_saved_verses'),
+      prayerLog: await count('prayer_log'),
+    );
+  }
+
+  Future<List<Bookmark>> _allBookmarks() async {
+    final rows = <Bookmark>[];
+    for (var offset = 0; ; offset += _gatherChunk) {
+      final page =
+          await (_db.select(_db.bookmarks)
+                ..orderBy([(t) => OrderingTerm.asc(t.id)])
+                ..limit(_gatherChunk, offset: offset))
+              .get();
+      rows.addAll(page);
+      if (page.length < _gatherChunk) return rows;
+    }
+  }
+
+  Future<List<FeelingSavedVerse>> _allFeelings() async {
+    final rows = <FeelingSavedVerse>[];
+    for (var offset = 0; ; offset += _gatherChunk) {
+      final page =
+          await (_db.select(_db.feelingSavedVerses)
+                ..orderBy([(t) => OrderingTerm.asc(t.id)])
+                ..limit(_gatherChunk, offset: offset))
+              .get();
+      rows.addAll(page);
+      if (page.length < _gatherChunk) return rows;
+    }
+  }
+
+  Future<List<PrayerLogData>> _allPrayerDays() async {
+    final rows = <PrayerLogData>[];
+    for (var offset = 0; ; offset += _gatherChunk) {
+      final page =
+          await (_db.select(_db.prayerLog)
+                ..orderBy([(t) => OrderingTerm.asc(t.day)])
+                ..limit(_gatherChunk, offset: offset))
+              .get();
+      rows.addAll(page);
+      if (page.length < _gatherChunk) return rows;
+    }
   }
 
   /// The whitelisted settings as they may leave the app.

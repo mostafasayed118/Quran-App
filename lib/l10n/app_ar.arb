@@ -637,6 +637,7 @@
   "backupExportSuccess": "تم تصدير البيانات",
   "backupImportSuccess": "تم استيراد البيانات ودمجها",
   "backupExportFailure": "تعذّر تصدير البيانات",
+  "backupExportTooLarge": "حجم البيانات أكبر من الحد المسموح للنسخة الاحتياطية",
   "backupImportFailure": "تعذّر استيراد البيانات",
   "backupInvalidFile": "الملف المختار ليس نسخة احتياطية صالحة",
   "backupUnencryptedWarning": "الملف المصدَّر غير مشفَّر — أي شخص يحصل عليه يمكنه قراءة علاماتك وسجل العبادات وإعداداتك. احفظه في مكان آمن.",

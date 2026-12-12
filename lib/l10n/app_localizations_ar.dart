@@ -1000,6 +1000,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupExportFailure => 'تعذّر تصدير البيانات';
 
   @override
+  String get backupExportTooLarge =>
+      'حجم البيانات أكبر من الحد المسموح للنسخة الاحتياطية';
+
+  @override
   String get backupImportFailure => 'تعذّر استيراد البيانات';
 
   @override

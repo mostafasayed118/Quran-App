@@ -1855,6 +1855,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تصدير البيانات'**
   String get backupExportFailure;
 
+  /// No description provided for @backupExportTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم البيانات أكبر من الحد المسموح للنسخة الاحتياطية'**
+  String get backupExportTooLarge;
+
   /// No description provided for @backupImportFailure.
   ///
   /// In ar, this message translates to:

@@ -631,6 +631,7 @@
   "backupExportSuccess": "Data exported",
   "backupImportSuccess": "Data imported and merged",
   "backupExportFailure": "Couldn't export the data",
+  "backupExportTooLarge": "The data is too large for a backup file",
   "backupImportFailure": "Couldn't import the data",
   "backupInvalidFile": "The selected file isn't a valid backup",
   "backupUnencryptedWarning": "The exported file isn't encrypted — anyone who gets it can read your bookmarks, worship log and settings. Keep it somewhere safe.",
