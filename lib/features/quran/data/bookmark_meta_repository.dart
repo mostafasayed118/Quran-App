@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/settings_store.dart';
+import '../../../core/utils/app_log.dart';
 import 'bookmark_meta.dart';
 
 /// Stores bookmark folders and notes as one JSON object in the settings table.
@@ -63,7 +64,13 @@ class BookmarkMetaRepository implements BookmarkMetaSource {
         if (!meta.isEmpty) result[key] = meta;
       }
       return normalize(result);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'bookmark meta decode failed, defaulting to empty',
+        name: 'quran_yahdi/bookmarks',
+        error: error.runtimeType,
+        stackTrace: stackTrace,
+      );
       return const <int, BookmarkMetaEntry>{};
     }
   }
