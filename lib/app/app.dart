@@ -185,10 +185,18 @@ class _QuranYahdiAppState extends State<QuranYahdiApp>
     } on Object {
       return;
     }
-    if (!mounted || _exactAlarmsPromptDismissed) return;
-    final loc = AppLocalizations.of(context);
+    // This state's context sits ABOVE MaterialApp: it has no localization
+    // or navigator ancestor, so both lookups would throw. The prompt must
+    // anchor on the root navigator's context, which sits below both.
+    final promptContext = AppRouter.rootNavigatorKey.currentContext;
+    if (promptContext == null ||
+        !promptContext.mounted ||
+        _exactAlarmsPromptDismissed) {
+      return;
+    }
+    final loc = AppLocalizations.of(promptContext);
     await showDialog<void>(
-      context: context,
+      context: promptContext,
       builder: (context) => AlertDialog(
         title: Text(loc.exactAlarmsPromptTitle),
         content: Text(loc.exactAlarmsPromptBody),

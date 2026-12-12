@@ -52,9 +52,13 @@ Widget routedAppShell({
   required GoRouter router,
   Locale locale = const Locale('ar'),
   ThemeData? theme,
+  ThemeData? darkTheme,
+  ThemeMode themeMode = ThemeMode.system,
 }) => MaterialApp.router(
   routerConfig: router,
   locale: locale,
+  themeMode: themeMode,
+  darkTheme: darkTheme,
   supportedLocales: const [Locale('ar'), Locale('en')],
   localizationsDelegates: const [
     AppLocalizations.delegate,

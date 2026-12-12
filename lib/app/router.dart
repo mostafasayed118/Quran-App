@@ -175,7 +175,15 @@ abstract final class AppRouter {
     return versionGate.decide(location);
   }
 
+  /// The root navigator key, handed to the [GoRouter] so app-level code
+  /// (the exact-alarm prompt on resume) can reach a context that sits
+  /// INSIDE the navigator and below the localization delegates. The root
+  /// widget's own context is above both and resolves neither.
+  static final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>(debugLabel: 'root');
+
   static final GoRouter router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.home,
     observers: [appRouteObserver],
     refreshListenable: Listenable.merge(<Listenable>[
