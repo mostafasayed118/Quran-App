@@ -24,6 +24,12 @@ class PrayerLogRepository {
 
   final AppDatabase _db;
 
+  /// Tail of the toggle chain: a toggle is a read-modify-write, so two
+  /// overlapping same-slot toggles must run in order or both read the old
+  /// value and write the same flipped value (same pattern as
+  /// AzkarSavedStateRepository).
+  Future<void> _toggleQueue = Future<void>.value();
+
   /// The marked prayers of [day]; an unmarked day returns all-false.
   Future<TrackerDay> dayView(DateTime day) async {
     final key = dateOnly(day);
@@ -37,7 +43,21 @@ class PrayerLogRepository {
   Future<bool> getForDay(DateTime day) async => (await dayView(day)).anyMarked;
 
   /// Marks or unmarks the prayer of [slot] on [day].
-  Future<void> togglePrayer(DateTime day, PrayerSlot slot) async {
+  Future<void> togglePrayer(DateTime day, PrayerSlot slot) {
+    final previous = _toggleQueue;
+    final run = () async {
+      try {
+        await previous;
+      } on Object {
+        // A failed earlier toggle must not block this one.
+      }
+      await _togglePrayerOnce(day, slot);
+    }();
+    _toggleQueue = run;
+    return run;
+  }
+
+  Future<void> _togglePrayerOnce(DateTime day, PrayerSlot slot) async {
     final key = dateOnly(day);
     final current = await dayView(key);
     final flipped = !current.forSlot(slot);

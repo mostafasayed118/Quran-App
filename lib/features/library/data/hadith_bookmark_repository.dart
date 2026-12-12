@@ -17,6 +17,12 @@ class HadithBookmarkRepository implements HadithBookmarkSource {
 
   late final SettingsStore _settings = SettingsStore(_db);
 
+  /// Tail of the save chain: a save is a read-modify-write over ONE JSON
+  /// document, so overlapping saves must run in order or the second one
+  /// drops the first pack's update (same pattern as
+  /// AzkarSavedStateRepository).
+  Future<void> _writeQueue = Future<void>.value();
+
   @override
   Future<Set<int>> load(String packId) async {
     final all = await _readAll();
@@ -24,14 +30,24 @@ class HadithBookmarkRepository implements HadithBookmarkSource {
   }
 
   @override
-  Future<void> save(String packId, Set<int> numbers) async {
-    final all = await _readAll();
-    if (numbers.isEmpty) {
-      all.remove(packId);
-    } else {
-      all[packId] = numbers;
-    }
-    await _writeAll(all);
+  Future<void> save(String packId, Set<int> numbers) {
+    final previous = _writeQueue;
+    final run = () async {
+      try {
+        await previous;
+      } on Object {
+        // A failed earlier write must not block this one.
+      }
+      final all = await _readAll();
+      if (numbers.isEmpty) {
+        all.remove(packId);
+      } else {
+        all[packId] = numbers;
+      }
+      await _writeAll(all);
+    }();
+    _writeQueue = run;
+    return run;
   }
 
   Future<Map<String, Set<int>>> _readAll() async {

@@ -20,21 +20,51 @@ class BookmarkMetaRepository implements BookmarkMetaSource {
 
   late final SettingsStore _settings = SettingsStore(_db);
 
+  /// Tail of the write chain: [save] and [removeEntry] are both
+  /// read-modify-writes over ONE JSON document shared by the meta cubit and
+  /// the unbookmark cleanup, so they must run in order or a later whole-map
+  /// write can resurrect a removed entry (same pattern as
+  /// AzkarSavedStateRepository).
+  Future<void> _writeQueue = Future<void>.value();
+
   @override
   Future<Map<int, BookmarkMetaEntry>> load() async =>
       _decode(await _settings.read(key));
 
   @override
-  Future<void> save(Map<int, BookmarkMetaEntry> entries) {
-    final normalized = normalize(entries);
-    return _settings.write(
-      key,
-      jsonEncode(<String, dynamic>{
-        for (final entry in normalized.entries)
-          '${entry.key}': entry.value.toJson(),
-      }),
-    );
+  Future<void> save(Map<int, BookmarkMetaEntry> entries) =>
+      _enqueue(() => _persist(normalize(entries)));
+
+  /// Drops [ayahId]'s entry inside the write chain, so the read reads the
+  /// result of every earlier queued write.
+  Future<void> removeEntry(int ayahId) => _enqueue(() async {
+    final entries = _decode(await _settings.read(key));
+    if (entries.remove(ayahId) == null) return;
+    await _persist(entries);
+  });
+
+  Future<void> _enqueue(Future<void> Function() action) {
+    final previous = _writeQueue;
+    final run = () async {
+      try {
+        await previous;
+      } on Object {
+        // A failed earlier write must not block this one.
+      }
+      await action();
+    }();
+    _writeQueue = run;
+    return run;
   }
+
+  Future<void> _persist(Map<int, BookmarkMetaEntry> entries) =>
+      _settings.write(
+        key,
+        jsonEncode(<String, dynamic>{
+          for (final entry in entries.entries)
+            '${entry.key}': entry.value.toJson(),
+        }),
+      );
 
   /// Trims every entry and drops entries with no folder and no note.
   static Map<int, BookmarkMetaEntry> normalize(
