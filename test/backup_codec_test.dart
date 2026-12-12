@@ -115,8 +115,8 @@ void main() {
   });
 
   test('rejects an over-cap payload before parsing', () {
-    // A 2 MB+ run of x's is not JSON at all — getting tooLarge (not malformed)
-    // proves the size guard runs before parsing.
+    // A run of x's longer than the cap is not JSON at all: getting tooLarge
+    // (not malformed) proves the size guard runs before parsing.
     final raw = 'x'.padRight(kBackupMaxBytes + 1, 'x');
     expect(
       (decode(raw) as BackupDecodeFailure).reason,

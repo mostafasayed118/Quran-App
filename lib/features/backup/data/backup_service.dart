@@ -84,7 +84,7 @@ class BackupService {
   /// Whether [text] exceeds the import size cap.
   ///
   /// The byte count runs on a worker isolate: an export can reach the cap, and
-  /// encoding 2 MB on the UI isolate stalls the frame before the share sheet
+  /// encoding 16 MB on the UI isolate stalls the frame before the share sheet
   /// opens.
   Future<bool> exceedsLimit(String text) => exceedsBackupLimitAsync(text);
 

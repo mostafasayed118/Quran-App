@@ -98,9 +98,10 @@ const int _maxArgon2idMemoryKiB = 64 * 1024;
 const int _maxArgon2idIterations = 4;
 const int _maxArgon2idParallelism = 4;
 
-/// The largest payload the reader accepts. The plaintext document is capped
-/// at 2 MiB; the envelope adds base64 overhead on top.
-const int _maxPayloadBytes = 4 * 1024 * 1024;
+/// The largest payload the reader accepts: the decoded blob holds the
+/// plaintext (capped at [kBackupMaxBytes]) plus nonce and MAC, so the
+/// limit derives from the same constant with slack for that overhead.
+const int _maxPayloadBytes = kBackupMaxBytes + 1024 * 1024;
 
 final AesGcm _aesGcm = AesGcm.with256bits();
 

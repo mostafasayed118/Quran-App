@@ -9,7 +9,7 @@ export '../domain/backup_models.dart';
 /// File-format constants for the user-controlled backup file (design spec §3).
 const String kBackupAppId = 'quran_yahdi';
 const int kBackupFormat = 1;
-const int kBackupMaxBytes = 2 * 1024 * 1024;
+const int kBackupMaxBytes = 16 * 1024 * 1024;
 
 /// Encodes [document] to the versioned UTF-8 JSON string (spec §3);
 /// settings keys are sorted so identical state encodes identically.
