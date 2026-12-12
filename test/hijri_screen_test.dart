@@ -12,38 +12,23 @@ import 'package:quran_yahdi/l10n/app_localizations.dart';
 import 'support/host.dart';
 
 void main() {
-  testWidgets('grid renders today with a dual label; jump chip highlights', (
-    tester,
-  ) async {
-    final cubit = HijriCubit(service: HijriService());
-    addTearDown(cubit.close);
-    await cubit.start();
-    await tester.pumpWidget(
-      BlocProvider<HijriCubit>.value(
-        value: cubit,
-        child: appShell(home: const HijriScreen()),
-      ),
-    );
-    await tester.pumpAndSettle(
-      const Duration(milliseconds: 100),
-      EnginePhase.sendSemanticsUpdate,
-      const Duration(seconds: 10),
-    );
+  // Worst-case month pinned through the cubit clock seam: Hijri 1448-12
+  // has 30 days starting on a Friday (Saturday-first offset 6), the only
+  // shape that needs six week rows, so the result cannot drift with the
+  // calendar date the suite happens to run on.
+  final worstCaseDay = DateTime(2027, 5, 15);
 
-    expect(find.byTooltip('اليوم'), findsOneWidget);
-    expect(find.textContaining('الشهر'), findsOneWidget);
-    expect(find.textContaining('١٥'), findsAtLeastNWidgets(1));
-  });
-
-  testWidgets('320 dp at textScale 2.0 survives the month grid', (
-    tester,
+  Future<void> pumpScaledGrid(
+    WidgetTester tester,
+    HijriCubit cubit,
+    double width,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
+    // Tall viewport on purpose: at phone height the six-row grid falls
+    // past the ListView cache extent at textScale 2.0 and its cells are
+    // never built, which would let the overflow escape unnoticed.
+    tester.view.physicalSize = Size(width, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-
-    final cubit = HijriCubit(service: HijriService());
-    addTearDown(cubit.close);
     await cubit.start();
     await tester.pumpWidget(
       BlocProvider<HijriCubit>.value(
@@ -72,6 +57,56 @@ void main() {
       EnginePhase.sendSemanticsUpdate,
       const Duration(seconds: 10),
     );
+  }
+
+  testWidgets('grid renders today with a dual label; jump chip highlights', (
+    tester,
+  ) async {
+    final cubit = HijriCubit(service: HijriService());
+    addTearDown(cubit.close);
+    await cubit.start();
+    await tester.pumpWidget(
+      BlocProvider<HijriCubit>.value(
+        value: cubit,
+        child: appShell(home: const HijriScreen()),
+      ),
+    );
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 100),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 10),
+    );
+
+    expect(find.byTooltip('اليوم'), findsOneWidget);
+    expect(find.textContaining('الشهر'), findsOneWidget);
+    expect(find.textContaining('١٥'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('320 dp at textScale 2.0 survives the month grid', (
+    tester,
+  ) async {
+    final cubit = HijriCubit(
+      service: HijriService(),
+      clock: () => worstCaseDay,
+    );
+    addTearDown(cubit.close);
+
+    await pumpScaledGrid(tester, cubit, 320);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byTooltip('اليوم'), findsOneWidget);
+  });
+
+  testWidgets('360 dp at textScale 2.0 survives the month grid', (
+    tester,
+  ) async {
+    final cubit = HijriCubit(
+      service: HijriService(),
+      clock: () => worstCaseDay,
+    );
+    addTearDown(cubit.close);
+
+    await pumpScaledGrid(tester, cubit, 360);
 
     expect(tester.takeException(), isNull);
     expect(find.byTooltip('اليوم'), findsOneWidget);

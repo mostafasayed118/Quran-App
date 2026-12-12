@@ -14,9 +14,11 @@ class HijriCubit extends Cubit<HijriState> {
     required HijriService service,
     HijriOffsetSource? offset,
     String Function()? locale,
+    DateTime Function()? clock,
   }) : _service = service,
        _offset = offset,
        _locale = locale,
+       _clock = clock,
        super(const HijriState.loading());
 
   /// Loads the saved local correction, then shows today.
@@ -28,8 +30,11 @@ class HijriCubit extends Cubit<HijriState> {
   final HijriService _service;
   final HijriOffsetSource? _offset;
   final String Function()? _locale;
+  final DateTime Function()? _clock;
 
   String _language() => _locale?.call() ?? 'ar';
+
+  DateTime _now() => _clock?.call() ?? DateTime.now();
 
   /// Shows the given Hijri month and emits the ready state.
   ///
@@ -41,7 +46,7 @@ class HijriCubit extends Cubit<HijriState> {
       final firstGregorian = _service.toGregorian(hijriYear, hijriMonth, 1);
       // Saturday-first grid: Dart weekday Mon=1..Sun=7.
       final offset = (firstGregorian.weekday + 1) % 7;
-      final todayHijri = _service.fromGregorian(DateTime.now());
+      final todayHijri = _service.fromGregorian(_now());
       final cells = <HijriCell>[
         for (var day = 1; day <= length; day++)
           HijriCell(
@@ -151,7 +156,7 @@ class HijriCubit extends Cubit<HijriState> {
   /// Shows the month that contains today.
   Future<void> jumpToToday() async {
     try {
-      final now = DateTime.now();
+      final now = _now();
       final hijri = _service.fromGregorian(now);
       await show(hijri.hYear, hijri.hMonth);
     } on Object catch (error, stackTrace) {
