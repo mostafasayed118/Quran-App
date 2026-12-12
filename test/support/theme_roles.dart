@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every `ColorScheme` (and two `ThemeData`) role the app reads, as ARGB ints.
 ///

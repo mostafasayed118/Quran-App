@@ -2,10 +2,9 @@
 // existing localized copy, never hardcoded English. The GoRoute objects are
 // taken from the REAL AppRouter configuration, so this exercises the shipped
 // builders rather than a copy of their logic.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/app/router.dart';
 import 'package:quran_yahdi/core/utils/app_routes.dart';
 

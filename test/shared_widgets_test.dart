@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/widgets/ar_badge.dart';
 import 'package:quran_yahdi/core/widgets/download_progress.dart';
 import 'package:quran_yahdi/core/widgets/empty_state.dart';

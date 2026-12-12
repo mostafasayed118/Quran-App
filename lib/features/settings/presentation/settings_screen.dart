@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../../../core/domain/adhan_catalog.dart';
@@ -32,9 +32,9 @@ import 'licenses_screen.dart';
 import 'settings_cubit.dart';
 import 'settings_state.dart';
 
+part 'settings_labels.dart';
 part 'settings_list.dart';
 part 'settings_reminders.dart';
-part 'settings_labels.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({

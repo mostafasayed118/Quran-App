@@ -1,9 +1,8 @@
 // F08 (2026-12-07 audit): two search screens hand-rolled their own TextField
 // instead of the shared SearchField, so the app showed two search looks.
 // The shared field must carry the affordances those screens needed.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/widgets/search_field.dart';
 
 import 'support/host.dart';

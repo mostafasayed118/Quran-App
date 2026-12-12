@@ -20,7 +20,7 @@ jobs:
           # 3.47.7 / Dart 3.13.5 and failed the gate on constructs the local
           # 3.47.5 / Dart 3.13.4 formatter accepts. CI must run the SAME
           # formatter as the dev box, or the gate measures the SDK, not the code.
-          flutter-version: 3.47.5
+          flutter-version: 3.50.3
       - run: flutter pub get
       # `pub get` silently rewrites the lock when the committed one cannot be
       # satisfied by the pinned SDK, and nothing downstream notices: the
@@ -71,7 +71,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.5
+          flutter-version: 3.50.3
       # flutter_local_notifications 23 compiles against SDK 37; install the
       # platform explicitly instead of relying on the runner image.
       - name: Install Android SDK 37
@@ -101,7 +101,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.5
+          flutter-version: 3.50.3
       - run: flutter pub get
       - name: Enable KVM for the emulator
         run: |

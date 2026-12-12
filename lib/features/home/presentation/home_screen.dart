@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/domain/daily_ayah.dart';
@@ -37,8 +37,8 @@ import '../../library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import 'home_cubit.dart';
 import 'home_state.dart';
 
-part 'home_cards.dart';
 part 'home_aux_cards.dart';
+part 'home_cards.dart';
 part 'home_services.dart';
 
 /// The dashboard.

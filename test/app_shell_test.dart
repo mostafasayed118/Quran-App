@@ -1,10 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-
 import 'package:quran_yahdi/app/bootstrap.dart';
 import 'package:quran_yahdi/app/router.dart';
 import 'package:quran_yahdi/core/di/injector.dart';
@@ -61,9 +59,7 @@ void main() {
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
           AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
@@ -112,6 +108,10 @@ void main() {
     await _pumpUntil(
       tester,
       () => find.byType(QiblaScreen).evaluate().isNotEmpty,
+    );
+    await _pumpUntil(
+      tester,
+      () => find.byType(NavigationBar).evaluate().isEmpty,
     );
 
     expect(find.byType(QiblaScreen), findsOneWidget);

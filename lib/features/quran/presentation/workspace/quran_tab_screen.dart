@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/layout/app_breakpoints.dart';
 import '../../../../core/routing/route_cubit_scope.dart';

@@ -57,14 +57,12 @@ class BookmarkMetaRepository implements BookmarkMetaSource {
     return run;
   }
 
-  Future<void> _persist(Map<int, BookmarkMetaEntry> entries) =>
-      _settings.write(
-        key,
-        jsonEncode(<String, dynamic>{
-          for (final entry in entries.entries)
-            '${entry.key}': entry.value.toJson(),
-        }),
-      );
+  Future<void> _persist(Map<int, BookmarkMetaEntry> entries) => _settings.write(
+    key,
+    jsonEncode(<String, dynamic>{
+      for (final entry in entries.entries) '${entry.key}': entry.value.toJson(),
+    }),
+  );
 
   /// Trims every entry and drops entries with no folder and no note.
   static Map<int, BookmarkMetaEntry> normalize(

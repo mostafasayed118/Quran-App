@@ -1,11 +1,9 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-
 import 'package:quran_yahdi/app/bootstrap.dart';
 import 'package:quran_yahdi/app/router.dart';
 import 'package:quran_yahdi/core/db/app_database.dart';
@@ -109,21 +107,21 @@ void main() {
       ]),
     );
 
-    getIt.unregister<SurahSource>();
+    await getIt.unregister<SurahSource>();
     getIt.registerSingleton<SurahSource>(SurahRepository(_testDb));
-    getIt.unregister<AyahRepository>();
+    await getIt.unregister<AyahRepository>();
     getIt.registerSingleton<AyahRepository>(AyahRepository(_testDb));
-    getIt.unregister<AyahLookup>();
+    await getIt.unregister<AyahLookup>();
     getIt.registerSingleton<AyahLookup>(getIt<AyahRepository>());
-    getIt.unregister<JuzIndexSource>();
+    await getIt.unregister<JuzIndexSource>();
     getIt.registerSingleton<JuzIndexSource>(JuzRepository(_testDb));
-    getIt.unregister<PageAnchorSource>();
+    await getIt.unregister<PageAnchorSource>();
     getIt.registerSingleton<PageAnchorSource>(PageAnchorRepository(_testDb));
-    getIt.unregister<LastReadRepository>();
+    await getIt.unregister<LastReadRepository>();
     getIt.registerSingleton<LastReadRepository>(LastReadRepository(_testDb));
-    getIt.unregister<KhatmaRepository>();
+    await getIt.unregister<KhatmaRepository>();
     getIt.registerSingleton<KhatmaRepository>(KhatmaRepository(_testDb));
-    getIt.unregister<ReaderSettingsRepository>();
+    await getIt.unregister<ReaderSettingsRepository>();
     getIt.registerSingleton<ReaderSettingsRepository>(
       ReaderSettingsRepository(_testDb),
     );
@@ -143,9 +141,7 @@ void main() {
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
           AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,

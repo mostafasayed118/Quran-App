@@ -1,9 +1,8 @@
 // F09 (2026-12-07 audit): the four status tones were copied into all twelve
 // prayer palettes. They now come from one source per brightness; this pins
 // that no palette drifts back to its own hex.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/domain/prayer_name.dart';
 import 'package:quran_yahdi/core/theme/prayer_palette.dart';
 

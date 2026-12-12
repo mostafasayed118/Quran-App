@@ -1,10 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-
 import 'package:quran_yahdi/app/bootstrap.dart';
 import 'package:quran_yahdi/app/onboarding_gate.dart';
 import 'package:quran_yahdi/app/router.dart';
@@ -188,7 +187,7 @@ void main() {
       libraryRootResolver: defaultLibraryRootResolver,
     );
     if (getIt.isRegistered<ReminderDiagnostics>()) {
-      getIt.unregister<ReminderDiagnostics>();
+      await getIt.unregister<ReminderDiagnostics>();
     }
     getIt.registerSingleton<ReminderDiagnostics>(const _QuietDiagnostics());
     await getIt<CitySource>().select(_cairo);

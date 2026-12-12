@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -12,8 +12,8 @@ import '../../../../l10n/app_localizations.dart';
 import 'playback_cubit.dart';
 import 'playback_state.dart';
 
-part 'player_sheet_rows.dart';
 part 'player_sheet_menus.dart';
+part 'player_sheet_rows.dart';
 
 /// Whether the player sheet must rebuild for [current].
 ///

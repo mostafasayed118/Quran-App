@@ -42,10 +42,7 @@ void main() {
   test('corrupt hadith positions row loads 0 without throwing', () async {
     final db = newTestDb();
     await SettingsStore(db).write(HadithPositionRepository.key, '{broken');
-    await expectLater(
-      HadithPositionRepository(db).load('pack'),
-      completion(0),
-    );
+    await expectLater(HadithPositionRepository(db).load('pack'), completion(0));
   });
 
   test('corrupt prayer config row falls back to defaults', () async {

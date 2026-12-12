@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../core/domain/prayer_name.dart';
@@ -283,9 +282,7 @@ class _QuranYahdiAppState extends State<QuranYahdiApp>
           supportedLocales: kSupportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: AppSystemUi.overlayStyle(Theme.of(context).brightness),

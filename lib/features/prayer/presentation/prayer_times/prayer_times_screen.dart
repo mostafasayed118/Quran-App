@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/domain/city.dart';
 import '../../../../core/domain/prayer_name.dart';
@@ -27,8 +27,8 @@ import 'forbidden_windows_section.dart';
 import 'prayer_times_cubit.dart';
 import 'prayer_times_state.dart';
 
-part 'prayer_times_list.dart';
 part 'prayer_times_cards.dart';
+part 'prayer_times_list.dart';
 
 class PrayerTimesScreen extends StatelessWidget {
   const PrayerTimesScreen({super.key});

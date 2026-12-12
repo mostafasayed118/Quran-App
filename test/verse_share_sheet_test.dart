@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/features/quran/data/ayah_sharer.dart';
 import 'package:quran_yahdi/features/quran/domain/verse.dart';
 import 'package:quran_yahdi/features/quran/presentation/reader/verse_share_sheet.dart';
