@@ -1,4 +1,4 @@
-# Distribution model — free and ad-free (2026-12-03)
+# Distribution model - free and ad-free (2026-12-03)
 
 > **Status:** owner decision, standing for the current Android release line (`1.0.0+9`)
 > and the `quranyahdi.pages.dev` web companion.
@@ -20,7 +20,7 @@ factual condition that keeps them usable:
 | Asset | Term that depends on it |
 |---|---|
 | `me_quran.ttf` | "Free for non commercial use. Other use, contact …" (`licensing-verification-2026-10-24.md` §1) |
-| Pickthall `eng-mohammedmarmadu` | Tanzil: "for non-commercial purposes only" (§5) |
+| Pickthall `eng-mohammedmarmadu` | Re-sourced 2026-12-13 from Project Gutenberg (public domain: published 1930, translator died 1936); the Tanzil-sourced edition is no longer shipped - see licensing-matrix row 15 (§5 recorded the old basis) |
 | `ara-sirajtafseer` | QuranEnc terms include "Inappropriate advertisements must not be included" (§4) |
 | Recitation audio (mp3quran) | Free-use grant with attribution (§7) |
 
@@ -44,8 +44,8 @@ Any one of these reopens every non-commercial row:
 - a paid app, IAP, subscription, or paid tier;
 - any other commercial monetization of the app or its content.
 
-Before shipping under a trigger, replace the non-commercial assets first (`me_quran` and
-the Tanzil edition), then re-run the licensing matrix.
+Before shipping under a trigger, replace the non-commercial assets first (`me_quran`; the Tanzil
+Pickthall edition was already replaced on 2026-12-13), then re-run the licensing matrix.
 
 ## Enforcement points
 

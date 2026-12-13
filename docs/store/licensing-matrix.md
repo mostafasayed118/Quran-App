@@ -2,83 +2,85 @@
 
 > Rule of this document: **EVIDENCE OR FLAG**. A license is stated only where it can be
 > quoted (bundled file or fetched upstream document, date-pinned). Anything not quotable
-> goes to `## OPEN-FOR-OWNER` at the bottom — never an invented license.
+> goes to the residual-risk signoff (`docs/store/licensing-signoff-2026-12-13.md`) -
+> never an invented license.
 > Two classes matter: **BUNDLED** assets ship inside the store artifact;
 > **DOWNLOAD-PACKS** are fetched on demand from pinned CDNs at runtime (not in the APK).
-> Owner decision needed wherever the table says `FLAG → OPEN-FOR-OWNER <n>`.
 
-Last updated: 2026-12-08 (catalog composition corrected against `assets/data/library_catalog.json`: one tafsir pack (Siraj), one translation pack (Pickthall) and one Arabic hadith pack (Bukhari); the web ships only the licensed translation packs)
+Last updated: 2026-12-13 (zero-ambiguity closeout: font EULA verdicts recorded in row 2,
+QuranEnc terms checked condition by condition in row 4, Pickthall row 15 added after
+re-sourcing from Project Gutenberg, audio terms outcome in row 11; row count is now 15).
+Supersedes the 2026-12-08 composition note (which already corrected the pack inventory
+against `assets/data/library_catalog.json`: one tafsir pack (Siraj), one translation pack
+(Pickthall) and one Arabic hadith pack (Bukhari)).
 
 > **Distribution model (owner decision 2026-12-03):** the app and the web companion ship
-> **free and ad-free**, with no IAP or subscriptions — see
-> `docs/decisions/2026-12-03-distribution-model.md`. This satisfies the non-commercial
-> prong of row 2 and of the shipped Pickthall edition (OPEN-FOR-OWNER 3); it does **not**
-> replace the written redistribution / embedding terms that are still flagged.
+> **free and ad-free**, with no IAP or subscriptions - see
+> `docs/decisions/2026-12-03-distribution-model.md`. This is the factual condition that
+> satisfies the non-commercial prong of row 2 (`me_quran`) and the no-inappropriate-ads
+> prong of row 4; any monetization reopens both rows.
 
-## The matrix
+## Buckets
 
-| # | Asset | Class | Source | License | Verification method | Risk |
+Every shipped asset ends in exactly one bucket:
+
+- **(a)** OFL, CC, or public domain, with license text or PD basis recorded in the row.
+- **(b)** Publisher terms quoted verbatim in the row, every condition checked one by one.
+- **(c)** Removed, or download-only / stream-only from the source (nothing bundled).
+
+Withdrawn packs stay in the table as history, clearly marked. Residual risks are one
+line each in `docs/store/licensing-signoff-2026-12-13.md` (R1 to R5); there are zero
+OPEN-FOR-OWNER rows in this revision.
+
+## Matrix (15 rows)
+
+| # | Asset | Class | Source | License / terms evidence | Verification method + date | Bucket / status |
 |---|---|---|---|---|---|---|
-| 1 | Quran text, Uthmani + Imlaei (114 surahs / 6,236 ayahs) — `assets/db/quran.sqlite` | BUNDLED | Legacy repo bundle, rebuilt in W1a via `tools/build_quran_db.dart` from repo-tracked `assets/json/hafs_smart_v8.json` (campaign ledger W1a) | Classical religious scripture text — public domain by its nature; this document does not assert any digitization copyright claim | Ledger W1a independent sqlite probe (114/6236) | Font licenses are SEPARATE (see 2) — flagged there |
-| 2 | Mushaf typefaces `HafsSmart_08.ttf`, `me_quran.ttf` | BUNDLED | Quran typography publishers (upgrade source not tracked in-repo) | Written terms **are bundled**: `assets/licenses/HafsSmart-EULA.txt` and `assets/licenses/me_quran-terms.txt`, shipped in-app via `licenses_screen.dart`. Whether those terms permit the intended store distribution is still an owner decision (→ OPEN-FOR-OWNER 1). | Both licence files present in `assets/licenses/` and surfaced in the Licences screen; `Cairo-OFL.txt` remains in `assets/fonts/` for row 3 | **FLAG → OPEN-FOR-OWNER 1** (decision on distribution terms, not on file presence) |
-| 3 | Cairo Regular/Bold | BUNDLED | Cairo Project — `assets/fonts/Cairo-OFL.txt:1`: "Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo)" ; `:3`: "licensed under the SIL Open Font License, Version 1.1" | SIL OFL 1.1 — full text bundled as an app asset (required by the license) | OFL file in-repo + UX-FIX 2 ledger (Statics derived from upstream variable font via the OFL-sanctioned `fontTools.varLib.instancer` path) | None |
-| 4 | Translation `ara-sirajtafseer` — المختصر في التفسير | DOWNLOAD-PACK | fawazahmed0/quran-api pinned `@1`; editions entry: `"author": "Siraj Tafseer", "source": "https://quranenc.com"` | quran-api REPO is Unlicense ("This is free and unencumbered software released into the public domain.", LICENSE fetched 2026-10-17); the TEXT's own terms live on quranenc.com — not re-quotable here | editions.json (branch `1`) fetched 2026-10-17 and re-fetched 2026-12-04 (`author: Siraj Tafseer`, `source: https://quranenc.com`, **no version field upstream** → the version we name is our pinned commit `47ca096b…`, shown in-app on the Licenses screen and in `PRIVACY.md`); fixture note `test/fixtures/ATTRIBUTION.md:16` | **FLAG → OPEN-FOR-OWNER 2** (owner confirmation of the quranenc terms; attribution + version + no-modification are now satisfied in-repo) |
-| 5 | Translation `eng-safiurrahmanalm` — Saheeh International | DOWNLOAD-PACK | editions entry: `"author": "Safi Ur Rahman Al Mubarakpuri", "source": "http://tanzil.net"` | Not quotable from the listing (no license field); the translation historically carries publisher usage restrictions | editions.json fetched 2026-10-17 | **WITHDRAWN 2026-10-24** — not in `library_catalog.json` v1.2, kept for history. **FLAG → OPEN-FOR-OWNER 3** (verify publisher terms; PD fallback listed) |
-| 6 | Translation `eng-mustafakhattabg` — The Clear Quran | DOWNLOAD-PACK | editions entry: `"author": "Mustafa Khattab God Edition", "source": ""` (**empty**) | **No license evidence obtainable from the listing**; the edition is widely documented as CC BY-NC-ND 4.0 — attribution required, **no derivatives, NON-COMMERCIAL** — but that claim is not quotable from the upstream listing and is NOT asserted here as verified | editions.json fetched 2026-10-17 (empty `source`) | **WITHDRAWN 2026-10-24** — not in `library_catalog.json` v1.2, kept for history. **FLAG → OPEN-FOR-OWNER 4** (highest-risk row: NC/ND terms would be incompatible with a paid/ads-integrated store distribution; PD fallback listed) |
-| 7 | Hadith packs `ara-bukhari`, `eng-bukhari`, `eng-muslim` | DOWNLOAD-PACK | fawazahmed0/hadith-api pinned `@1` (catalog `library_catalog.json`); References.md (branch `1`, fetched 2026-10-17) cites `https://sunnah.com/` and `http://forhuman.free.fr/hadith/muslim/`; `test/fixtures/ATTRIBUTION.md:20-22`: "Sahih Muslim, English, Abdul Hamid Siddiqui translation — public domain per sunnah.com sources" | hadith-api repo Unlicense (GitHub API: `license=Unlicense`, branch `1`); classical hadith compilations public domain; the eng-muslim translation documented as public domain (fixture-cited) | References.md + GitHub API + ATTRIBUTION.md, all fetched 2026-10-17; editions metadata re-fetched 2026-12-04 confirms `ara-bukhari` = `"author": "Unknown", "source": ""` (no upstream provenance) | `eng-bukhari` + `eng-muslim` **WITHDRAWN 2026-10-24** — not in `library_catalog.json` v1.2 (only `ara-bukhari` remains shipped); kept for history. Bukhari EN translator license not traced per-edition → **FLAG → OPEN-FOR-OWNER 5** (light) |
-| 8 | Tafsir packs `ar-tafsir-muyassar`, `ar-tafsir-al-jalalayn`, `en-tafisr-ibn-kathir` | DOWNLOAD-PACK | spa5k/tafsir_api pinned `@v1.2.2` (catalog URLTemplates, 114 files each); README sources the DATA to quran.com / qul.tarteel.ai via its source table | spa5k/tafsir_api REPO is MIT ("MIT License / Copyright (c) 2023 Spark / Permission is hereby granted, free of charge…" — LICENSE fetched 2026-10-17); the DATA's redistribution terms come from the upstream sources, not the MIT repo | GitHub LICENSE + README fetched 2026-10-17 | **WITHDRAWN 2026-10-24** — no tafsir-kind pack is in `library_catalog.json` v1.2, kept for history. **FLAG → OPEN-FOR-OWNER 6** (MIT covers the API repo; original publishers' policies — e.g. the King Fahd Complex for al-Muyassar — not quotable here) |
-| 9 | Adhkar, duas, ruqyah, 99-names datasets — `assets/data/*.json` | BUNDLED | Classical compilations (Tirmidhi-ordering 99 names per ledger W4) | Classical public-domain religious texts compiled in-repo | `PRIVACY.md` / `PRIVACY.en.md` §"المحتوى ومصادره المفتوحة" / "Content and open-source attributions", the "الأذكار والأدعية والرقية" / "Adhkar, duas, and ruqyah" bullet: "compilations gathered from classical public collections, bundled offline" (wording already owner-ratified in REL-1) | None |
-| 10 | `assets/data/cities.json` (156 cities) | BUNDLED | In-repo authored dataset (W3) | App-owned content | Ledger W3 probe (156/0-bad) | None |
-| 11 | Recitation audio | CDN ONLY — nothing bundled | mp3quran.net free service (endpoint `lib/features/recitation/data/reciter_repository.dart`, `recitersApiEndpoint`) | Rights to recitations belong to the reciters/their owners (`PRIVACY.md` / `PRIVACY.en.md` §"المحتوى ومصادره المفتوحة" / "Content and open-source attributions", the "التلاوات الصوتية" / "Recitations" bullet) | Upstream attribution noted in PRIVACY.md; app streams/downloads only | **FLAG → OPEN-FOR-OWNER 7** (confirm mp3quran terms for listing) |
-| 12 | App icon & branding (`assets/icons/`), code | BUNDLED | In-repo authored (owner) | App-owned | n/a | None |
-| 13 | Surah metadata cache `tools/chapters_cache.json` (quran.com v4) | REPO-ONLY (build tooling input; NOT in APK) | quran.com v4 API, fetched 2026-10-15 (W1a) | Factual metadata (names/counts); used once to build the shipped sqlite | Ledger W1a | None (not distributed in the artifact) |
-| 14 | Display typeface Amiri Regular/Bold | BUNDLED | The Amiri Project — `assets/fonts/Amiri-OFL.txt:1`: "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)" ; `:3`: "licensed under the SIL Open Font License, Version 1.1" | SIL OFL 1.1 — full text bundled as an app asset (required by the license) | OFL file in-repo + surfaced in `licenses_screen.dart`; ledger 2026-12-02 (W1) | None |
+| 1 | Quran text, Uthmani + Imlaei (114 surahs / 6,236 ayahs) - `assets/db/quran.sqlite` | BUNDLED | Legacy repo bundle, rebuilt via `tools/build_quran_db.dart` from repo-tracked `assets/json/hafs_smart_v8.json` (campaign ledger W1a) | Classical religious scripture text - public domain by its nature; this document does not assert any digitization copyright claim | Ledger W1a independent sqlite probe (114/6236); re-counted 2026-12-13 (114 surahs, 6,236 rows) | (a) PD basis recorded. Font licenses are SEPARATE (row 2) |
+| 2 | Mushaf typefaces `HafsSmart_08.ttf`, `me_quran.ttf` | BUNDLED | Quran typography publishers (upgrade source not tracked in-repo) | HafsSmart EULA (`assets/licenses/HafsSmart-EULA.txt`, read in full 2026-12-13): line 7 "Permission is hereby granted, Free of Cost, to any person obtaining a copy of this Font accompanying this license, the rights to Use, Copy, Distribute, subject to the following conditions:"; line 9 "1. The Font Software cannot be Sold, Modified, Altered, Translated, Reverse Engineered, Decompiled, Disassembled, Reproduced or Attempted to discover the Source Code of this Font in no means." me_quran terms (`assets/licenses/me_quran-terms.txt`, read in full 2026-12-13), line 3: "Typeface and data (c) 2005, Meor Ridzuan. Free for non commercial use. Other use, contact meory@yahoo.com" | Both files read verbatim 2026-12-13 and surfaced in the Licenses screen (`licenses_screen.dart` asset tiles). App facts verified 2026-12-13: free/ad-free/no IAP (distribution decision 2026-12-03 lines 11-13; no ads/IAP dependency in `pubspec.yaml` or manifest, grep empty); font files unmodified since import commit `260129ac` (git log --follow, single add commit) and no subsetting tooling in repo | (b) Verdicts 2026-12-13: **HafsSmart PERMITS** free store distribution of the unmodified font in a free app (express Copy/Distribute grant, line 7; no-sale and no-modification conditions both hold). **me_quran PERMITS** non-commercial use (line 3 condition holds while the app stays free/ad-free). Both fonts KEPT, no replacement. Usage/encoding: HafsSmart is the reader face (`QuranFonts.quran`, `AppTheme.hafsAyah`; reader ayah card, mushaf view, home aux card). The text it draws is primarily the standard-Unicode assets `assets/quran/uthmani/<surah>.json` (68 distinct codepoints, 0 PUA, counted 2026-12-13), attached as `Verse.textUnicode` and preferred in `Verse.displayText`. The DB `text_uthmani` column (2,600 distinct codepoints, 2,598 of them PUA HafsSmart glyphs, counted 2026-12-13) is the private-use glyph encoding following `hafs_smart_v8.json` conventions, drawn only as fallback when a Unicode asset is missing. me_quran renders headings and the ayah-number/page-indicator faces (`meQuranHead`, `meQuranTitle`, `ayahNumber`). Conditions monitored: selling the font, modifying it, or any app monetization reopens this row |
+| 3 | Cairo Regular/Bold | BUNDLED | Cairo Project - `assets/fonts/Cairo-OFL.txt:1`: "Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo)" ; `:3`: "licensed under the SIL Open Font License, Version 1.1" | SIL OFL 1.1 - full text bundled as an app asset (required by the license) | OFL file in-repo + UX-FIX 2 ledger (statics derived from upstream variable font via the OFL-sanctioned `fontTools.varLib.instancer` path) | (a) OFL, clean |
+| 4 | Tafsir `ara-sirajtafseer` - At-Tafsir Al-Mukhtasar (Siraj) | DOWNLOAD-PACK | fawazahmed0/quran-api pinned `@47ca096b0976443ba2eab2e45cdf0fb4096a2610`; editions entry (pinned `editions.json` fetched 2026-12-13): `"author": "Siraj Tafseer", "source": "https://quranenc.com"` | QuranEnc terms fetched verbatim 2026-12-13 from the terms modal at https://quranenc.com/en/home : "Terms and Policies - Contents of the translations can be downloaded and re-published, with the following terms and conditions: 1. No modification, addition, or deletion of the content. 2. Clearly referring to the publisher and the source (QuranEnc.com). 3. Mentioning the version number when re-publishing the translation. 4. Keeping the transcript information inside the document. 5. Notifying the source (QuranEnc.com) of any note on the translation. 6. Updating the translation according to the latest version issued from the source (QuranEnc.com). 7. Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran." Checklist 2026-12-13: (1) PASS - pack downloaded verbatim and sha256-verified (`38d5c0dd...`, catalog), displayed as-is (6,236 entries counted in the fetched edition file). (2) PASS - QuranEnc.com and the Siraj title named in-app (`licensesSiraj`, AR+EN arb) and in PRIVACY.md / PRIVACY.en.md. (3) PASS - pinned version `47ca096b...` shown in-app (`licensesSirajVersion`) and in PRIVACY; upstream editions entry carries no version field, so the pin names our version. (4) PASS with note - the upstream min.json carries no info block (top-level `quran` array only, verified 2026-12-13); the information is kept on the app's Licenses surface and PRIVACY, which are the documents the user sees. (5) PASS - no notes have been issued to QuranEnc, so there is nothing to notify; the duty is recorded for any future note. (6) UNVERIFIED currency - pin sync commit dated 2026-09-12 (GitHub API, fetched 2026-12-13); the latest QuranEnc version of this specific text could not be established from the pages fetched 2026-12-13, so this is residual risk R1 in the signoff, not an open row. (7) PASS - no ads SDK or ad permission found (grep of pubspec/manifest empty 2026-12-13); free/ad-free distribution decision 2026-12-03 | (b) Publisher terms quoted, 6 of 7 conditions pass, condition 6 carried as signoff residual R1 with the exact owner recheck |
+| 5 | Translation `eng-safiurrahmanalm` - Saheeh International | DOWNLOAD-PACK | editions entry: `"author": "Safi Ur Rahman Al Mubarakpuri", "source": "http://tanzil.net"` | Not quotable from the listing (no license field); the translation historically carries publisher usage restrictions | editions.json fetched 2026-10-17 | (c) **WITHDRAWN 2026-10-24** - not in `library_catalog.json` v1.2, kept for history |
+| 6 | Translation `eng-mustafakhattabg` - The Clear Quran | DOWNLOAD-PACK | editions entry: `"author": "Mustafa Khattab God Edition", "source": ""` (**empty**) | **No license evidence obtainable from the listing**; the edition is widely documented as CC BY-NC-ND 4.0 - attribution required, **no derivatives, NON-COMMERCIAL** - but that claim is not quotable from the upstream listing and is NOT asserted here as verified | editions.json fetched 2026-10-17 (empty `source`) | (c) **WITHDRAWN 2026-10-24** - not in `library_catalog.json` v1.2, kept for history |
+| 7 | Hadith pack `ara-bukhari` (shipped); `eng-bukhari`, `eng-muslim` (withdrawn) | DOWNLOAD-PACK | fawazahmed0/hadith-api pinned `@df57907be35291c91ad6a6691180e22ca9920784`; editions entry re-fetched 2026-12-13: `ara-bukhari` = `"author": "Unknown", "source": ""`; References cited 2026-10-17 point at sunnah.com | Classical hadith compilation (Sahih al-Bukhari, 9th century CE) - public domain by age; hadith-api repo Unlicense (GitHub API fetched 2026-10-17); eng-muslim translation documented PD in `test/fixtures/ATTRIBUTION.md` (withdrawn anyway). The digital edition's own provenance chain has an unknown link: upstream author/source fields are empty (re-verified 2026-12-13), stated honestly here, not invented | hadith-api `editions.json` fetched 2026-12-13 (author Unknown / source empty); repo license recorded 2026-10-17; fixture note in-repo | (a) PD basis for the classical Arabic text, download-pack only (nothing new bundled); unknown digital-edition link carried as signoff residual R4. `eng-bukhari` + `eng-muslim` **WITHDRAWN 2026-10-24**, history only |
+| 8 | Tafsir packs `ar-tafsir-muyassar`, `ar-tafsir-al-jalalayn`, `en-tafisr-ibn-kathir` | DOWNLOAD-PACK | spa5k/tafsir_api pinned `@v1.2.2` (historical catalog URLTemplates, 114 files each); README sources the DATA to quran.com / qul.tarteel.ai via its source table | spa5k/tafsir_api REPO is MIT ("MIT License / Copyright (c) 2023 Spark / Permission is hereby granted, free of charge..." - LICENSE fetched 2026-10-17); the DATA's redistribution terms come from the upstream sources, not the MIT repo | GitHub LICENSE + README fetched 2026-10-17 | (c) **WITHDRAWN 2026-10-24** - no pack of this set is in `library_catalog.json` v1.2, kept for history |
+| 9 | Adhkar, duas, ruqyah, 99-names datasets - `assets/data/*.json` | BUNDLED | Classical compilations (Tirmidhi-ordering 99 names per ledger W4) | Classical public-domain religious texts compiled in-repo | `PRIVACY.md` / `PRIVACY.en.md` content bullet: "compilations gathered from classical public collections, bundled offline" (wording owner-ratified in REL-1) | (a) PD basis recorded |
+| 10 | `assets/data/cities.json` (156 cities) | BUNDLED | In-repo authored dataset (W3) | App-owned content, no third-party license | Ledger W3 probe (156/0-bad) | (a) App-owned |
+| 11 | Recitation audio | CDN ONLY - nothing bundled | mp3quran.net (endpoint `lib/features/recitation/data/reciter_repository.dart` `recitersApiEndpoint`, https://mp3quran.net/api/v3/reciters?language=ar) | No written terms/license text was found on the pages fetched 2026-12-13: the API page (https://mp3quran.net/eng/api) documents the endpoints and encourages apps - "v4 is the recommended version for every new project, and we suggest moving existing apps to it" and "v3 keeps working at its current address" - but contains no license, attribution, free/commercial or permission clause (keyword sweep 2026-12-13: free/commercial/attribution/license/permission/credit/copyright all 0 hits); the About page (https://mp3quran.net/eng/about) describes listening/downloading without stating reuse terms. Candidate URLs /agreement, /eng/agreement, /terms returned 404 on 2026-12-13. Rights in the recitations themselves belong to the reciters/their owners (PRIVACY.md / PRIVACY.en.md recitations bullet) | Pages fetched 2026-12-13 quoted/swept as above; endpoint pinned in code; app streams/downloads only, host restricted to mp3quran.net / subdomains (`isAllowedAudioHost`) | (c) Stream/download-only from the source, nothing bundled. Absence of written terms plus the hosting dependency (playback needs mp3quran to keep hosting) carried as signoff residual R3 with the exact URLs for the owner recheck |
+| 12 | App icon & branding (`assets/icons/`), code | BUNDLED | In-repo authored (owner) | App-owned | n/a | (a) App-owned |
+| 13 | Surah metadata cache `tools/chapters_cache.json` (quran.com v4) | REPO-ONLY (build tooling input; NOT in APK) | quran.com v4 API, fetched 2026-10-15 (W1a) | Factual metadata (names/counts); used once to build the shipped sqlite | Ledger W1a | (a) Factual metadata, not distributed in the artifact |
+| 14 | Display typeface Amiri Regular/Bold | BUNDLED | The Amiri Project - `assets/fonts/Amiri-OFL.txt:1`: "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)" ; `:3`: "licensed under the SIL Open Font License, Version 1.1" | SIL OFL 1.1 - full text bundled as an app asset (required by the license) | OFL file in-repo + surfaced in `licenses_screen.dart`; ledger 2026-12-02 (W1) | (a) OFL, clean |
+| 15 | Translation `eng-mohammedmarmadu` - Pickthall, *The Meaning of the Glorious Koran* (added 2026-12-13; missing in earlier revisions) | DOWNLOAD-PACK | **Project Gutenberg eBook #16955** ("Three translations of the Koran (Al-Qur'an) side by side"), text file `16955.txt.utf-8` fetched 2026-12-13 from https://www.gutenberg.org/ebooks/16955.txt.utf-8 - Pickthall (`P:`) blocks extracted, re-hosted in-repo at `tools/packs/eng-mohammedmarmadu.min.json` (commit `da12b0db6f936c0780065ee0eee5c15c3cf6b80a`) and served from the same pinned jsDelivr pattern as the other packs. The previous source was the Tanzil-sourced quran-api edition (`"source": "http://tanzil.net"` in the pinned editions.json, re-verified 2026-12-13) and is replaced | Public domain basis, fetched 2026-12-13 (https://en.wikipedia.org/wiki/Marmaduke_Pickthall): translator "19 May 1936" (died), translation listed as "1930 English translation" / "(1930)". Life-plus-70 jurisdictions: PD since 2007 (1936 + 70, effective 1 Jan 2007). United States: published 1930, PD since 1 Jan 2026 (95-year term). PG header (fetched in the same file): "You may copy it, give it away or re-use it under the terms of the Project Gutenberg License"; "It was re-proofed and corrected for Project Gutenberg against paper copies" - PG also states the source file's "origins we don't know", so the PD basis rests on the 1930/1936 dates above, not on PG copy lineage (signoff residual R5) | Extraction 2026-12-13: 6,236 Pickthall blocks parsed (PG file has 2 mistyped verse markers and 2 unmarked verses; sequential parse + per-surah counts verified against the DB, 114 surahs / 6,236 ayahs, zero mismatches). New file 1,045,426 bytes, sha256 `d74f874d428a61e0bf1e1d573e8e0e69acd67d45a9f7f8fc7333972ea977c321` (catalog entry updated in the same session; old catalog sha `0dbb55fa...` reproduced from the fetched old edition before replacement). Diff vs the old Tanzil-sourced pack: 5,995 ayahs differ in exact text (mostly punctuation) and **71 ayahs differ in wording** (normalized comparison): 2:25, 2:163, 2:217, 3:18, 3:53, 3:62, 4:77, 4:87, 5:73, 6:32, 6:46, 6:102, 6:103, 7:158, 8:16, 8:43, 9:31, 9:43, 9:129, 10:90, 11:14, 11:69, 12:22, 13:30, 14:31, 16:2, 18:14, 20:8, 20:14, 20:98, 21:25, 21:87, 22:34, 22:76, 23:111, 23:116, 24:12, 25:28, 27:26, 27:55, 27:62, 27:63, 27:64, 28:70, 28:88, 33:31, 35:3, 37:35, 37:177, 38:55, 39:6, 39:8, 39:16, 39:17, 40:3, 40:62, 40:65, 42:23, 42:47, 44:8, 47:19, 55:56, 55:70, 55:74, 59:2, 59:22, 59:23, 64:13, 73:9, 88:21, 91:14 - edition variance (e.g. PG "no God save Him" vs Tanzil-edited "no Allah save Him"; PG also fixes an old-pack typo at 4:77), reported here, never silently accepted. jsDelivr fetch of the new pinned URL reproduced the same sha256 on 2026-12-13 | (a) PD with dated basis recorded; not-Tanzil-derived by construction (extracted from the PG file fetched 2026-12-13) |
 
 ## Ceiling verification quotes (for quick store review)
 
-- `assets/fonts/Cairo-OFL.txt:3` — "This Font Software is licensed under the SIL Open
+- `assets/fonts/Cairo-OFL.txt:3` - "This Font Software is licensed under the SIL Open
   Font License, Version 1.1." (full OFL text ships with the app asset).
-- fawazahmed0/quran-api `LICENSE` (fetched 2026-10-17) — "This is free and unencumbered
+- `assets/fonts/Amiri-OFL.txt:3` - "licensed under the SIL Open Font License,
+  Version 1.1" (full OFL text ships with the app asset).
+- `assets/licenses/HafsSmart-EULA.txt:7` - "Permission is hereby granted, Free of Cost,
+  ... the rights to Use, Copy, Distribute" (conditions line 9 quoted in row 2).
+- `assets/licenses/me_quran-terms.txt:3` - "Free for non commercial use."
+- QuranEnc terms modal (https://quranenc.com/en/home, fetched 2026-12-13) - condition 1:
+  "No modification, addition, or deletion of the content." (all 7 quoted in row 4).
+- fawazahmed0/quran-api `LICENSE` (fetched 2026-10-17) - "This is free and unencumbered
   software released into the public domain."
-- spa5k/tafsir_api `LICENSE` (fetched 2026-10-17) — "MIT License", "Copyright (c) 2023
+- spa5k/tafsir_api `LICENSE` (fetched 2026-10-17) - "MIT License", "Copyright (c) 2023
   Spark".
-- fawazahmed0/quran-api `References.md` (branch `1`, fetched 2026-10-17) —
+- fawazahmed0/quran-api `References.md` (branch `1`, fetched 2026-10-17) -
   "- https://quranenc.com/en/home#transes" (translation-content provenance).
+- Project Gutenberg #16955 header (fetched 2026-12-13) - "You may copy it, give it away
+  or re-use it under the terms of the Project Gutenberg License included with this
+  eBook".
 
-## OPEN-FOR-OWNER
+## Residual risks (no OPEN-FOR-OWNER rows)
 
-> **Verified 2026-10-24:** primary-source quotes and a per-pack verdict are in
-> `docs/store/licensing-verification-2026-10-24.md`. Six then-shipped packs were
-> RED/UNVERIFIED (`eng-mustafakhattabg`, `eng-bukhari`, `eng-muslim`,
-> `ar-tafsir-muyassar`, `ar-tafsir-al-jalalayn`, `en-tafisr-ibn-kathir`) and were
-> withdrawn on 2026-10-24; the two fonts have embedded terms that must ship with the app. **Decision executed for the app catalog:** the six packs were
-> withdrawn on 2026-10-24 (catalog v1.2 ships 3 packs). The web catalog
-> (`web/src/lib/content-packs.ts`) ships only the two licensed translations; the six are
-> withdrawn there too. The font EULA/terms and the content sources are shipped in-app
-> (Settings → Licenses & sources).
-
-1. **HafsSmart + me_quran font licenses** — bundle a written license/redistribution
-   statement for both TTFs before store submission (the "الخطوط" / "Fonts" bullet of
-   §"المحتوى ومصادره المفتوحة" / "Content and open-source attributions" already promises
-   that the EULA ships with the app). Nothing else in-repo can stand in for it.
-2. **quranenc text terms (ara-sirajtafseer)** — confirm the quranenc.com (مركز تفسير)
-   terms for redistribution inside an app download-pack; attribution is expected.
-3. **Saheeh International (eng-safiurrahmanalm)** — verify the publisher's usage terms.
-   The app catalog switched the shipped translation to `eng-mohammedmarmadu` (Pickthall)
-   on 2026-10-24; it carries the same Tanzil non-commercial clause.
-   If restrictive, suggested freely-licensed alternatives available in the SAME editions
-   listing (source `http://tanzil.net`, public-domain works): `eng-mohammedmarmadu`
-   (Pickthall), `eng-abdullahyusufal` (Abdullah Yusuf Ali).
-4. **The Clear Quran (eng-mustafakhattabg)** — the editions listing carries an EMPTY
-   `source` field; verify the license at the publisher before keeping the pack
-   (the CC BY-NC-ND claim was unverified; the publisher's copyright page requires prior
-   written consent — see the verification doc). Same PD alternatives as 3 apply.
-5. **Bukhari EN translator** — trace the per-edition translator license for
-   `eng-bukhari` (the repo/tooling is Unlicense; per-translation terms untraced).
-6. **Tafsir data provenance** — MIT covers the spa5k repo only; confirm the original
-   publisher policies (e.g. King Fahd Complex for al-Muyassar) for runtime redistribution.
-7. **mp3quran audio** — confirm mp3quran.net's terms for streaming/downloading recitation
-   audio inside a store-listed app; recitation rights remain the reciters'.
-8. **`eng-muslim` translation (Abdul Hamid Siddiqui)** — **WITHDRAWN 2026-10-24**
-   (not in catalog v1.2); upstream metadata has no license/source. Kept here so the
-   pack is not re-added without a licence.
+Zero rows are OPEN-FOR-OWNER in this revision. Five items that could not be closed with
+fetched evidence are carried as explicit residual risks R1-R5 in
+`docs/store/licensing-signoff-2026-12-13.md`, each with an owner acceptance checkbox and
+date line: R1 Siraj condition 6 (version currency), R2 Siraj condition 5 (notify duty
+for any future note), R3 mp3quran written terms absent + hosting dependency, R4 ara-bukhari
+digital-edition provenance unknown link, R5 Pickthall PG copy lineage. Unsigned residual
+risks block store upload (stated in the signoff file). Withdrawn packs (rows 5, 6, 8 and
+the English hadith entries in row 7) stay withdrawn and are kept above as history so they
+are not re-added without a license.
