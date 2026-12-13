@@ -21,11 +21,19 @@ typedef BackupPickBytes = Future<Uint8List?> Function();
 typedef BackupShareJson = Future<void> Function(String json);
 
 /// The real document picker, with the size gate BEFORE the read.
-Future<Uint8List?> pickBackupBytes() async {
-  final file = await FilePicker.pickFile(
-    type: FileType.custom,
-    allowedExtensions: const ['json'],
-  );
+///
+/// [picker] defaults to the platform document picker; tests inject a
+/// scripted one so the size gate can be exercised without a picker UI.
+Future<Uint8List?> pickBackupBytes({
+  Future<PlatformFile?> Function()? picker,
+}) async {
+  Future<PlatformFile?> pick() => picker != null
+      ? picker()
+      : FilePicker.pickFile(
+          type: FileType.custom,
+          allowedExtensions: const ['json'],
+        );
+  final file = await pick();
   if (file == null) return null;
   // Size gate BEFORE the read: reading a multi-GB file first would OOM.
   final length = await _pickedLength(file);
@@ -64,13 +72,26 @@ Future<int?> _pickedLength(PlatformFile file) async {
 }
 
 /// The real share sheet: writes a temporary JSON file, shares it, deletes it.
-Future<void> shareBackupJson(String json) async {
-  final dir = await getTemporaryDirectory();
+///
+/// [directoryResolver] defaults to the platform temporary directory and
+/// [shareFiles] to the platform share sheet; tests inject both so the
+/// write/share/delete lifecycle runs without a device.
+Future<void> shareBackupJson(
+  String json, {
+  Future<Directory> Function()? directoryResolver,
+  Future<void> Function(List<XFile> files)? shareFiles,
+}) async {
+  final dir = await (directoryResolver?.call() ?? getTemporaryDirectory());
   final stamp = DateTime.now().toIso8601String().substring(0, 10);
   final file = File(p.join(dir.path, 'quran_yahdi_backup_$stamp.json'));
   await file.writeAsString(json, flush: true);
   try {
-    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    final files = [XFile(file.path)];
+    if (shareFiles != null) {
+      await shareFiles(files);
+    } else {
+      await SharePlus.instance.share(ShareParams(files: files));
+    }
   } finally {
     try {
       await file.delete();

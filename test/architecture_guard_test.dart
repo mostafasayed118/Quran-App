@@ -45,6 +45,8 @@ const Map<String, String> featureDataFlutterAllowlist = {
 const Map<String, String> appLayerFiles = {
   'lib/app/app.dart': 'root widget: theme, locale and router wiring',
   'lib/app/app_shell.dart': 'the shell that hosts the bottom navigation',
+  'lib/app/boot_actions.dart':
+      'boot side effects behind the first frame (extracted from main.dart)',
   'lib/app/bootstrap.dart': 'startup sequence that runs behind the first frame',
   'lib/app/di/injector.dart': 'composition-root facade and test reset',
   'lib/app/di/injector_app_registrations.dart': 'app-level registrations',
