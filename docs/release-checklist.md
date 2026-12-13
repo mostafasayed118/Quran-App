@@ -11,7 +11,7 @@ Legend: 🖥️ host step · 📱 on-device step · 🔁 repeatable · ⚠️ ow
 - [ ] Version comes from `pubspec.yaml` (`version: NAME+CODE`). `versionCode` strictly exceeds every versionCode ever uploaded to any track, including bundling ASIC channels.
 - [ ] `versionName` bumped by semver intent (patch = fix, minor = feature); never reused.
 - [ ] Release notes written (`docs/store/release-notes-1.0.0.ar.md`/`.en.md` pattern, latest = list of user-visible changes, honest, no marketing).
-- [ ] `.fvmrc` and CI pin Flutter 3.47.5; `AGENTS.md` and CI agree.
+- [ ] `.fvmrc` and CI pin Flutter 3.50.3; `AGENTS.md` and CI agree.
 - [ ] Min SDK 24 / target 36 / compile 36 unchanged or deliberately bumped with the pinning rules in `android/app/build.gradle` (see CONTRIBUTING decisions in `docs/decisions/`).
 - [ ] Version-policy JSON (`https://quranyahdi.pages.dev/version.json`) checked if this release changes compatibility requirements: set `min_supported` ≥ the new floor, `latest` to the new version (see §D).
 - [ ] Changelog references the `docs/campaign-ledger.md` entries that produce this release.

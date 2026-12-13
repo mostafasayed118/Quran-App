@@ -44,7 +44,7 @@ Quran Yahdi is a complete, offline-first Quran companion for Android: the full M
 
 ## التقنيات
 
-Flutter · Dart ·
+Flutter 3.50.3 · Dart 3.14.3 ·
 **flutter_bloc** (إدارة الحالة) · **drift** (قاعدة بيانات محلية: النص، القُرّاء، الحِزم، التتبع) ·
 **go_router** · **just_audio** + **just_audio_background** (تشغيل التلاوات) · **adhan** (حساب المواقيت) ·
 **geolocator** (أقرب مدينة — المعالجة على الجهاز فقط) · **dio** (تنزيلات) ·
@@ -60,7 +60,7 @@ dart run build_runner build --delete-conflicting-outputs
 dart run tools/build_quran_db.dart   # يعيد بناء assets/db/quran.sqlite من المصدر (حتمي)
 
 flutter analyze        # بوابة الحملة: 0 مشكلات
-flutter test           # البوابة الكاملة: 2091 اختبار (مقاس على 4dc4ca10، 2026-12-07)
+flutter test           # البوابة الكاملة: 2544 اختبار (مقاس في Master Prompt 11 عند 3920eaf5؛ التغطية 85.04%؛ Flutter 3.50.3 / Dart 3.14.3)
 
 flutter build apk --debug          # للتثبيت السريع على جهاز
 tools\build_release.ps1 -Target appbundle  # مخرجات المتجر: مفتاح سياسة التحديث + حارس التوقيع
