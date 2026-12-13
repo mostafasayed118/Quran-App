@@ -43,12 +43,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # flutter-action's Windows setup downloads the SDK zip and then runs
-      # `unzip` from bash, but the runner image no longer puts Git's usr/bin
-      # (which ships unzip.exe) on PATH. Add it explicitly so the setup can
-      # unpack the SDK; the job itself still runs on Windows by design.
-      - name: Put Git usr/bin on PATH for flutter-action setup
+      # `unzip` from bash, but the runner image's Git usr/bin ships no
+      # unzip.exe and nothing on PATH provides it (setup.sh line 54 dies
+      # with exit 127). Install unzip with chocolatey and put its bin dir
+      # on PATH for the following steps; the job still runs on Windows.
+      - name: Install unzip for flutter-action setup
         shell: pwsh
-        run: echo "$env:ProgramFiles\Git\usr\bin" >> $env:GITHUB_PATH
+        run: |
+          choco install unzip -y --no-progress
+          echo "C:\ProgramData\chocolatey\bin" >> $env:GITHUB_PATH
+          echo "$env:ProgramFiles\Git\usr\bin" >> $env:GITHUB_PATH
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
