@@ -7,7 +7,7 @@
 > **DOWNLOAD-PACKS** are fetched on demand from pinned CDNs at runtime (not in the APK).
 > Owner decision needed wherever the table says `FLAG → OPEN-FOR-OWNER <n>`.
 
-Last updated: 2026-12-04 (editions metadata re-fetched live for the two AMBER provenance rows; in-app Siraj attribution now names the pinned version; the shipped catalog is the 3-pack shape: two translation packs + one Arabic hadith pack; the web ships only the two licensed translation packs, not the hadith pack)
+Last updated: 2026-12-08 (catalog composition corrected against `assets/data/library_catalog.json`: one tafsir pack (Siraj), one translation pack (Pickthall) and one Arabic hadith pack (Bukhari); the web ships only the licensed translation packs)
 
 > **Distribution model (owner decision 2026-12-03):** the app and the web companion ship
 > **free and ad-free**, with no IAP or subscriptions — see
