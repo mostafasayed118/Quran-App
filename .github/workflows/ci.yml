@@ -115,3 +115,55 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: flutter test integration_test/*_test.dart
+
+  # Standalone quran_mcp tool gates (tools/quran_mcp, PR #85). Path-filtered
+  # at the step level so app-only changes do not pay for it, while
+  # tools/quran_mcp changes and any change to this workflow always trigger
+  # it. Same pinned toolchain as analyze-test; the tool has its own pubspec,
+  # analysis_options.yaml and lockfile inside tools/quran_mcp.
+  quran-mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Detect quran_mcp-relevant changes
+        id: paths
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then base="${{ github.event.before }}"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$base...${{ github.sha }}")
+          echo "$changed"
+          if echo "$changed" | grep -Eq '^(tools/quran_mcp/|\.github/workflows/ci\.yml$)'; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        if: steps.paths.outputs.relevant == 'true'
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+      - name: pub get (tools/quran_mcp)
+        if: steps.paths.outputs.relevant == 'true'
+        working-directory: tools/quran_mcp
+        run: dart pub get
+      - name: pubspec.lock is reproducible on the pinned SDK
+        if: steps.paths.outputs.relevant == 'true'
+        run: git diff --exit-code -- tools/quran_mcp/pubspec.lock
+      - name: Analyze (tools/quran_mcp)
+        if: steps.paths.outputs.relevant == 'true'
+        working-directory: tools/quran_mcp
+        run: dart analyze
+      - name: Check formatting (tools/quran_mcp)
+        if: steps.paths.outputs.relevant == 'true'
+        working-directory: tools/quran_mcp
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Test (tools/quran_mcp)
+        if: steps.paths.outputs.relevant == 'true'
+        working-directory: tools/quran_mcp
+        run: dart test
