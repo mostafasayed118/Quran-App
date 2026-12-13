@@ -114,8 +114,9 @@ Future<void> openReminderLaunchTarget({
 }) async {
   final go = navigate ?? _navigateAfterFrame;
   try {
-    final payload = await (launchPayload?.call() ??
-        getIt<NotificationsBinding>().launchPayload());
+    final payload =
+        await (launchPayload?.call() ??
+            getIt<NotificationsBinding>().launchPayload());
     final route = reminderRouteFor(payload);
     if (route == null) return;
     go(route);
@@ -137,8 +138,9 @@ Future<void> playAdhanLaunchTarget({
   Future<void> Function(String trackId)? playAdhan,
 }) async {
   try {
-    final trackId = await (launchAdhanActionId?.call() ??
-        getIt<NotificationsBinding>().launchAdhanActionId());
+    final trackId =
+        await (launchAdhanActionId?.call() ??
+            getIt<NotificationsBinding>().launchAdhanActionId());
     if (trackId == null) return;
     if (playAdhan != null) {
       await playAdhan(trackId);
@@ -163,8 +165,9 @@ Future<void> requestBootNotificationGrace({
   Future<void> Function(bool azkarEnabled)? requestPermission,
 }) async {
   try {
-    final enabled = await (azkarEnabled?.call() ??
-        getIt<ReminderSettings>().azkarEnabled());
+    final enabled =
+        await (azkarEnabled?.call() ??
+            getIt<ReminderSettings>().azkarEnabled());
     if (requestPermission != null) {
       await requestPermission(enabled);
     } else {

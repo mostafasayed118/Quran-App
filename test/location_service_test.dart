@@ -42,7 +42,9 @@ class FakeGeolocatorPlatform extends GeolocatorPlatform {
   }
 
   @override
-  Future<Position> getCurrentPosition({LocationSettings? locationSettings}) async {
+  Future<Position> getCurrentPosition({
+    LocationSettings? locationSettings,
+  }) async {
     positionCalls++;
     lastSettings = locationSettings;
     return _position;
@@ -70,12 +72,15 @@ void main() {
   });
 
   group('resolveFromDevice permission ladder', () {
-    test('location service off returns null without asking permission', () async {
-      platform.serviceEnabled = false;
+    test(
+      'location service off returns null without asking permission',
+      () async {
+        platform.serviceEnabled = false;
 
-      expect(await LocationService.resolveFromDevice(), isNull);
-      expect(platform.positionCalls, 0);
-    });
+        expect(await LocationService.resolveFromDevice(), isNull);
+        expect(platform.positionCalls, 0);
+      },
+    );
 
     test('already granted returns the device coordinates', () async {
       final result = await LocationService.resolveFromDevice();

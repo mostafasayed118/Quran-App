@@ -38,7 +38,10 @@ class _FakePrayer implements PrayerTimesPort {
   PrayerChoice Function(DateTime when)? nextFor;
 
   List<PrayerChoice> _day(DateTime day) => [
-    PrayerChoice(PrayerName.fajr, DateTime.utc(day.year, day.month, day.day, 3)),
+    PrayerChoice(
+      PrayerName.fajr,
+      DateTime.utc(day.year, day.month, day.day, 3),
+    ),
     PrayerChoice(
       PrayerName.sunrise,
       DateTime.utc(day.year, day.month, day.day, 4, 30),
@@ -47,7 +50,10 @@ class _FakePrayer implements PrayerTimesPort {
       PrayerName.dhuhr,
       DateTime.utc(day.year, day.month, day.day, 11),
     ),
-    PrayerChoice(PrayerName.asr, DateTime.utc(day.year, day.month, day.day, 14)),
+    PrayerChoice(
+      PrayerName.asr,
+      DateTime.utc(day.year, day.month, day.day, 14),
+    ),
     PrayerChoice(
       PrayerName.maghrib,
       DateTime.utc(day.year, day.month, day.day, 17),
@@ -96,8 +102,10 @@ void main() {
     var now = DateTime.utc(2026, 6, 1, 9);
     final city = _FakeCity();
     final prayer = _FakePrayer()
-      ..nextFor = (when) =>
-          PrayerChoice(PrayerName.dhuhr, DateTime.utc(when.year, when.month, when.day, 11));
+      ..nextFor = (when) => PrayerChoice(
+        PrayerName.dhuhr,
+        DateTime.utc(when.year, when.month, when.day, 11),
+      );
     final cubit = PrayerTimesCubit(
       prayer: prayer,
       city: city,
@@ -143,10 +151,7 @@ void main() {
       await pumpEventQueue();
       ready = cubit.state as PrayerTimesReady;
       expect(ready.nextTomorrowRemaining, isNotNull);
-      expect(
-        ready.nextTomorrowRemaining!.inMinutes,
-        before!.inMinutes - 2,
-      );
+      expect(ready.nextTomorrowRemaining!.inMinutes, before!.inMinutes - 2);
 
       final readsBefore = city.reads;
       now = DateTime.utc(2026, 6, 2, 3, 1);

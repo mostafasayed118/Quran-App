@@ -74,7 +74,9 @@ void main() {
     );
   }
 
-  testWidgets('the tune action opens the prayer settings route', (tester) async {
+  testWidgets('the tune action opens the prayer settings route', (
+    tester,
+  ) async {
     await repo.select(cairoCity);
     final cubit = await startedCubit();
     await pumpRouted(tester, cubit);
@@ -114,7 +116,9 @@ void main() {
     expect(find.text('فجر'), findsOneWidget);
   });
 
-  testWidgets('the error pane retry reloads into the ready times', (tester) async {
+  testWidgets('the error pane retry reloads into the ready times', (
+    tester,
+  ) async {
     await repo.select(cairoCity);
     fake.throwOnNext = true;
     final cubit = await startedCubit();

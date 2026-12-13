@@ -17,54 +17,60 @@ class _StubUthmani implements UthmaniTextSource {
 }
 
 void main() {
-  test('load names the missing ayah instead of returning a blank view', () async {
-    final db = newTestDb();
-    final repo = FeelingsRepository(db, _StubUthmani(), AyahRepository(db));
+  test(
+    'load names the missing ayah instead of returning a blank view',
+    () async {
+      final db = newTestDb();
+      final repo = FeelingsRepository(db, _StubUthmani(), AyahRepository(db));
 
-    await expectLater(
-      repo.load(
-        FeelingKey.qalaq,
-        const FeelingVerse(surah: 13, ayah: 28, excerpt: 'x'),
-      ),
-      throwsA(
-        isA<StateError>().having(
-          (e) => e.message,
-          'message',
-          contains('13:28'),
+      await expectLater(
+        repo.load(
+          FeelingKey.qalaq,
+          const FeelingVerse(surah: 13, ayah: 28, excerpt: 'x'),
         ),
-      ),
-    );
-  });
-
-  test('watchSaved maps rows newest first, unknown feeling falls back', () async {
-    final db = newTestDb();
-    await db
-        .into(db.feelingSavedVerses)
-        .insert(
-          FeelingSavedVersesCompanion.insert(
-            id: const Value(1),
-            ayahId: 10,
-            feeling: 'huzn',
-            createdAt: Value(DateTime(2026, 1, 1)),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('13:28'),
           ),
-        );
-    await db
-        .into(db.feelingSavedVerses)
-        .insert(
-          FeelingSavedVersesCompanion.insert(
-            id: const Value(2),
-            ayahId: 20,
-            feeling: 'not-a-feeling',
-            createdAt: Value(DateTime(2026, 1, 2)),
-          ),
-        );
-    final repo = FeelingsRepository(db, _StubUthmani(), AyahRepository(db));
+        ),
+      );
+    },
+  );
 
-    final saved = await repo.watchSaved().first;
+  test(
+    'watchSaved maps rows newest first, unknown feeling falls back',
+    () async {
+      final db = newTestDb();
+      await db
+          .into(db.feelingSavedVerses)
+          .insert(
+            FeelingSavedVersesCompanion.insert(
+              id: const Value(1),
+              ayahId: 10,
+              feeling: 'huzn',
+              createdAt: Value(DateTime(2026, 1, 1)),
+            ),
+          );
+      await db
+          .into(db.feelingSavedVerses)
+          .insert(
+            FeelingSavedVersesCompanion.insert(
+              id: const Value(2),
+              ayahId: 20,
+              feeling: 'not-a-feeling',
+              createdAt: Value(DateTime(2026, 1, 2)),
+            ),
+          );
+      final repo = FeelingsRepository(db, _StubUthmani(), AyahRepository(db));
 
-    expect(saved.map((v) => v.id), [2, 1]);
-    expect(saved.first.feeling, FeelingKey.qalaq);
-    expect(saved.last.feeling, FeelingKey.huzn);
-    expect(saved.first.ayahId, 20);
-  });
+      final saved = await repo.watchSaved().first;
+
+      expect(saved.map((v) => v.id), [2, 1]);
+      expect(saved.first.feeling, FeelingKey.qalaq);
+      expect(saved.last.feeling, FeelingKey.huzn);
+      expect(saved.first.ayahId, 20);
+    },
+  );
 }

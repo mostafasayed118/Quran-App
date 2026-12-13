@@ -52,16 +52,19 @@ void main() {
     expect(calls.single.method, 'requestReview');
   });
 
-  test('on a non-Android host the listing reports false, never throws', () async {
-    // The platform interface only reaches the method channel on Android
-    // (iOS/macOS pass the store id; Windows needs a Microsoft store id this
-    // app does not configure; anything else is unsupported). The gateway
-    // contract is the fail-open false either way, so the button can toast.
-    final listing = InAppReviewStoreListing();
+  test(
+    'on a non-Android host the listing reports false, never throws',
+    () async {
+      // The platform interface only reaches the method channel on Android
+      // (iOS/macOS pass the store id; Windows needs a Microsoft store id this
+      // app does not configure; anything else is unsupported). The gateway
+      // contract is the fail-open false either way, so the button can toast.
+      final listing = InAppReviewStoreListing();
 
-    expect(await listing.open(), isFalse);
-    expect(calls, isEmpty);
-  });
+      expect(await listing.open(), isFalse);
+      expect(calls, isEmpty);
+    },
+  );
 
   test('a store listing failure reports false instead of throwing', () async {
     failPlatform = true;
@@ -70,11 +73,14 @@ void main() {
     expect(await listing.open(), isFalse);
   });
 
-  test('a scheduling failure is swallowed, never thrown to onboarding', () async {
-    final db = newTestDb();
-    await db.customStatement('DROP TABLE settings_table');
-    final service = ReviewService(db: db, gateway: InAppReviewGateway());
+  test(
+    'a scheduling failure is swallowed, never thrown to onboarding',
+    () async {
+      final db = newTestDb();
+      await db.customStatement('DROP TABLE settings_table');
+      final service = ReviewService(db: db, gateway: InAppReviewGateway());
 
-    await service.maybeRequestAfterOnboarding();
-  });
+      await service.maybeRequestAfterOnboarding();
+    },
+  );
 }

@@ -30,8 +30,7 @@ class _Calendar implements RamadanCalendar {
       (year: 1448, month: 6, day: 16);
 
   @override
-  DateTime gregorianDate(int year, int month, int day) =>
-      DateTime(2026, 11, 5);
+  DateTime gregorianDate(int year, int month, int day) => DateTime(2026, 11, 5);
 
   @override
   int daysInMonth(int year, int month) => 29;
@@ -115,9 +114,7 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(
-      routedAppShell(router: router, locale: locale),
-    );
+    await tester.pumpWidget(routedAppShell(router: router, locale: locale));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
       EnginePhase.sendSemanticsUpdate,
@@ -140,9 +137,7 @@ void main() {
     expect(text, contains(_approvedAyah.text));
   });
 
-  testWidgets('a refused share sheet is swallowed by the card', (
-    tester,
-  ) async {
+  testWidgets('a refused share sheet is swallowed by the card', (tester) async {
     failPlatform = true;
     await pumpHome(tester);
 
@@ -154,9 +149,7 @@ void main() {
     expect(find.byKey(const Key('home-daily-ayah')), findsOneWidget);
   });
 
-  testWidgets('in English the card names the surah in English', (
-    tester,
-  ) async {
+  testWidgets('in English the card names the surah in English', (tester) async {
     await pumpHome(tester, locale: const Locale('en'));
 
     expect(find.textContaining('Al-Baqarah'), findsWidgets);

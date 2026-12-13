@@ -75,9 +75,7 @@ void main() {
       final player = _FakeAdhanPlayer();
       getIt.registerSingleton<AdhanPlayer>(player);
 
-      await playAdhanLaunchTarget(
-        launchAdhanActionId: () async => 'track-1',
-      );
+      await playAdhanLaunchTarget(launchAdhanActionId: () async => 'track-1');
 
       expect(player.played, <String>['track-1']);
     });
@@ -186,24 +184,27 @@ void main() {
       expect(gate.verdict, VersionVerdict.updateRecommended);
     });
 
-    test('falls back to the bare version when the build suffix is odd', () async {
-      final gate = VersionGate();
-      PackageInfo.setMockInitialValues(
-        appName: 'Quran Yahdi',
-        packageName: 'com.example.quran_yahdi',
-        version: '1.0.0',
-        buildNumber: '',
-        buildSignature: 'test',
-      );
+    test(
+      'falls back to the bare version when the build suffix is odd',
+      () async {
+        final gate = VersionGate();
+        PackageInfo.setMockInitialValues(
+          appName: 'Quran Yahdi',
+          packageName: 'com.example.quran_yahdi',
+          version: '1.0.0',
+          buildNumber: '',
+          buildSignature: 'test',
+        );
 
-      await attachVersionGate(
-        gate: gate,
-        source: _StaticSource(_recommendedPolicy),
-        ackStore: _MemoryAckStore(),
-        pushUpdate: () async {},
-      );
+        await attachVersionGate(
+          gate: gate,
+          source: _StaticSource(_recommendedPolicy),
+          ackStore: _MemoryAckStore(),
+          pushUpdate: () async {},
+        );
 
-      expect(gate.verdict, VersionVerdict.updateRecommended);
-    });
+        expect(gate.verdict, VersionVerdict.updateRecommended);
+      },
+    );
   });
 }

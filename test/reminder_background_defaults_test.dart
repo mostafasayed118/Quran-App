@@ -73,18 +73,21 @@ void main() {
 
   tearDown(() => getIt.reset());
 
-  test('an unknown background task is answered without running refresh', () async {
-    var runs = 0;
+  test(
+    'an unknown background task is answered without running refresh',
+    () async {
+      var runs = 0;
 
-    expect(
-      await handleReminderBackgroundTask(
-        'some_other_task',
-        refresh: () async => runs++,
-      ),
-      isTrue,
-    );
-    expect(runs, 0);
-  });
+      expect(
+        await handleReminderBackgroundTask(
+          'some_other_task',
+          refresh: () async => runs++,
+        ),
+        isTrue,
+      );
+      expect(runs, 0);
+    },
+  );
 
   test('the reminder task runs the refresh body', () async {
     var runs = 0;
@@ -109,11 +112,14 @@ void main() {
     );
   });
 
-  test('a city read failure leaves the widget untouched, never throws', () async {
-    await updateHomeWidgetFromState();
+  test(
+    'a city read failure leaves the widget untouched, never throws',
+    () async {
+      await updateHomeWidgetFromState();
 
-    expect(updater.calls, 0);
-  });
+      expect(updater.calls, 0);
+    },
+  );
 
   test('the stamp lands in the app support directory when available', () async {
     final file = File('${tmp.path}/reminder_refresh_stamp.txt');

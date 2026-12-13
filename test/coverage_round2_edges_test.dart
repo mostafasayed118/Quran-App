@@ -118,29 +118,31 @@ void main() {
       await expectLater(repo.nearestTo(30, 31), throwsStateError);
     });
 
-    test('selectedCity resolves an id-only stored city from the catalog',
-        () async {
-      final db = newTestDb();
-      await SettingsStore(db).write(selectedCityKey, '{"id":"cairo"}');
-      final repo = CityRepository(
-        db: db,
-        loader: () async => [
-          <String, dynamic>{
-            'id': 'cairo',
-            'nameAr': 'القاهرة',
-            'nameEn': 'Cairo',
-            'lat': 30.0444,
-            'lng': 31.2357,
-          },
-        ],
-      );
+    test(
+      'selectedCity resolves an id-only stored city from the catalog',
+      () async {
+        final db = newTestDb();
+        await SettingsStore(db).write(selectedCityKey, '{"id":"cairo"}');
+        final repo = CityRepository(
+          db: db,
+          loader: () async => [
+            <String, dynamic>{
+              'id': 'cairo',
+              'nameAr': 'القاهرة',
+              'nameEn': 'Cairo',
+              'lat': 30.0444,
+              'lng': 31.2357,
+            },
+          ],
+        );
 
-      final city = await repo.selectedCity();
+        final city = await repo.selectedCity();
 
-      expect(city, isNotNull);
-      expect(city!.id, 'cairo');
-      expect(city.lat, closeTo(30.0444, 0.0001));
-    });
+        expect(city, isNotNull);
+        expect(city!.id, 'cairo');
+        expect(city.lat, closeTo(30.0444, 0.0001));
+      },
+    );
 
     test('selectedCity returns null for an empty stored id', () async {
       final db = newTestDb();

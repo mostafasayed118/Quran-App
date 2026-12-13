@@ -43,19 +43,18 @@ ReciterRow _row({required String id, required String name}) => ReciterRow(
   surahTotal: 114,
 );
 
-Future<void> _seedReciter(AppDatabase db, String id, String name) =>
-    db
-        .into(db.reciters)
-        .insert(
-          RecitersCompanion.insert(
-            id: id,
-            reciterName: name,
-            moshafName: 'مرتل',
-            server: 'https://server.example/mp3',
-            surahList: '1',
-            surahTotal: 114,
-          ),
-        );
+Future<void> _seedReciter(AppDatabase db, String id, String name) => db
+    .into(db.reciters)
+    .insert(
+      RecitersCompanion.insert(
+        id: id,
+        reciterName: name,
+        moshafName: 'مرتل',
+        server: 'https://server.example/mp3',
+        surahList: '1',
+        surahTotal: 114,
+      ),
+    );
 
 void main() {
   group('sortReciters tie-breaks', () {
@@ -82,12 +81,18 @@ void main() {
   });
 
   group('refreshFromApi malformed shells', () {
-    test('an empty body is rejected as malformed JSON, stores nothing', () async {
-      final db = newTestDb();
-      final repo = _repo(db, _BodyAdapter(''));
-      await expectLater(repo.refreshFromApi(), throwsA(isA<FormatException>()));
-      expect(await db.select(db.reciters).get(), isEmpty);
-    });
+    test(
+      'an empty body is rejected as malformed JSON, stores nothing',
+      () async {
+        final db = newTestDb();
+        final repo = _repo(db, _BodyAdapter(''));
+        await expectLater(
+          repo.refreshFromApi(),
+          throwsA(isA<FormatException>()),
+        );
+        expect(await db.select(db.reciters).get(), isEmpty);
+      },
+    );
 
     test('a non-object payload is rejected', () async {
       final db = newTestDb();
@@ -98,10 +103,7 @@ void main() {
 
     test('a payload without the reciters list is rejected', () async {
       final db = newTestDb();
-      final repo = _repo(
-        db,
-        _BodyAdapter(jsonEncode({'other': <Object?>[]})),
-      );
+      final repo = _repo(db, _BodyAdapter(jsonEncode({'other': <Object?>[]})));
       await expectLater(repo.refreshFromApi(), throwsA(isA<StateError>()));
       expect(await db.select(db.reciters).get(), isEmpty);
     });
@@ -167,38 +169,41 @@ void main() {
   });
 
   group('ayahTeasersFor', () {
-    test('returns the opening ayah text per surah, empty stays empty', () async {
-      final db = newTestDb();
-      await db
-          .into(db.ayahs)
-          .insert(
-            AyahsCompanion.insert(
-              id: const Value(1),
-              surahId: 2,
-              numberInSurah: 1,
-              juz: 1,
-              page: 2,
-              textUthmani: 'الم',
-              textImlaei: 'الم plain',
-            ),
-          );
-      await db
-          .into(db.ayahs)
-          .insert(
-            AyahsCompanion.insert(
-              id: const Value(2),
-              surahId: 2,
-              numberInSurah: 2,
-              juz: 1,
-              page: 2,
-              textUthmani: 'ذلك',
-              textImlaei: 'ذلك plain',
-            ),
-          );
-      final repo = ReciterRepository(db);
+    test(
+      'returns the opening ayah text per surah, empty stays empty',
+      () async {
+        final db = newTestDb();
+        await db
+            .into(db.ayahs)
+            .insert(
+              AyahsCompanion.insert(
+                id: const Value(1),
+                surahId: 2,
+                numberInSurah: 1,
+                juz: 1,
+                page: 2,
+                textUthmani: 'الم',
+                textImlaei: 'الم plain',
+              ),
+            );
+        await db
+            .into(db.ayahs)
+            .insert(
+              AyahsCompanion.insert(
+                id: const Value(2),
+                surahId: 2,
+                numberInSurah: 2,
+                juz: 1,
+                page: 2,
+                textUthmani: 'ذلك',
+                textImlaei: 'ذلك plain',
+              ),
+            );
+        final repo = ReciterRepository(db);
 
-      expect(await repo.ayahTeasersFor(const []), isEmpty);
-      expect(await repo.ayahTeasersFor([2, 9]), {2: 'الم plain'});
-    });
+        expect(await repo.ayahTeasersFor(const []), isEmpty);
+        expect(await repo.ayahTeasersFor([2, 9]), {2: 'الم plain'});
+      },
+    );
   });
 }

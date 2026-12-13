@@ -181,17 +181,14 @@ void main() {
     expect(ready(cubit).wirdTimeHm, '20:00');
   });
 
-  test(
-    'a permission failure commits the toggle and reports denied',
-    () async {
-      scheduler.permissionError = StateError('no plugin');
-      final cubit = await build();
+  test('a permission failure commits the toggle and reports denied', () async {
+    scheduler.permissionError = StateError('no plugin');
+    final cubit = await build();
 
-      await cubit.setAzkarEnabled(true);
-      expect(ready(cubit).azkarEnabled, isTrue);
-      expect(ready(cubit).azkarPermissionDenied, isTrue);
-    },
-  );
+    await cubit.setAzkarEnabled(true);
+    expect(ready(cubit).azkarEnabled, isTrue);
+    expect(ready(cubit).azkarPermissionDenied, isTrue);
+  });
 
   test('an exact-alarm failure never hides the committed toggle', () async {
     scheduler.exactError = StateError('no plugin');

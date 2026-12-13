@@ -166,28 +166,34 @@ void main() {
           const Duration(seconds: 2),
         ]),
       ).toList();
-      expect(seen, <Duration?>[const Duration(seconds: 1), const Duration(seconds: 2)]);
+      expect(seen, <Duration?>[
+        const Duration(seconds: 1),
+        const Duration(seconds: 2),
+      ]);
     });
 
-    test('completionStream and adhanCompleted fire only on completed', () async {
-      final player = FakeAudioPlayer();
-      final service = JustAudioPlaybackService(player);
-      var completions = 0;
-      var adhanCompletions = 0;
-      final sub1 = service.completionStream().listen((_) => completions++);
-      final sub2 = service.adhanCompleted.listen((_) => adhanCompletions++);
-      addTearDown(sub1.cancel);
-      addTearDown(sub2.cancel);
+    test(
+      'completionStream and adhanCompleted fire only on completed',
+      () async {
+        final player = FakeAudioPlayer();
+        final service = JustAudioPlaybackService(player);
+        var completions = 0;
+        var adhanCompletions = 0;
+        final sub1 = service.completionStream().listen((_) => completions++);
+        final sub2 = service.adhanCompleted.listen((_) => adhanCompletions++);
+        addTearDown(sub1.cancel);
+        addTearDown(sub2.cancel);
 
-      player.processingController.add(ProcessingState.ready);
-      player.processingController.add(ProcessingState.completed);
-      player.processingController.add(ProcessingState.loading);
-      player.processingController.add(ProcessingState.completed);
-      await pumpEventQueue();
+        player.processingController.add(ProcessingState.ready);
+        player.processingController.add(ProcessingState.completed);
+        player.processingController.add(ProcessingState.loading);
+        player.processingController.add(ProcessingState.completed);
+        await pumpEventQueue();
 
-      expect(completions, 2);
-      expect(adhanCompletions, 2);
-    });
+        expect(completions, 2);
+        expect(adhanCompletions, 2);
+      },
+    );
 
     test('positionStream uses the 1 Hz position stream', () async {
       final player = FakeAudioPlayer();
@@ -202,26 +208,29 @@ void main() {
   });
 
   group('loadAndPlay', () {
-    test('file source loads by path with a tagged media item and plays', () async {
-      final player = FakeAudioPlayer();
-      final service = JustAudioPlaybackService(player);
+    test(
+      'file source loads by path with a tagged media item and plays',
+      () async {
+        final player = FakeAudioPlayer();
+        final service = JustAudioPlaybackService(player);
 
-      await service.loadAndPlay(
-        const PlaybackSource.file(
-          '/tmp/surah.mp3',
-          mediaTitle: 'Al-Fatiha',
-          artist: 'Mishary',
-        ),
-      );
+        await service.loadAndPlay(
+          const PlaybackSource.file(
+            '/tmp/surah.mp3',
+            mediaTitle: 'Al-Fatiha',
+            artist: 'Mishary',
+          ),
+        );
 
-      expect(player.filePath, '/tmp/surah.mp3');
-      final tag = player.fileTag as MediaItem;
-      final appName = platformLocalizations().appName;
-      expect(tag.id, '/tmp/surah.mp3');
-      expect(tag.title, '$appName \u2014 Al-Fatiha');
-      expect(tag.artist, 'Mishary');
-      expect(player.playCalls, 1);
-    });
+        expect(player.filePath, '/tmp/surah.mp3');
+        final tag = player.fileTag as MediaItem;
+        final appName = platformLocalizations().appName;
+        expect(tag.id, '/tmp/surah.mp3');
+        expect(tag.title, '$appName \u2014 Al-Fatiha');
+        expect(tag.artist, 'Mishary');
+        expect(player.playCalls, 1);
+      },
+    );
 
     test('empty title and artist fall back to the app name and null', () async {
       final player = FakeAudioPlayer();
@@ -234,17 +243,20 @@ void main() {
       expect(tag.artist, isNull);
     });
 
-    test('url source loads by url string with the url as the item id', () async {
-      final player = FakeAudioPlayer();
-      final service = JustAudioPlaybackService(player);
-      const u = 'https://cdn.example/z.mp3';
+    test(
+      'url source loads by url string with the url as the item id',
+      () async {
+        final player = FakeAudioPlayer();
+        final service = JustAudioPlaybackService(player);
+        const u = 'https://cdn.example/z.mp3';
 
-      await service.loadAndPlay(PlaybackSource.url(Uri.parse(u)));
+        await service.loadAndPlay(PlaybackSource.url(Uri.parse(u)));
 
-      expect(player.url, u);
-      expect((player.urlTag as MediaItem).id, u);
-      expect(player.playCalls, 1);
-    });
+        expect(player.url, u);
+        expect((player.urlTag as MediaItem).id, u);
+        expect(player.playCalls, 1);
+      },
+    );
 
     test('file source without a path is a StateError', () async {
       final service = JustAudioPlaybackService(FakeAudioPlayer());
@@ -264,27 +276,30 @@ void main() {
   });
 
   group('transport delegation', () {
-    test('pause, seek, speed, loop mode, resume, stop and dispose delegate', () async {
-      final player = FakeAudioPlayer();
-      final service = JustAudioPlaybackService(player);
+    test(
+      'pause, seek, speed, loop mode, resume, stop and dispose delegate',
+      () async {
+        final player = FakeAudioPlayer();
+        final service = JustAudioPlaybackService(player);
 
-      await service.pause();
-      await service.seek(const Duration(minutes: 2));
-      await service.setSpeed(1.5);
-      await service.setLoopMode(true);
-      await service.resume();
-      await service.setLoopMode(false);
-      await service.stop();
-      await service.dispose();
+        await service.pause();
+        await service.seek(const Duration(minutes: 2));
+        await service.setSpeed(1.5);
+        await service.setLoopMode(true);
+        await service.resume();
+        await service.setLoopMode(false);
+        await service.stop();
+        await service.dispose();
 
-      expect(player.pauseCalls, 1);
-      expect(player.seekPosition, const Duration(minutes: 2));
-      expect(player.recordedSpeed, 1.5);
-      expect(player.recordedLoopMode, LoopMode.off);
-      expect(player.playCalls, 1);
-      expect(player.stopCalls, 1);
-      expect(player.disposeCalls, 1);
-    });
+        expect(player.pauseCalls, 1);
+        expect(player.seekPosition, const Duration(minutes: 2));
+        expect(player.recordedSpeed, 1.5);
+        expect(player.recordedLoopMode, LoopMode.off);
+        expect(player.playCalls, 1);
+        expect(player.stopCalls, 1);
+        expect(player.disposeCalls, 1);
+      },
+    );
 
     test('setLoopMode(true) maps to LoopMode.one', () async {
       final player = FakeAudioPlayer();
@@ -306,14 +321,17 @@ void main() {
       expect(player.stopCalls, 1);
     });
 
-    test('a failing stop is swallowed, never thrown into the adhan path', () async {
-      final player = FakeAudioPlayer()..stopError = StateError('gone');
-      final service = JustAudioPlaybackService(player);
+    test(
+      'a failing stop is swallowed, never thrown into the adhan path',
+      () async {
+        final player = FakeAudioPlayer()..stopError = StateError('gone');
+        final service = JustAudioPlaybackService(player);
 
-      await service.stopForAdhan();
+        await service.stopForAdhan();
 
-      expect(player.stopCalls, 1);
-    });
+        expect(player.stopCalls, 1);
+      },
+    );
   });
 
   group('playAdhan', () {
@@ -351,13 +369,16 @@ void main() {
       expect(logged, <String>['playback play request failed|StateError']);
     });
 
-    test('a failed play request without a logger uses the default log', () async {
-      issuePlayRequest(
-        () async => throw StateError('no player'),
-        operation: 'playback play request failed',
-      );
-      await pumpEventQueue();
-    });
+    test(
+      'a failed play request without a logger uses the default log',
+      () async {
+        issuePlayRequest(
+          () async => throw StateError('no player'),
+          operation: 'playback play request failed',
+        );
+        await pumpEventQueue();
+      },
+    );
 
     test('a successful play request logs nothing', () async {
       final logged = <String>[];

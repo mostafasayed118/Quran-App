@@ -61,8 +61,10 @@ class _FakePager implements BookmarkPager {
       controller.stream;
 
   @override
-  Future<BookmarkPage> entriesBefore(int b, {int limit = kBookmarkPageSize}) async =>
-      const BookmarkPage(entries: [], hasMore: false);
+  Future<BookmarkPage> entriesBefore(
+    int b, {
+    int limit = kBookmarkPageSize,
+  }) async => const BookmarkPage(entries: [], hasMore: false);
 }
 
 class _ThrowingCount implements BookmarkCountSource {
@@ -94,46 +96,52 @@ void main() {
       expect(ready.entries.map((v) => v.id), [42]);
     });
 
-    test('a first-page stream error fails, reload resubscribes the pager', () async {
-      final pager = _FakePager();
-      addTearDown(pager.controller.close);
-      final cubit = BookmarksCubit(_FakeAyahSource(), pager: pager);
-      addTearDown(cubit.close);
+    test(
+      'a first-page stream error fails, reload resubscribes the pager',
+      () async {
+        final pager = _FakePager();
+        addTearDown(pager.controller.close);
+        final cubit = BookmarksCubit(_FakeAyahSource(), pager: pager);
+        addTearDown(cubit.close);
 
-      await cubit.start();
-      pager.controller.addError(StateError('db gone'));
-      await pumpEventQueue();
-      expect(cubit.state, isA<BookmarksFailed>());
+        await cubit.start();
+        pager.controller.addError(StateError('db gone'));
+        await pumpEventQueue();
+        expect(cubit.state, isA<BookmarksFailed>());
 
-      await cubit.reload();
-      expect(cubit.state, isA<BookmarksLoading>());
+        await cubit.reload();
+        expect(cubit.state, isA<BookmarksLoading>());
 
-      pager.controller.add(
-        BookmarkPage(
-          entries: [_entry(bookmarkId: 2, ayahId: 7)],
-          hasMore: false,
-        ),
-      );
-      await pumpEventQueue();
+        pager.controller.add(
+          BookmarkPage(
+            entries: [_entry(bookmarkId: 2, ayahId: 7)],
+            hasMore: false,
+          ),
+        );
+        await pumpEventQueue();
 
-      final ready = cubit.state as BookmarksReady;
-      expect(ready.entries.map((v) => v.id), [7]);
-    });
+        final ready = cubit.state as BookmarksReady;
+        expect(ready.entries.map((v) => v.id), [7]);
+      },
+    );
 
-    test('a failing count read leaves the list ready without a total', () async {
-      final source = _FakeAyahSource();
-      addTearDown(source.controller.close);
-      final cubit = BookmarksCubit(source, count: _ThrowingCount());
-      addTearDown(cubit.close);
+    test(
+      'a failing count read leaves the list ready without a total',
+      () async {
+        final source = _FakeAyahSource();
+        addTearDown(source.controller.close);
+        final cubit = BookmarksCubit(source, count: _ThrowingCount());
+        addTearDown(cubit.close);
 
-      await cubit.start();
-      source.controller.add([_entry(bookmarkId: 1, ayahId: 5)]);
-      await pumpEventQueue();
-      await pumpEventQueue();
+        await cubit.start();
+        source.controller.add([_entry(bookmarkId: 1, ayahId: 5)]);
+        await pumpEventQueue();
+        await pumpEventQueue();
 
-      final ready = cubit.state as BookmarksReady;
-      expect(ready.entries.map((v) => v.id), [5]);
-      expect(ready.bookmarkCount, isNull);
-    });
+        final ready = cubit.state as BookmarksReady;
+        expect(ready.entries.map((v) => v.id), [5]);
+        expect(ready.bookmarkCount, isNull);
+      },
+    );
   });
 }

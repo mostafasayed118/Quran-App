@@ -13,11 +13,8 @@ typedef _Reply = ({int status, String body});
 
 _Reply _ok(String body) => (status: 200, body: body);
 
-Matcher _packFailure(String needle) => isA<PackFailure>().having(
-  (e) => e.message,
-  'message',
-  contains(needle),
-);
+Matcher _packFailure(String needle) =>
+    isA<PackFailure>().having((e) => e.message, 'message', contains(needle));
 
 void main() {
   late AppDatabase db;
@@ -92,24 +89,24 @@ void main() {
     version: '1',
   );
 
-  test('a tafsir template without a file count fails before any fetch', () async {
-    await serve((_) async => _ok('[]'));
+  test(
+    'a tafsir template without a file count fails before any fetch',
+    () async {
+      await serve((_) async => _ok('[]'));
 
-    await expectLater(
-      downloader.install(tafsirPack(fileCount: null)),
-      throwsA(_packFailure('missing urlTemplate/fileCount')),
-    );
+      await expectLater(
+        downloader.install(tafsirPack(fileCount: null)),
+        throwsA(_packFailure('missing urlTemplate/fileCount')),
+      );
 
-    expect(adapter.requested, isEmpty);
-    expect(await downloader.installedPacks(), isEmpty);
-  });
+      expect(adapter.requested, isEmpty);
+      expect(await downloader.installedPacks(), isEmpty);
+    },
+  );
 
   test('a per-surah hash count mismatch fails before any fetch', () async {
     await serve((_) async => _ok('[]'));
-    final pack = tafsirPack(
-      fileCount: 2,
-      sha256PerSurah: <String>['a' * 64],
-    );
+    final pack = tafsirPack(fileCount: 2, sha256PerSurah: <String>['a' * 64]);
 
     await expectLater(
       downloader.install(pack),
@@ -198,26 +195,32 @@ void main() {
     expect(picked, [(1, 'one'), (3, 'three')]);
   });
 
-  test('hadith paging falls back to the pack file when the index breaks', () async {
-    await serve((_) async => _ok(hadithBody));
-    await downloader.install(hadithPack());
-    await db.customStatement('DROP TABLE hadith_entries');
+  test(
+    'hadith paging falls back to the pack file when the index breaks',
+    () async {
+      await serve((_) async => _ok(hadithBody));
+      await downloader.install(hadithPack());
+      await db.customStatement('DROP TABLE hadith_entries');
 
-    final page = await downloader.hadithPage('hm9', 0, 10);
+      final page = await downloader.hadithPage('hm9', 0, 10);
 
-    expect(page.$1, [(1, 'one'), (2, 'two'), (3, 'three')]);
-    expect(page.$2, isFalse);
-  });
+      expect(page.$1, [(1, 'one'), (2, 'two'), (3, 'three')]);
+      expect(page.$2, isFalse);
+    },
+  );
 
-  test('a hadith index failure never fails an otherwise valid install', () async {
-    await serve((_) async => _ok(hadithBody));
-    await db.customStatement('DROP TABLE hadith_entries');
+  test(
+    'a hadith index failure never fails an otherwise valid install',
+    () async {
+      await serve((_) async => _ok(hadithBody));
+      await db.customStatement('DROP TABLE hadith_entries');
 
-    final file = await downloader.install(hadithPack());
+      final file = await downloader.install(hadithPack());
 
-    expect(file.existsSync(), isTrue);
-    expect(await downloader.isInstalledAny('hm9'), isTrue);
-  });
+      expect(file.existsSync(), isTrue);
+      expect(await downloader.isInstalledAny('hm9'), isTrue);
+    },
+  );
 
   test('uninstall swallows a broken hadith index cleanup', () async {
     await serve((_) async => _ok(hadithBody));

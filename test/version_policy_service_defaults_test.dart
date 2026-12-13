@@ -24,10 +24,8 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-String _policyBody(String latest) => jsonEncode({
-  'min_supported': '1.0.0',
-  'latest': latest,
-});
+String _policyBody(String latest) =>
+    jsonEncode({'min_supported': '1.0.0', 'latest': latest});
 
 void main() {
   final fixedNow = DateTime.utc(2026, 6, 1);

@@ -77,15 +77,18 @@ void main() {
   bool actionFailed(TrackerCubit cubit) =>
       (cubit.state as TrackerReady).actionFailed;
 
-  test('a khatma read failure hides the card, prayer log still loads', () async {
-    khatma.planError = StateError('db locked');
-    final cubit = await build();
+  test(
+    'a khatma read failure hides the card, prayer log still loads',
+    () async {
+      khatma.planError = StateError('db locked');
+      final cubit = await build();
 
-    final ready = cubit.state as TrackerReady;
-    expect(ready.khatmaAvailable, isFalse);
-    expect(ready.khatma, isNull);
-    expect(actionFailed(cubit), isFalse);
-  });
+      final ready = cubit.state as TrackerReady;
+      expect(ready.khatmaAvailable, isFalse);
+      expect(ready.khatma, isNull);
+      expect(actionFailed(cubit), isFalse);
+    },
+  );
 
   test('a start failure flags the action instead of throwing', () async {
     khatma.startError = StateError('db locked');

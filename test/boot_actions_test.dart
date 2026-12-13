@@ -69,9 +69,7 @@ void main() {
     });
 
     test('a warmer failure is swallowed, offline stays offline', () async {
-      await warmReciterCatalog(
-        warm: () async => throw StateError('offline'),
-      );
+      await warmReciterCatalog(warm: () async => throw StateError('offline'));
     });
   });
 
@@ -209,8 +207,7 @@ void main() {
         navigate: navigated.add,
       );
       await openDeepLinkLaunchTarget(
-        initialLink: () async =>
-            Uri.parse('https://example.com/quran'),
+        initialLink: () async => Uri.parse('https://example.com/quran'),
         navigate: navigated.add,
       );
       expect(navigated, isEmpty);
@@ -259,20 +256,23 @@ void main() {
       pushUpdate: () async => onPush(),
     );
 
-    test('a recommended update not yet acked pushes the update route', () async {
-      final gate = VersionGate();
-      var pushes = 0;
+    test(
+      'a recommended update not yet acked pushes the update route',
+      () async {
+        final gate = VersionGate();
+        var pushes = 0;
 
-      await attach(
-        gate: gate,
-        source: _StaticSource(_recommendedPolicy),
-        ackStore: _MemoryAckStore(),
-        onPush: () => pushes++,
-      );
+        await attach(
+          gate: gate,
+          source: _StaticSource(_recommendedPolicy),
+          ackStore: _MemoryAckStore(),
+          onPush: () => pushes++,
+        );
 
-      expect(gate.verdict, VersionVerdict.updateRecommended);
-      expect(pushes, 1);
-    });
+        expect(gate.verdict, VersionVerdict.updateRecommended);
+        expect(pushes, 1);
+      },
+    );
 
     test('an acked recommendation does not push again', () async {
       final gate = VersionGate();
@@ -305,22 +305,25 @@ void main() {
       expect(pushes, 0);
     });
 
-    test('a mandatory policy never pushes from here, the router owns it', () async {
-      final gate = VersionGate();
-      var pushes = 0;
+    test(
+      'a mandatory policy never pushes from here, the router owns it',
+      () async {
+        final gate = VersionGate();
+        var pushes = 0;
 
-      await attach(
-        gate: gate,
-        source: _StaticSource(_recommendedPolicy),
-        ackStore: _MemoryAckStore(),
-        installed: const AppVersion(0, 9, 0),
-        onPush: () => pushes++,
-      );
+        await attach(
+          gate: gate,
+          source: _StaticSource(_recommendedPolicy),
+          ackStore: _MemoryAckStore(),
+          installed: const AppVersion(0, 9, 0),
+          onPush: () => pushes++,
+        );
 
-      expect(gate.verdict, VersionVerdict.updateRequired);
-      expect(gate.decide(AppRoutes.home), AppRoutes.update);
-      expect(pushes, 0);
-    });
+        expect(gate.verdict, VersionVerdict.updateRequired);
+        expect(gate.decide(AppRoutes.home), AppRoutes.update);
+        expect(pushes, 0);
+      },
+    );
 
     test('an unreadable installed version falls back to 1.0.0', () async {
       final gate = VersionGate();
@@ -369,20 +372,23 @@ void main() {
       expect(pushes, 1);
     });
 
-    test('a policy-fetch failure fails open with no verdict and no push', () async {
-      final gate = VersionGate();
-      var pushes = 0;
+    test(
+      'a policy-fetch failure fails open with no verdict and no push',
+      () async {
+        final gate = VersionGate();
+        var pushes = 0;
 
-      await attach(
-        gate: gate,
-        source: _StaticSource(null)..error = StateError('offline'),
-        ackStore: _MemoryAckStore(),
-        onPush: () => pushes++,
-      );
+        await attach(
+          gate: gate,
+          source: _StaticSource(null)..error = StateError('offline'),
+          ackStore: _MemoryAckStore(),
+          onPush: () => pushes++,
+        );
 
-      expect(gate.verdict, isNull);
-      expect(pushes, 0);
-    });
+        expect(gate.verdict, isNull);
+        expect(pushes, 0);
+      },
+    );
 
     test('a failing ack write still acks in memory', () async {
       final gate = VersionGate();

@@ -61,11 +61,7 @@ void main() {
     const sharer = SharePlusAyahSharer();
     final bytes = Uint8List.fromList(const [137, 80, 78, 71, 13, 10]);
 
-    await sharer.shareImage(
-      bytes,
-      fileName: 'ayah_card.png',
-      text: 'نص الآية',
-    );
+    await sharer.shareImage(bytes, fileName: 'ayah_card.png', text: 'نص الآية');
 
     final written = File('${tmp.path}/ayah_card.png');
     expect(written.existsSync(), isTrue);

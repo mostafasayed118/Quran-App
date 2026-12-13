@@ -19,11 +19,15 @@ final class FakePlatformFile extends PlatformFile {
     List<Uint8List>? chunks,
   }) : this(bytes: bytes, lengthSync: lengthSync, chunks: chunks);
 
-  FakePlatformFile({String? path, Uint8List? bytes, int? Function()? lengthSync, List<Uint8List>? chunks})
-    : _path = path,
-      _bytes = bytes,
-      _lengthSync = lengthSync,
-      _chunks = chunks;
+  FakePlatformFile({
+    String? path,
+    Uint8List? bytes,
+    int? Function()? lengthSync,
+    List<Uint8List>? chunks,
+  }) : _path = path,
+       _bytes = bytes,
+       _lengthSync = lengthSync,
+       _chunks = chunks;
 
   final String? _path;
   final Uint8List? _bytes;
@@ -106,19 +110,22 @@ void main() {
       expect(picked.readAsBytesCalled, isFalse);
     });
 
-    test('an unreadable path falls back to the reported length, then reads', () async {
-      // The path does not exist: the length probe fails with a
-      // FileSystemException and the picker's reported length takes over.
-      final picked = FakePlatformFile(
-        path: '${Directory.systemTemp.path}/quran_no_such_backup_file.json',
-        bytes: Uint8List.fromList('{"v":2}'.codeUnits),
-        lengthSync: () => 7,
-      );
+    test(
+      'an unreadable path falls back to the reported length, then reads',
+      () async {
+        // The path does not exist: the length probe fails with a
+        // FileSystemException and the picker's reported length takes over.
+        final picked = FakePlatformFile(
+          path: '${Directory.systemTemp.path}/quran_no_such_backup_file.json',
+          bytes: Uint8List.fromList('{"v":2}'.codeUnits),
+          lengthSync: () => 7,
+        );
 
-      final result = await pickBackupBytes(picker: () async => picked);
+        final result = await pickBackupBytes(picker: () async => picked);
 
-      expect(String.fromCharCodes(result!), '{"v":2}');
-    });
+        expect(String.fromCharCodes(result!), '{"v":2}');
+      },
+    );
 
     test('an unknown length streams the file in bounded chunks', () async {
       final picked = FakePlatformFile.inMemory(
@@ -167,22 +174,25 @@ void main() {
           shareFiles: fn,
         );
 
-    test('writes the document, shares it, then deletes the temp file', () async {
-      List<XFile>? shared;
-      String? sharedContent;
+    test(
+      'writes the document, shares it, then deletes the temp file',
+      () async {
+        List<XFile>? shared;
+        String? sharedContent;
 
-      await share('{"v":3}', (files) async {
-        shared = files;
-        sharedContent = await File(files.single.path).readAsString();
-      });
+        await share('{"v":3}', (files) async {
+          shared = files;
+          sharedContent = await File(files.single.path).readAsString();
+        });
 
-      expect(shared, hasLength(1));
-      expect(sharedContent, '{"v":3}');
-      final name = shared!.single.name;
-      expect(name, startsWith('quran_yahdi_backup_'));
-      expect(name, endsWith('.json'));
-      expect(await File(shared!.single.path).exists(), isFalse);
-    });
+        expect(shared, hasLength(1));
+        expect(sharedContent, '{"v":3}');
+        final name = shared!.single.name;
+        expect(name, startsWith('quran_yahdi_backup_'));
+        expect(name, endsWith('.json'));
+        expect(await File(shared!.single.path).exists(), isFalse);
+      },
+    );
 
     test('the temp file is deleted even when the share step fails', () async {
       String? sharedPath;

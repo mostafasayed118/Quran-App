@@ -117,9 +117,9 @@ void main() {
     await cubit.start();
 
     controller.add([_saved(1, 30)]);
-    final ready =
-        await cubit.stream.firstWhere((s) => s is SavedVersesReady)
-            as SavedVersesReady;
+    final ready = await cubit.stream.firstWhere(
+      (s) => s is SavedVersesReady,
+    ) as SavedVersesReady;
     expect(ready.verses.map((v) => v.id), [1]);
     expect(ready.refs, isEmpty);
   });

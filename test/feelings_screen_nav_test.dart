@@ -42,10 +42,7 @@ SavedFeelingVerse _row(int id) => SavedFeelingVerse(
 );
 
 void main() {
-  Future<FeelingsCubit> pumpRouted(
-    WidgetTester tester,
-    _Repo repo,
-  ) async {
+  Future<FeelingsCubit> pumpRouted(WidgetTester tester, _Repo repo) async {
     final cubit = FeelingsCubit(repo);
     addTearDown(cubit.close);
     addTearDown(repo.controller.close);
@@ -100,9 +97,7 @@ void main() {
     expect(find.text('أعِد المحاولة'), findsOneWidget);
   });
 
-  testWidgets('the saved-verses button opens the saved route', (
-    tester,
-  ) async {
+  testWidgets('the saved-verses button opens the saved route', (tester) async {
     final repo = _Repo(newTestDb());
     await pumpRouted(tester, repo);
     await emitReady(tester, repo);

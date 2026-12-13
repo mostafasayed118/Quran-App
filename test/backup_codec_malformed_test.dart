@@ -31,13 +31,16 @@ void main() {
     expect(result.document.data.settings, isEmpty);
   });
 
-  test('a missing data section decodes to an empty document, nothing skipped', () {
-    final result = _successOf(_raw(null));
+  test(
+    'a missing data section decodes to an empty document, nothing skipped',
+    () {
+      final result = _successOf(_raw(null));
 
-    expect(result.skippedEntries, 0);
-    expect(result.document.data.bookmarks, isEmpty);
-    expect(result.document.data.settings, isEmpty);
-  });
+      expect(result.skippedEntries, 0);
+      expect(result.document.data.bookmarks, isEmpty);
+      expect(result.document.data.settings, isEmpty);
+    },
+  );
 
   test('wrong-shaped sections are skipped entry-wise, never half-read', () {
     final result = _successOf(

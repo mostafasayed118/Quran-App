@@ -86,9 +86,7 @@ void main() {
 
   test('an expired live policy enforces nothing', () async {
     final svc = service(
-      _Adapter(
-        _policyBody(latest: '9.9.9', expiresAt: '2026-01-01T00:00:00Z'),
-      ),
+      _Adapter(_policyBody(latest: '9.9.9', expiresAt: '2026-01-01T00:00:00Z')),
       clock: () => fixedNow,
     );
 

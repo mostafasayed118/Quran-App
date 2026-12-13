@@ -23,10 +23,7 @@ class _FlakyCity implements CitySource {
 }
 
 void main() {
-  Future<void> pumpScreen(
-    WidgetTester tester,
-    _FlakyCity city,
-  ) async {
+  Future<void> pumpScreen(WidgetTester tester, _FlakyCity city) async {
     final cubit = QiblaCubit(city: city, qibla: FakeQiblaService());
     addTearDown(cubit.close);
     await cubit.start();

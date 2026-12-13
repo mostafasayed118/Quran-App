@@ -37,27 +37,27 @@ void main() {
 
     expect(result, isA<BackupDecodeSuccess>());
     final success = result as BackupDecodeSuccess;
-    expect(
-      success.document.data.settings['selected_city'],
-      '{"id":"cairo"}',
-    );
+    expect(success.document.data.settings['selected_city'], '{"id":"cairo"}');
   });
 
-  test('the wrapper envelope rejects a wrong passphrase as encrypted', () async {
-    final envelope = await encryptBackupJsonInIsolate(
-      _rawDocument(),
-      'right',
-    );
+  test(
+    'the wrapper envelope rejects a wrong passphrase as encrypted',
+    () async {
+      final envelope = await encryptBackupJsonInIsolate(
+        _rawDocument(),
+        'right',
+      );
 
-    final result = await decodeBackup(
-      Uint8List.fromList(utf8.encode(envelope)),
-      passphrase: 'wrong',
-    );
+      final result = await decodeBackup(
+        Uint8List.fromList(utf8.encode(envelope)),
+        passphrase: 'wrong',
+      );
 
-    expect(result, isA<BackupDecodeFailure>());
-    expect(
-      (result as BackupDecodeFailure).reason,
-      BackupDecodeFailureReason.encrypted,
-    );
-  });
+      expect(result, isA<BackupDecodeFailure>());
+      expect(
+        (result as BackupDecodeFailure).reason,
+        BackupDecodeFailureReason.encrypted,
+      );
+    },
+  );
 }

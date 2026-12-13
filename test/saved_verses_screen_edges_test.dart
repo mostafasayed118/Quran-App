@@ -72,10 +72,7 @@ final _verse = SavedFeelingVerse(
   createdAt: DateTime(2026, 11, 22, 10, 30),
 );
 
-Future<SavedVersesCubit> _pumpScreen(
-  WidgetTester tester,
-  _Repo repo,
-) async {
+Future<SavedVersesCubit> _pumpScreen(WidgetTester tester, _Repo repo) async {
   final cubit = SavedVersesCubit(repo, lookup: _Lookup());
   addTearDown(cubit.close);
   addTearDown(repo.controller.close);
@@ -105,10 +102,7 @@ Future<SavedVersesCubit> _pumpScreen(
   return cubit;
 }
 
-Future<void> _emitReady(
-  WidgetTester tester,
-  _Repo repo,
-) async {
+Future<void> _emitReady(WidgetTester tester, _Repo repo) async {
   repo.rows.add(_verse);
   repo.controller.add(List<SavedFeelingVerse>.of(repo.rows));
   await tester.pump();
@@ -131,28 +125,31 @@ void main() {
     expect(find.text('أعِد المحاولة'), findsOneWidget);
   });
 
-  test('retry resubscribes after a failed watch and renders the verse', () async {
-    final repo = _Repo(newTestDb());
-    final cubit = SavedVersesCubit(repo, lookup: _Lookup());
-    addTearDown(cubit.close);
-    addTearDown(repo.controller.close);
-    await cubit.start();
+  test(
+    'retry resubscribes after a failed watch and renders the verse',
+    () async {
+      final repo = _Repo(newTestDb());
+      final cubit = SavedVersesCubit(repo, lookup: _Lookup());
+      addTearDown(cubit.close);
+      addTearDown(repo.controller.close);
+      await cubit.start();
 
-    repo.controller.addError(StateError('watch broke'));
-    await Future<void>.delayed(Duration.zero);
-    await Future<void>.delayed(Duration.zero);
-    expect(cubit.state, isA<SavedVersesFailed>());
+      repo.controller.addError(StateError('watch broke'));
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state, isA<SavedVersesFailed>());
 
-    await cubit.retry();
-    expect(repo.watchCalls, 2);
+      await cubit.retry();
+      expect(repo.watchCalls, 2);
 
-    repo.rows.add(_verse);
-    repo.controller.add(List<SavedFeelingVerse>.of(repo.rows));
-    await Future<void>.delayed(Duration.zero);
-    await Future<void>.delayed(Duration.zero);
+      repo.rows.add(_verse);
+      repo.controller.add(List<SavedFeelingVerse>.of(repo.rows));
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(cubit.state, isA<SavedVersesReady>());
-  });
+      expect(cubit.state, isA<SavedVersesReady>());
+    },
+  );
 
   testWidgets('tapping a resolved verse opens its reader route', (
     tester,

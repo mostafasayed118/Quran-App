@@ -102,10 +102,7 @@ void main() {
     addTearDown(cubit.close);
     await cubit.start();
     pager.controller.add(
-      BookmarkPage(
-        entries: [_entry(bookmarkId: 2, ayahId: 7)],
-        hasMore: true,
-      ),
+      BookmarkPage(entries: [_entry(bookmarkId: 2, ayahId: 7)], hasMore: true),
     );
     await pumpScreen(tester, cubit);
     expect(find.text('text 7'), findsOneWidget);

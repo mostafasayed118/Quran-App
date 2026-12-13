@@ -61,10 +61,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       appShell(
-        home: UpdateGateScreen(
-          mandatory: true,
-          onOpenStore: () async => false,
-        ),
+        home: UpdateGateScreen(mandatory: true, onOpenStore: () async => false),
       ),
     );
     await tester.pumpAndSettle(
@@ -78,7 +75,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
 
     expect(
-      find.text('تعذر فتح المتجر. يمكنك التحديث من صفحة التطبيق على متجر Play.'),
+      find.text(
+        'تعذر فتح المتجر. يمكنك التحديث من صفحة التطبيق على متجر Play.',
+      ),
       findsOneWidget,
     );
   });
@@ -108,7 +107,9 @@ void main() {
 
     expect(opens, 1);
     expect(
-      find.text('تعذر فتح المتجر. يمكنك التحديث من صفحة التطبيق على متجر Play.'),
+      find.text(
+        'تعذر فتح المتجر. يمكنك التحديث من صفحة التطبيق على متجر Play.',
+      ),
       findsNothing,
     );
   });

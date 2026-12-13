@@ -58,18 +58,21 @@ void main() {
     await supportDir.delete(recursive: true);
   });
 
-  test('a stale on-disk database is re-seeded from the bundled asset', () async {
-    await _seedFileOnDisk(supportDir, contentVersion: 0);
+  test(
+    'a stale on-disk database is re-seeded from the bundled asset',
+    () async {
+      await _seedFileOnDisk(supportDir, contentVersion: 0);
 
-    final db = AppDatabase(await openAppDatabase());
-    addTearDown(db.close);
+      final db = AppDatabase(await openAppDatabase());
+      addTearDown(db.close);
 
-    expect(await db.installedContentVersion(), kContentVersion);
-    final seedTmp = File(
-      '${supportDir.path}${Platform.pathSeparator}quran_yahdi.seed.tmp',
-    );
-    expect(seedTmp.existsSync(), isFalse);
-  });
+      expect(await db.installedContentVersion(), kContentVersion);
+      final seedTmp = File(
+        '${supportDir.path}${Platform.pathSeparator}quran_yahdi.seed.tmp',
+      );
+      expect(seedTmp.existsSync(), isFalse);
+    },
+  );
 
   test('a search-index failure never blocks the production open', () async {
     await _seedFileOnDisk(
