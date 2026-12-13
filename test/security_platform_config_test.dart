@@ -20,7 +20,7 @@ void main() {
     expect(gradle, contains('minSdk = 24'));
     expect(gradle, contains('targetSdk = 36'));
     expect(gradle, contains('applicationIdSuffix = ".debug"'));
-    expect(_read('.fvmrc'), contains('"flutter": "3.47.5"'));
+    expect(_read('.fvmrc'), contains('"flutter": "3.50.3"'));
   });
 
   test('data extraction excludes the file domain from both paths', () {

@@ -88,7 +88,12 @@ void main() {
   test('an untrusted stored server neither plays nor downloads', () async {
     await cubit.playReciter(info(untrustedServer), 1);
 
-    expect(cubit.state, const PlaybackState.initial());
+    // The refusal is surfaced as a failure state (never silent), while
+    // nothing is streamed or downloaded from the untrusted server.
+    expect(
+      cubit.state,
+      const PlaybackState.failed(kind: PlaybackFailureKind.network),
+    );
     expect(service.loaded, isEmpty);
     expect(downloader.calls, isEmpty);
   });

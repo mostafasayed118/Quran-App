@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_radius.dart';
@@ -282,7 +282,7 @@ class _SplashContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'QURAN YAHDI',
+                    l10n.splashLatinBrand,
                     style: TextStyle(
                       fontFamily: QuranFonts.ui,
                       fontSize: AppType.caption,

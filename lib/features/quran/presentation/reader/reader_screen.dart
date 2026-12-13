@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../../core/domain/quran_limits.dart';
@@ -25,6 +25,7 @@ import '../../../../core/widgets/error_pane.dart';
 import '../../../../core/widgets/loading_and_error_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../library/presentation/ayah_sheet/library_sheet.dart';
+import '../../../library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import '../../../recitation/presentation/playback/mini_player_bar.dart';
 import '../../../recitation/presentation/playback/playback_cubit.dart';
 import '../../data/reader_layout_source.dart';
@@ -34,10 +35,11 @@ import 'reader_settings_cubit.dart';
 import 'reader_state.dart';
 import 'verse_share_sheet.dart';
 
-part 'reader_error_views.dart';
 part 'reader_actions.dart';
-part 'reader_verses.dart';
+part 'reader_ayah_card.dart';
+part 'reader_error_views.dart';
 part 'reader_mushaf.dart';
+part 'reader_verses.dart';
 
 class ReaderScreen extends StatelessWidget {
   const ReaderScreen({super.key, this.createSettings});

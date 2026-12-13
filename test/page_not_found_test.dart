@@ -1,11 +1,9 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-
 import 'package:quran_yahdi/app/bootstrap.dart';
 import 'package:quran_yahdi/app/router.dart';
 import 'package:quran_yahdi/core/di/injector.dart';
@@ -51,9 +49,7 @@ void main() {
         supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: const [
           AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
@@ -67,14 +63,14 @@ void main() {
     final homeContext = tester.element(find.byType(HomeScreen));
     GoRouter.of(homeContext).go('/definitely-not-a-route');
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(find.byType(PlaceholderScreen), findsOneWidget);
     expect(find.text('الصفحة غير موجودة'), findsWidgets);
     expect(find.text('الرابط الذي فتحت غير موجود هنا'), findsOneWidget);
 
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 }

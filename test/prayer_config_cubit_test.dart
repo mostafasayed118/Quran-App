@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/prayer_config.dart';
-import 'package:quran_yahdi/core/domain/prayer_name.dart';
+import 'package:quran_yahdi/core/domain/prayer_times.dart';
 import 'package:quran_yahdi/core/domain/pre_adhan_canceller.dart';
+import 'package:quran_yahdi/core/domain/reminders.dart';
 import 'package:quran_yahdi/features/prayer/presentation/prayer_config/prayer_config_cubit.dart';
 import 'package:quran_yahdi/features/prayer/presentation/prayer_config/prayer_config_state.dart';
 
@@ -13,6 +15,63 @@ class _FakeCanceller implements PreAdhanCanceller {
   @override
   Future<void> cancelPreAdhan() async {
     calls++;
+  }
+}
+
+class _FakeCity implements CitySource {
+  @override
+  Future<City?> selectedCity() async => const City(
+    id: 'cairo',
+    nameAr: 'القاهرة',
+    nameEn: 'Cairo',
+    lat: 30.0444,
+    lng: 31.2357,
+  );
+
+  @override
+  Future<void> select(City city) async {}
+}
+
+class _FakePrayer implements PrayerTimesPort {
+  @override
+  List<PrayerChoice> today(CityCoordinates c, DateTime dayLocal) => const [];
+
+  @override
+  PrayerChoice nextPrayer(CityCoordinates c, DateTime whenLocal) =>
+      PrayerChoice(PrayerName.fajr, whenLocal.add(const Duration(hours: 1)));
+}
+
+class _FakeScheduler implements ReminderSchedulerPort {
+  int schedules = 0;
+
+  @override
+  Future<bool> ensurePermissions() async => true;
+
+  @override
+  Future<bool> ensureExactAlarms() async => true;
+
+  @override
+  Future<void> scheduleAll(List<ScheduledReminder> reminders) async {
+    schedules++;
+  }
+}
+
+class _FakeRescheduler implements ReminderRescheduler {
+  int calls = 0;
+  CitySource? seenCity;
+  PrayerTimesPort? seenPrayer;
+  ReminderSchedulerPort? seenScheduler;
+
+  @override
+  Future<void> reschedule({
+    required CitySource city,
+    required PrayerTimesPort prayer,
+    required ReminderSchedulerPort scheduler,
+  }) async {
+    calls++;
+    seenCity = city;
+    seenPrayer = prayer;
+    seenScheduler = scheduler;
   }
 }
 
@@ -156,5 +215,41 @@ void main() {
 
     expect(cubit.state, isA<PrayerConfigLoading>());
     expect(source.saves, 0);
+  });
+
+  test('a confirmed save replans reminders immediately', () async {
+    final source = FakePrayerConfigSource();
+    final city = _FakeCity();
+    final prayer = _FakePrayer();
+    final scheduler = _FakeScheduler();
+    final rescheduler = _FakeRescheduler();
+    final cubit = PrayerConfigCubit(
+      source: source,
+      city: city,
+      prayer: prayer,
+      scheduler: scheduler,
+      rescheduler: rescheduler,
+    );
+    await cubit.start();
+
+    await cubit.setMethod(PrayerCalculationMethod.ummAlQura);
+
+    expect(rescheduler.calls, 1);
+    expect(rescheduler.seenCity, same(city));
+    expect(rescheduler.seenPrayer, same(prayer));
+    expect(rescheduler.seenScheduler, same(scheduler));
+    expect(source.saves, 1);
+  });
+
+  test('no replan is forced when the seam is not wired', () async {
+    final source = FakePrayerConfigSource();
+    final cubit = PrayerConfigCubit(source: source);
+    await cubit.start();
+
+    await cubit.setMethod(PrayerCalculationMethod.ummAlQura);
+
+    final ready = cubit.state as PrayerConfigReady;
+    expect(ready.config.method, PrayerCalculationMethod.ummAlQura);
+    expect(source.saves, 1);
   });
 }

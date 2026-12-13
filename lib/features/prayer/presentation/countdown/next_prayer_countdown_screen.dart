@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/domain/next_prayer_focus.dart';
 import '../../../../core/l10n/app_localizations_digits.dart';
@@ -25,16 +25,41 @@ import '../../../../l10n/app_localizations.dart';
 /// digits cannot collide at any text scale.
 class NextPrayerCountdownScreen extends StatelessWidget {
   /// Creates the screen.
-  const NextPrayerCountdownScreen({super.key, this.focus});
+  const NextPrayerCountdownScreen({super.key, this.focus, this.recoverFocus});
 
   /// The prayer the home handed over, or null when the route was opened
   /// without it (a deep link, a restored route).
   final NextPrayerFocus? focus;
 
+  /// Recovery used only when [focus] is null (route extra lost): loads the
+  /// next prayer from the saved city and the prayer-times port. Null in
+  /// widget tests that pump the screen without a composition root.
+  final Future<NextPrayerFocus?> Function()? recoverFocus;
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final focus = this.focus;
+    final provided = focus;
+    if (provided != null) return _body(context, loc, provided);
+    final recover = recoverFocus;
+    if (recover == null) return _body(context, loc, null);
+    return FutureBuilder<NextPrayerFocus?>(
+      future: recover(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _body(context, loc, null, loading: true);
+        }
+        return _body(context, loc, snapshot.data);
+      },
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    AppLocalizations loc,
+    NextPrayerFocus? focus, {
+    bool loading = false,
+  }) {
     return Scaffold(
       appBar: AppBar(title: Text(loc.nextPrayer)),
       body: AppContentFrame(
@@ -44,8 +69,10 @@ class NextPrayerCountdownScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              if (focus == null)
-                _MissingFocus(message: loc.noCity)
+              if (focus == null && loading)
+                const Center(child: CircularProgressIndicator())
+              else if (focus == null)
+                _MissingFocus(message: loc.nextPrayerNoFocus)
               else ...[
                 _FocusHeader(focus: focus),
                 const SizedBox(height: AppSpacing.xl),

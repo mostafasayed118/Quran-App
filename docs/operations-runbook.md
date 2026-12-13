@@ -57,7 +57,7 @@ Google’s terms; it is not an app-owned data channel.
 - Version comes from `pubspec.yaml` (`version: 1.0.0+N`); `versionCode` must strictly exceed
   every code previously uploaded to any track.
 - SDK levels are pinned in `android/app/build.gradle` (`compileSdk 36`, `minSdk 24`,
-  `targetSdk 36`); Flutter is pinned to 3.47.5 in `.fvmrc` and CI.
+  `targetSdk 36`); Flutter is pinned to 3.50.3 in `.fvmrc` and CI.
 - The release keystore lives outside the repo; `android/key.properties` is gitignored. CI has
   no keystore, so CI artifacts are `debug-signed-*` and must never be uploaded to Play.
 - Store-bound builds use `tools/build_release.ps1 -Target appbundle`, which injects the

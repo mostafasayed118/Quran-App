@@ -1,8 +1,7 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart' show Size;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart' show Size;
 import 'package:quran_yahdi/core/db/app_database.dart';
 import 'package:quran_yahdi/features/tracker/data/khatma_progress.dart';
 import 'package:quran_yahdi/features/tracker/data/khatma_repository.dart';

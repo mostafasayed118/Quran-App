@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -107,18 +107,29 @@ class _SearchBarState extends State<_SearchBar> {
         AppSpacing.lg,
         AppSpacing.xs,
       ),
-      child: SearchField(
-        controller: _controller,
-        hint: loc.hadithSearchHint,
-        textInputAction: TextInputAction.search,
-        clearTooltip: loc.clearSearch,
-        onChanged: (_) => setState(() {}),
-        onClear: () {
-          _controller.clear();
-          cubit.clearSearch();
-          setState(() {});
-        },
-        onSubmitted: cubit.search,
+      // P-010: the clear button follows the controller through a
+      // ValueListenableBuilder scoped to this field, so typing rebuilds only
+      // the search field, never the verses list below it.
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _controller,
+        builder: (context, _, _) => SearchField(
+          controller: _controller,
+          hint: loc.hadithSearchHint,
+          textInputAction: TextInputAction.search,
+          clearTooltip: loc.clearSearch,
+          onChanged: (value) {
+            if (value.trim().isEmpty) {
+              cubit.clearSearch();
+            } else {
+              cubit.search(value);
+            }
+          },
+          onClear: () {
+            _controller.clear();
+            cubit.clearSearch();
+          },
+          onSubmitted: cubit.search,
+        ),
       ),
     );
   }
@@ -130,7 +141,6 @@ class _HadithTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HadithCubit, HadithState>(
-      buildWhen: (a, b) => a is HadithLoading || b is HadithReady,
       builder: (context, state) {
         final s = state;
         final title = s is HadithReady ? s.packTitle : '';

@@ -131,6 +131,13 @@ class NotificationsBinding extends ChangeNotifier
   /// [ensureExactAlarms].
   bool _pendingExactAlarms = false;
 
+  /// Whether the first-boot permission grace arrived before the plugin was
+  /// ready, and the azkar-toggle value it carried. Same queueing contract:
+  /// [init] drains it through [requestBootPermission] instead of dropping
+  /// this launch's grace on a slow plugin init.
+  bool _pendingBootPermission = false;
+  bool _pendingBootAzkarEnabled = false;
+
   /// Whether the plugin init has already failed.
   ///
   /// After a failed init the reminders stay disabled (the disclosed v1

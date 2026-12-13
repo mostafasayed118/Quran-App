@@ -8,6 +8,7 @@ import '../../../core/domain/ayah_ref.dart';
 import '../../../core/utils/app_log.dart';
 import 'ayah_source.dart';
 import 'bookmark_meta.dart';
+import 'bookmark_meta_repository.dart';
 import 'bookmark_pager.dart';
 
 export 'bookmark_pager.dart'
@@ -155,7 +156,14 @@ class AyahRepository
     final meta = _meta;
     if (meta == null) return;
     try {
-      await removeBookmarkMeta(meta, ayahId);
+      // The real repository removes inside its serialized write chain, so
+      // the cleanup read cannot race a concurrent meta-cubit save; other
+      // BookmarkMetaSource implementations keep the load-modify-save helper.
+      if (meta is BookmarkMetaRepository) {
+        await meta.removeEntry(ayahId);
+      } else {
+        await removeBookmarkMeta(meta, ayahId);
+      }
     } on Object catch (error, stackTrace) {
       appLog(
         'bookmark meta cleanup failed',

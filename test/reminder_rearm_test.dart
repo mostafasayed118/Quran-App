@@ -20,6 +20,7 @@ class _Probe implements ReminderAlarmProbe {
   bool throwsMissingPlugin = false;
   String? exitReason;
   int probes = 0;
+  final Set<int> missingIds = <int>{};
 
   @override
   Future<bool> alarmExists(int notificationId) async {
@@ -28,6 +29,7 @@ class _Probe implements ReminderAlarmProbe {
       throw MissingPluginException('no channel in a background isolate');
     }
     if (throws) throw StateError('probe failed');
+    if (missingIds.contains(notificationId)) return false;
     return exists;
   }
 
@@ -135,6 +137,45 @@ void main() {
       zonedCalls(),
       first + 2,
       reason: 'the binding must not trust a fingerprint the OS contradicts',
+    );
+  });
+
+  test('a missing THIRD alarm also re-arms the plan', () async {
+    final now = DateTime.now();
+    final plan = [
+      ScheduledReminder(
+        id: 1000,
+        fireAt: now.add(const Duration(minutes: 10)),
+        title: 'first',
+        payload: 'prayer',
+      ),
+      ScheduledReminder(
+        id: 1003,
+        fireAt: now.add(const Duration(minutes: 20)),
+        title: 'second',
+        payload: 'prayer',
+      ),
+      ScheduledReminder(
+        id: 1006,
+        fireAt: now.add(const Duration(minutes: 30)),
+        title: 'third',
+        payload: 'prayer',
+      ),
+    ];
+    final probe = _Probe()..missingIds.add(1006);
+    final store = _MemoryStore();
+    final binding = await build(probe: probe, store: store);
+
+    await binding.scheduleAll(plan);
+    final first = zonedCalls();
+    expect(first, 3);
+
+    await binding.scheduleAll(plan);
+
+    expect(
+      zonedCalls(),
+      first + 3,
+      reason: 'the probe must look past the first two alarms',
     );
   });
 

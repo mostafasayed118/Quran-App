@@ -80,34 +80,34 @@ _SniffResult _sniffTree(dynamic decoded, LibraryPackInfo pack) {
   if (map is! Map<String, dynamic>) {
     return const (error: _SniffError.notObject, projection: null);
   }
-  switch (pack.kind) {
-    case LibraryPackKind.translation:
-      final list = map['quran'];
-      if (list is! List || list.isEmpty) {
-        return const (error: _SniffError.quran, projection: null);
-      }
-      return (error: null, projection: PackReader.buildAyahIndex(list));
-    case LibraryPackKind.hadith:
-      final list = map['hadiths'];
-      if (list is! List || list.isEmpty) {
-        return const (error: _SniffError.hadiths, projection: null);
-      }
-      return (error: null, projection: PackReader.buildHadithList(list));
-    case LibraryPackKind.tafsir:
-      if (map['pack'] == pack.id) {
-        final list = map['tafsirs'];
-        if (list is! List || list.isEmpty) {
-          return const (error: _SniffError.noTafsirs, projection: null);
-        }
-        return (error: null, projection: PackReader.buildAyahIndex(list));
-      }
-      // A single-file tafsir edition keeps the quran-api shape (`quran`).
-      final list = map['quran'];
-      if (list is List && list.isNotEmpty) {
-        return (error: null, projection: PackReader.buildAyahIndex(list));
-      }
+  final policy = pack.kind.policy;
+  // The merged per-surah tafsir wrapper: `{"pack": "<id>", "tafsirs": [...]}`.
+  if (policy.supportsPerSurahDelivery && map['pack'] == pack.id) {
+    final list = map[policy.topLevelListKey];
+    if (list is! List || list.isEmpty) {
       return const (error: _SniffError.noTafsirs, projection: null);
+    }
+    return (error: null, projection: PackReader.buildAyahIndex(list));
   }
+  // A single-file tafsir edition keeps the quran-api shape (`quran`).
+  final key = policy.supportsPerSurahDelivery
+      ? 'quran'
+      : policy.topLevelListKey;
+  final list = map[key];
+  if (list is! List || list.isEmpty) {
+    return (
+      error: policy.supportsPerSurahDelivery
+          ? _SniffError.noTafsirs
+          : (policy.isHadith ? _SniffError.hadiths : _SniffError.quran),
+      projection: null,
+    );
+  }
+  return (
+    error: null,
+    projection: policy.isHadith
+        ? PackReader.buildHadithList(list)
+        : PackReader.buildAyahIndex(list),
+  );
 }
 
 /// The failure message of a sniff verdict (verbatim, per pack kind).

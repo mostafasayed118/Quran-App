@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/domain/adhan_player.dart';
 import '../core/domain/adhan_preferences.dart';
@@ -61,6 +61,7 @@ import '../features/library/data/catalog_repository.dart';
 import '../features/library/data/hadith_personal.dart';
 import '../features/library/data/pack_downloader.dart';
 import '../features/library/data/translation_search_source.dart';
+import '../features/library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import '../features/library/presentation/hadith/hadith_cubit.dart';
 import '../features/library/presentation/hadith/hadith_screen.dart';
 import '../features/library/presentation/library_cubit.dart';
@@ -174,7 +175,15 @@ abstract final class AppRouter {
     return versionGate.decide(location);
   }
 
+  /// The root navigator key, handed to the [GoRouter] so app-level code
+  /// (the exact-alarm prompt on resume) can reach a context that sits
+  /// INSIDE the navigator and below the localization delegates. The root
+  /// widget's own context is above both and resolves neither.
+  static final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>(debugLabel: 'root');
+
   static final GoRouter router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.home,
     observers: [appRouteObserver],
     refreshListenable: Listenable.merge(<Listenable>[
@@ -200,7 +209,14 @@ abstract final class AppRouter {
         // The player is an app-level singleton (registered in DI) so the
         // mini player can live above the tabs instead of inside the reader.
         value: getIt<PlaybackCubit>(),
-        child: AppShell(location: state.uri.path, child: child),
+        // The ayah sheet reads its downloader from this scope, supplied by
+        // the composition root instead of a locator lookup in the widget.
+        child: PackDownloaderScope(
+          downloader: getIt.isRegistered<PackDownloader>()
+              ? getIt<PackDownloader>()
+              : null,
+          child: AppShell(location: state.uri.path, child: child),
+        ),
       ),
       routes: [
         GoRoute(
@@ -252,10 +268,26 @@ abstract final class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.nextPrayerCountdown,
-          builder: (_, state) => NextPrayerCountdownScreen(
+          builder: (context, state) => NextPrayerCountdownScreen(
             focus: state.extra is NextPrayerFocus
                 ? state.extra! as NextPrayerFocus
                 : null,
+            // Route extra lost (deep link, restored route): recover the
+            // focus from the saved city through the prayer port.
+            recoverFocus: () async {
+              final city = await getIt<CitySource>().selectedCity();
+              if (city == null) return null;
+              final choice = getIt<PrayerTimesPort>().nextPrayer(
+                city.coordinates,
+                DateTime.now(),
+              );
+              return NextPrayerFocus(
+                prayer: choice.name,
+                time: choice.time,
+                cityName: city.nameAr,
+                timezone: city.timezone,
+              );
+            },
           ),
         ),
         GoRoute(

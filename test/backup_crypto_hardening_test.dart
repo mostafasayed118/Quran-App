@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:quran_yahdi/features/backup/data/backup_codec.dart'
+    show kBackupMaxBytes;
 import 'package:quran_yahdi/features/backup/data/backup_crypto.dart';
 
 /// Pins the two properties the hardened envelope claims:
@@ -79,7 +81,9 @@ void main() {
     () async {
       final envelope = await encryptBackupJson('{"a":1}', 'p');
       final map = jsonDecode(envelope) as Map<String, Object?>;
-      map['payload'] = base64Encode(Uint8List(5 * 1024 * 1024));
+      map['payload'] = base64Encode(
+        Uint8List(kBackupMaxBytes + 1024 * 1024 + 1),
+      );
       expect(await decryptBackupJson(jsonEncode(map), 'p'), isNull);
     },
   );

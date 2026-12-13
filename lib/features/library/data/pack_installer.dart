@@ -93,34 +93,17 @@ class _PackInstaller {
     final sink = partFile.openWrite();
     Map<int, String>? mergedIndex;
     try {
-      switch (pack.kind) {
-        case LibraryPackKind.tafsir:
-          if (pack.urlTemplate == null) {
-            await _writeSingleFile(
-              pack,
-              sink,
-              expectedBytes,
-              throttle,
-              onProgress,
-            );
-          } else {
-            mergedIndex = await _writeTafsir(
-              pack,
-              sink,
-              expectedBytes,
-              throttle,
-              onProgress,
-            );
-          }
-        case LibraryPackKind.translation:
-        case LibraryPackKind.hadith:
-          await _writeSingleFile(
-            pack,
-            sink,
-            expectedBytes,
-            throttle,
-            onProgress,
-          );
+      if (pack.kind.policy.supportsPerSurahDelivery &&
+          pack.urlTemplate != null) {
+        mergedIndex = await _writeTafsir(
+          pack,
+          sink,
+          expectedBytes,
+          throttle,
+          onProgress,
+        );
+      } else {
+        await _writeSingleFile(pack, sink, expectedBytes, throttle, onProgress);
       }
       await sink.flush();
     } on Object {
@@ -346,17 +329,12 @@ class _PackInstaller {
     Map<int, String>? mergedIndex,
     Object? projection,
   ) {
-    switch (pack.kind) {
-      case LibraryPackKind.tafsir:
-        final index =
-            mergedIndex ?? (projection is Map<int, String> ? projection : null);
-        if (index != null) _reader.primeAyahIndex(pack.id, index);
-      case LibraryPackKind.translation:
-        final index = projection;
-        if (index is Map<int, String>) _reader.primeAyahIndex(pack.id, index);
-      case LibraryPackKind.hadith:
-        break;
-    }
+    final policy = pack.kind.policy;
+    if (!policy.primesAyahReadCache) return;
+    final index = policy.supportsPerSurahDelivery
+        ? (mergedIndex ?? (projection is Map<int, String> ? projection : null))
+        : projection;
+    if (index is Map<int, String>) _reader.primeAyahIndex(pack.id, index);
   }
 
   /// Imports the install-time hadith projection into the DB index.
@@ -364,7 +342,7 @@ class _PackInstaller {
   /// Best-effort: a DB failure must not fail an otherwise valid install; the
   /// first browse retries the import lazily from the pack file.
   Future<void> _importHadith(LibraryPackInfo pack, Object? projection) async {
-    if (pack.kind != LibraryPackKind.hadith) return;
+    if (!pack.kind.policy.isHadith) return;
     try {
       await _hadithStore.importProjection(pack.id, projection);
     } on Object catch (error, stackTrace) {

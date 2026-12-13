@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/app/di/injector.dart';
 import 'package:quran_yahdi/app/onboarding_gate.dart';
 
@@ -14,6 +13,7 @@ const String selectCity = 'اختر مدينتك';
 const String cityQuery = 'الإسكندرية';
 const String cityName = 'الإسكندرية';
 const String homeQuranTile = 'القرآن الكريم';
+
 /// Bounded pump loop until any of [finders] matches; fails on timeout.
 Future<void> _waitForAny(WidgetTester tester, List<Finder> finders) async {
   final deadline = DateTime.now().add(const Duration(seconds: 15));
@@ -45,10 +45,7 @@ void main() {
 
       // Screen settles in either form: a city is already set (prayer rows
       // including «فجر») or no city yet (empty state + pick-city action).
-      await _waitForAny(tester, [
-        find.text(fajrLabel),
-        find.text(selectCity),
-      ]);
+      await _waitForAny(tester, [find.text(fajrLabel), find.text(selectCity)]);
 
       // Open the city picker via whichever affordance this device shows:
       // the city card's edit icon (city set) or the empty-state button.

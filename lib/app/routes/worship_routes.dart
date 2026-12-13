@@ -21,6 +21,11 @@ List<RouteBase> _prayerRoutes() => [
       create: () => PrayerConfigCubit(
         source: getIt<PrayerConfigSource>(),
         preAdhanCanceller: getIt<PreAdhanCanceller>(),
+        // Immediate replan seam: a save takes effect now, not at next boot.
+        city: getIt<CitySource>(),
+        prayer: getIt<PrayerTimesPort>(),
+        scheduler: getIt<ReminderSchedulerPort>(),
+        rescheduler: getIt<ReminderRescheduler>(),
       ),
       identity: AppRoutes.prayerSettings,
       start: (cubit) => cubit.start(),

@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/settings_store.dart';
 import '../../../core/domain/prayer_config.dart';
+import '../../../core/utils/app_log.dart';
 
 /// Persists the prayer calculation preferences in the settings table.
 ///
@@ -43,9 +44,17 @@ class PrayerConfigRepository implements PrayerConfigSource {
         _changes.add(loaded);
       }
       return loaded;
-    } on Object {
+    } on Object catch (error, stackTrace) {
       // A missing or unreadable row must never block boot: the historical
-      // Egyptian/Shafi defaults are already in [current].
+      // Egyptian/Shafi defaults are already in [current]. Log the failure
+      // (error type only, never the payload) so a corrupt row does not pass
+      // for "user never set this".
+      appLog(
+        'prayer config load failed, keeping defaults',
+        name: 'quran_yahdi/prayer',
+        error: error.runtimeType,
+        stackTrace: stackTrace,
+      );
       return _current;
     }
   }

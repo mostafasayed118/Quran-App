@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/adhan_catalog.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -152,8 +152,13 @@ class _AdhanRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final loc = AppLocalizations.of(context);
-    final label = title ?? track!.nameAr;
-    final subtitle = track?.nameEn;
+    // Primary name follows the UI locale (mirrors the settings row); the
+    // other language stays as the subtitle.
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final label = title ?? (english ? track!.nameEn : track!.nameAr);
+    final subtitle = track == null
+        ? null
+        : (english ? track!.nameAr : track!.nameEn);
 
     return MergeSemantics(
       child: Semantics(

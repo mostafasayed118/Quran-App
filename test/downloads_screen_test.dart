@@ -1,18 +1,49 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/db/app_database.dart';
 import 'package:quran_yahdi/features/recitation/data/audio_downloader.dart';
+import 'package:quran_yahdi/features/recitation/data/reciter_info_source.dart';
 import 'package:quran_yahdi/features/recitation/data/reciter_repository.dart';
+import 'package:quran_yahdi/features/recitation/domain/reciter_info.dart';
 import 'package:quran_yahdi/features/recitation/presentation/downloads/downloads_cubit.dart';
 import 'package:quran_yahdi/features/recitation/presentation/downloads/downloads_screen.dart';
+import 'package:quran_yahdi/features/recitation/presentation/playback/playback_cubit.dart';
 
+import 'support/controllable_playback_service.dart';
 import 'support/host.dart';
 import 'support/test_db.dart';
+
+class _NoReciters implements ReciterInfoSource {
+  @override
+  Future<ReciterInfo?> defaultReciter() async => null;
+}
+
+/// Playback-path downloader double: the registry answers from memory so the
+/// tap-to-play chain is microtask-only inside the widget test (real drift
+/// and file futures cannot complete under fake-clock pumps).
+class _ImmediateDownloader extends AudioDownloader {
+  _ImmediateDownloader(
+    super.db, {
+    required Future<Directory> Function() root,
+    required this.path,
+  }) : super(serverTrustCheck: (_) => true, audioRootResolver: root);
+
+  final String path;
+
+  @override
+  Future<String?> downloadedPath(String rowId, int surahNumber) async => path;
+
+  @override
+  Future<bool> verifyDownloadedAt(
+    String rowId,
+    int surahNumber,
+    String path,
+  ) async => true;
+}
 
 void main() {
   late AppDatabase db;
@@ -69,15 +100,26 @@ void main() {
         );
   }
 
-  Future<DownloadsCubit> pumpScreen(WidgetTester tester) async {
+  Future<DownloadsCubit> pumpScreen(
+    WidgetTester tester, {
+    PlaybackCubit? playback,
+  }) async {
     final cubit = DownloadsCubit(
-      downloader: AudioDownloader(db, audioRootResolver: () async => tempRoot),
+      downloader: AudioDownloader(
+        db,
+        serverTrustCheck: (_) => true,
+        audioRootResolver: () async => tempRoot,
+      ),
       reciters: ReciterRepository(db),
     );
     addTearDown(cubit.close);
     await tester.pumpWidget(
-      BlocProvider<DownloadsCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<DownloadsCubit>.value(value: cubit),
+          if (playback != null)
+            BlocProvider<PlaybackCubit>.value(value: playback),
+        ],
         child: appShell(home: const DownloadsScreen()),
       ),
     );
@@ -133,5 +175,88 @@ void main() {
     expect(find.text('سيُحذف هذا الملف من جهازك.'), findsNothing);
     final rows = await db.select(db.downloads).get();
     expect(rows, hasLength(1), reason: 'a cancelled delete keeps the file row');
+  });
+
+  testWidgets('tapping a downloaded row starts playback of that surah', (
+    tester,
+  ) async {
+    await insertDone();
+    // The playback downloader double answers from memory, so no real file
+    // or drift IO sits inside this widget test body.
+    final file = File(
+      '${tempRoot.path}${Platform.pathSeparator}audio'
+      '${Platform.pathSeparator}51-53'
+      '${Platform.pathSeparator}001.mp3',
+    );
+    final service = ControllablePlaybackService();
+    final playback = PlaybackCubit(
+      service: service,
+      reciters: _NoReciters(),
+      downloader: _ImmediateDownloader(
+        db,
+        root: () async => tempRoot,
+        path: file.path,
+      ),
+    );
+    await pumpScreen(tester, playback: playback);
+
+    await tester.tap(find.text('الفاتحة'));
+    for (var i = 0; i < 20 && service.loaded.isEmpty; i++) {
+      await tester.pump();
+    }
+
+    expect(service.loaded, hasLength(1));
+    expect(service.loaded.single.path, file.path);
+
+    // Closing cancels the bound player subscriptions; those cancel
+    // futures only complete on a real event-loop turn.
+    await tester.runAsync(() async {
+      await playback.close();
+      await service.playing.close();
+      await service.positionCtrl.close();
+      await service.durationCtrl.close();
+    });
+  });
+
+  testWidgets('a row with an unresolvable server shows an error, not silence', (
+    tester,
+  ) async {
+    await db
+        .into(db.downloads)
+        .insert(
+          DownloadsCompanion.insert(
+            reciterId: '99-99',
+            surahId: 1,
+            status: 'done',
+            path:
+                '${tempRoot.path}${Platform.pathSeparator}audio'
+                '${Platform.pathSeparator}99-99'
+                '${Platform.pathSeparator}001.mp3',
+            bytes: const Value(1024),
+          ),
+        );
+    final service = ControllablePlaybackService();
+    addTearDown(() async {
+      await service.playing.close();
+      await service.positionCtrl.close();
+      await service.durationCtrl.close();
+    });
+    final playback = PlaybackCubit(
+      service: service,
+      reciters: _NoReciters(),
+      downloader: AudioDownloader(
+        db,
+        serverTrustCheck: (_) => true,
+        audioRootResolver: () async => tempRoot,
+      ),
+    );
+    addTearDown(playback.close);
+    await pumpScreen(tester, playback: playback);
+
+    await tester.tap(find.text('الفاتحة'));
+    await tester.pump();
+
+    expect(service.loaded, isEmpty);
+    expect(find.textContaining('حدث خطأ'), findsOneWidget);
   });
 }

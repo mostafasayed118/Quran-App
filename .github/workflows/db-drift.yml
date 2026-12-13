@@ -42,10 +42,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # flutter-action's Windows setup downloads the SDK zip and then runs
+      # `unzip` from bash, but the runner image's Git usr/bin ships no
+      # unzip.exe and nothing on PATH provides it (setup.sh line 54 dies
+      # with exit 127). Install unzip with chocolatey and put its bin dir
+      # on PATH for the following steps; the job still runs on Windows.
+      - name: Install unzip for flutter-action setup
+        shell: pwsh
+        run: |
+          choco install unzip -y --no-progress
+          echo "C:\ProgramData\chocolatey\bin" >> $env:GITHUB_PATH
+          echo "$env:ProgramFiles\Git\usr\bin" >> $env:GITHUB_PATH
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: 3.47.5
+          flutter-version: 3.50.3
       - run: flutter pub get
       - run: dart run tools/build_quran_db.dart
       - name: Committed Quran DB matches its source

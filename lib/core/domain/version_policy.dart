@@ -123,14 +123,24 @@ class VersionPolicy {
   /// dead surface (and a remote-URL field nobody should ever wire up).
   static VersionPolicy? fromJson(Object? json) {
     if (json is! Map<String, Object?>) return null;
-    final minSupported = AppVersion.parse(json['min_supported'] as String?);
-    final latest = AppVersion.parse(json['latest'] as String?);
+    // A signed-but-hostile or corrupt document can carry non-String values;
+    // reading them must degrade to null, never throw (the doc above).
+    String? stringField(String key) {
+      final value = json[key];
+      return value is String ? value : null;
+    }
+
+    final minRaw = stringField('min_supported');
+    final latestRaw = stringField('latest');
+    final minSupported = minRaw == null ? null : AppVersion.parse(minRaw);
+    final latest = latestRaw == null ? null : AppVersion.parse(latestRaw);
     if (minSupported == null || latest == null) return null;
     if (latest.compareTo(minSupported) < 0) return null;
+    final expiresRaw = stringField('expires_at');
     return VersionPolicy(
       minSupported: minSupported,
       latest: latest,
-      expiresAt: DateTime.tryParse(json['expires_at'] as String? ?? ''),
+      expiresAt: expiresRaw == null ? null : DateTime.tryParse(expiresRaw),
     );
   }
 

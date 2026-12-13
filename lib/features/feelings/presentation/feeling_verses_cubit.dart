@@ -16,6 +16,7 @@ class FeelingVersesCubit extends Cubit<FeelingVersesState> {
   Future<void> start() async {
     try {
       final verses = await _repo.forFeeling(_feeling);
+      if (isClosed) return;
       emit(FeelingVersesState.ready(feeling: _feeling, verses: verses));
     } on Object catch (error, stackTrace) {
       appLog(
@@ -24,7 +25,7 @@ class FeelingVersesCubit extends Cubit<FeelingVersesState> {
         error: error,
         stackTrace: stackTrace,
       );
-      emit(const FeelingVersesState.failed());
+      if (!isClosed) emit(const FeelingVersesState.failed());
     }
   }
 }

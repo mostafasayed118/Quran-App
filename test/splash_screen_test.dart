@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/app/splash_screen.dart';
 import 'package:quran_yahdi/core/l10n/app_locale_controller.dart';
 import 'package:quran_yahdi/l10n/app_localizations.dart';
@@ -13,9 +12,7 @@ void main() {
         supportedLocales: kSupportedLocales,
         localizationsDelegates: [
           AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         home: SplashScreen(child: SizedBox(key: Key('routed-app'))),
       ),

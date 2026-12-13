@@ -91,6 +91,7 @@ extension NotificationsBindingInit on NotificationsBinding {
       _pendingPlan = null;
       _pendingPermission = false;
       _pendingExactAlarms = false;
+      _pendingBootPermission = false;
       _pendingCancelPreAdhan = false;
       return;
     }
@@ -133,6 +134,10 @@ extension NotificationsBindingInit on NotificationsBinding {
     if (_pendingExactAlarms) {
       _pendingExactAlarms = false;
       await ensureExactAlarms();
+    }
+    if (_pendingBootPermission) {
+      _pendingBootPermission = false;
+      await requestBootPermission(azkarEnabled: _pendingBootAzkarEnabled);
     }
     if (_pendingCancelPreAdhan) {
       _pendingCancelPreAdhan = false;

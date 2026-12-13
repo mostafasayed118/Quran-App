@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -43,6 +43,13 @@ class RamadanScreen extends StatelessWidget {
             RamadanReady(:final days) when days.isEmpty => EmptyState(
               loc.noCity,
               icon: Icons.location_off_outlined,
+              actionLabel: loc.selectCity,
+              onAction: () async {
+                final changed = await context.push<bool>(AppRoutes.cityPicker);
+                if (changed == true && context.mounted) {
+                  await cubit.start();
+                }
+              },
             ),
             RamadanReady(
               :final monthName,

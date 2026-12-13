@@ -16,6 +16,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashTagline => 'The Holy Quran, right in your hands.';
 
   @override
+  String get splashLatinBrand => 'QURAN YAHDI';
+
+  @override
+  String get nextPrayerNoFocus =>
+      'Open the countdown from the next-prayer card on the home screen.';
+
+  @override
+  String get onboardingNorth => 'N';
+
+  @override
+  String get onboardingSouth => 'S';
+
+  @override
+  String get onboardingEast => 'E';
+
+  @override
+  String get onboardingWest => 'W';
+
+  @override
   String get home => 'Home';
 
   @override
@@ -984,6 +1003,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupExportFailure => 'Couldn\'t export the data';
 
   @override
+  String get backupExportTooLarge => 'The data is too large for a backup file';
+
+  @override
   String get backupImportFailure => 'Couldn\'t import the data';
 
   @override
@@ -1111,6 +1133,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String backupPreviewBookmarks(String count) {
     return '$count new bookmarks';
+  }
+
+  @override
+  String backupPreviewFeelings(String count) {
+    return '$count new saved feeling verses';
   }
 
   @override

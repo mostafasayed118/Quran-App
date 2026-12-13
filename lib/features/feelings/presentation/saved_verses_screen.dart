@@ -1,12 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/l10n/app_localizations_digits.dart';
 import 'package:quran_yahdi/core/theme/app_spacing.dart';
+import 'package:quran_yahdi/core/utils/app_routes.dart';
 import 'package:quran_yahdi/core/utils/arabic_date.dart';
 import 'package:quran_yahdi/core/widgets/app_content_frame.dart';
+import 'package:quran_yahdi/core/widgets/app_toast.dart';
 import 'package:quran_yahdi/core/widgets/empty_state.dart';
 import 'package:quran_yahdi/core/widgets/error_pane.dart';
 import 'package:quran_yahdi/core/widgets/loading_and_error_views.dart';
@@ -124,6 +126,14 @@ class _SavedVersesScreenState extends State<SavedVersesScreen> {
                         : '$name · ${loc.number(ref.surahId)}:'
                               '${loc.number(ref.numberInSurah)}';
                     return ListTile(
+                      onTap: ref == null
+                          ? null
+                          : () => context.push(
+                              quranReaderPath(
+                                surah: ref.surahId,
+                                ayah: ref.numberInSurah,
+                              ),
+                            ),
                       title: Text(
                         label,
                         maxLines: 1,
@@ -141,9 +151,18 @@ class _SavedVersesScreenState extends State<SavedVersesScreen> {
                       trailing: IconButton(
                         tooltip: loc.feelingsDelete,
                         icon: const Icon(Icons.delete_outline),
-                        onPressed: () => context
-                            .read<SavedVersesCubit>()
-                            .delete(row.verse.id),
+                        onPressed: () async {
+                          final removed = await context
+                              .read<SavedVersesCubit>()
+                              .delete(row.verse.id);
+                          if (!removed && context.mounted) {
+                            AppToast.show(
+                              context,
+                              loc.genericError,
+                              tone: ToastTone.error,
+                            );
+                          }
+                        },
                       ),
                     );
                   },

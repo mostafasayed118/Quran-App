@@ -209,6 +209,9 @@ class PlaybackCubit extends Cubit<PlaybackState> implements SurahPlayback {
         'untrusted reciter server rejected at playback',
         name: 'quran_yahdi/playback',
       );
+      // Surface the refusal: a silent return leaves the tapped row dead with
+      // no loading and no error.
+      _emit(const PlaybackState.failed(kind: PlaybackFailureKind.network));
       return;
     }
     final episode = ++_episode;
@@ -238,6 +241,50 @@ class PlaybackCubit extends Cubit<PlaybackState> implements SurahPlayback {
       downloaded = null;
     }
     if (isClosed || episode != _episode) return;
+    // P-008 playback-time pin: a downloaded file covered by an authentic
+    // integrity manifest must still match it before it is played. A
+    // mismatch forgets the download and fails the attempt; files nothing
+    // pins keep the historical behaviour.
+    if (downloaded != null) {
+      var verified = true;
+      try {
+        verified = await _downloader.verifyDownloadedAt(
+          rowId,
+          surahNumber,
+          downloaded,
+        );
+      } on Object catch (error, stackTrace) {
+        // A check that could not run must not pass: fail closed and let the
+        // mismatch path below forget the unverifiable file.
+        verified = false;
+        appLog(
+          'download integrity check failed',
+          name: 'quran_yahdi/playback',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      if (isClosed || episode != _episode) return;
+      if (!verified) {
+        appLog(
+          'downloaded audio failed its integrity pin at playback',
+          name: 'quran_yahdi/playback',
+        );
+        try {
+          await _downloader.removeDownload(rowId, surahNumber);
+        } on Object catch (error, stackTrace) {
+          appLog(
+            'integrity mismatch cleanup failed',
+            name: 'quran_yahdi/playback',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+        if (isClosed || episode != _episode) return;
+        _emit(const PlaybackState.failed(kind: PlaybackFailureKind.network));
+        return;
+      }
+    }
     final source = downloaded != null
         ? PlaybackSource.file(
             downloaded,

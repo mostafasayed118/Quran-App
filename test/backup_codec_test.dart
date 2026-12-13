@@ -115,8 +115,8 @@ void main() {
   });
 
   test('rejects an over-cap payload before parsing', () {
-    // A 2 MB+ run of x's is not JSON at all — getting tooLarge (not malformed)
-    // proves the size guard runs before parsing.
+    // A run of x's longer than the cap is not JSON at all: getting tooLarge
+    // (not malformed) proves the size guard runs before parsing.
     final raw = 'x'.padRight(kBackupMaxBytes + 1, 'x');
     expect(
       (decode(raw) as BackupDecodeFailure).reason,
@@ -210,5 +210,48 @@ void main() {
     expect(success.skippedEntries, 0);
     expect(success.document.schemaVersion, 0);
     expect(success.document.exportedAt.millisecondsSinceEpoch, 0);
+  });
+
+  test('an unknown feeling is skipped, known feelings still restore', () {
+    final success = decode(
+      wrapper(
+        '{"feelingSavedVerses":['
+        '{"ayahId":1,"feeling":"qalaq","createdAt":"2026-01-01T00:00:00.000"},'
+        '{"ayahId":2,"feeling":"mystery","createdAt":"2026-01-01T00:00:00.000"},'
+        '{"ayahId":3,"feeling":"huzn","createdAt":"2026-01-01T00:00:00.000"}]}',
+      ),
+    ) as BackupDecodeSuccess;
+
+    expect(success.skippedEntries, 1);
+    final rows = success.document.data.feelingSavedVerses;
+    expect(rows.map((row) => row.ayahId), [1, 3]);
+    expect(rows.map((row) => row.feeling), ['qalaq', 'huzn']);
+  });
+
+  test('all eight known feeling values restore', () {
+    const feelings = [
+      'qalaq',
+      'huzn',
+      'wahda',
+      'hayra',
+      'khawf',
+      'ghadab',
+      'imtinam',
+      'amal',
+    ];
+    final entries = [
+      for (var i = 0; i < feelings.length; i++)
+        '{"ayahId":${i + 1},"feeling":"${feelings[i]}",'
+            '"createdAt":"2026-01-01T00:00:00.000"}',
+    ].join(',');
+    final success = decode(
+      wrapper('{"feelingSavedVerses":[$entries]}'),
+    ) as BackupDecodeSuccess;
+
+    expect(success.skippedEntries, 0);
+    expect(
+      success.document.data.feelingSavedVerses.map((row) => row.feeling),
+      feelings,
+    );
   });
 }

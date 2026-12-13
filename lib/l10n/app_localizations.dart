@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -109,6 +106,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'القرآن الكريم بين يديك'**
   String get splashTagline;
+
+  /// No description provided for @splashLatinBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'QURAN YAHDI'**
+  String get splashLatinBrand;
+
+  /// No description provided for @nextPrayerNoFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح بطاقة الصلاة القادمة من الرئيسية لعرض العد التنازلي'**
+  String get nextPrayerNoFocus;
+
+  /// No description provided for @onboardingNorth.
+  ///
+  /// In ar, this message translates to:
+  /// **'شمال'**
+  String get onboardingNorth;
+
+  /// No description provided for @onboardingSouth.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنوب'**
+  String get onboardingSouth;
+
+  /// No description provided for @onboardingEast.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرق'**
+  String get onboardingEast;
+
+  /// No description provided for @onboardingWest.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرب'**
+  String get onboardingWest;
 
   /// No description provided for @home.
   ///
@@ -1819,6 +1852,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تصدير البيانات'**
   String get backupExportFailure;
 
+  /// No description provided for @backupExportTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم البيانات أكبر من الحد المسموح للنسخة الاحتياطية'**
+  String get backupExportTooLarge;
+
   /// No description provided for @backupImportFailure.
   ///
   /// In ar, this message translates to:
@@ -2052,6 +2091,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count} علامة جديدة'**
   String backupPreviewBookmarks(String count);
+
+  /// No description provided for @backupPreviewFeelings.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} آية مشاعر جديدة'**
+  String backupPreviewFeelings(String count);
 
   /// No description provided for @backupPreviewLastRead.
   ///

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -13,12 +13,14 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_pane.dart';
 import '../../../../core/widgets/loading_and_error_views.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/reciter_info.dart';
+import '../playback/playback_cubit.dart';
 import 'downloads_cubit.dart';
 
 /// The installed downloads list: one row per downloaded surah.
 ///
-/// Read-only surface for now — a row names the reciter, the surah and the
-/// file size, and can delete the file. Playback does not start here.
+/// A row names the reciter, the surah and the file size, can delete the
+/// file, and starts playback of that recitation on tap.
 class DownloadsScreen extends StatefulWidget {
   const DownloadsScreen({super.key});
 
@@ -55,6 +57,29 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
     setState(() {
       _data = _read();
     });
+  }
+
+  /// Starts playback of a downloaded row through the shared PlaybackCubit.
+  /// A row whose catalog server cannot be resolved surfaces an error toast
+  /// instead of silently doing nothing.
+  Future<void> _play(InstalledDownload item) async {
+    final loc = AppLocalizations.of(context);
+    if (item.server.isEmpty) {
+      AppToast.show(context, loc.genericError, tone: ToastTone.error);
+      return;
+    }
+    await context.read<PlaybackCubit>().playReciter(
+      ReciterInfo(
+        id: item.rowId,
+        reciterName: item.reciterName,
+        moshafName: '',
+        server: item.server,
+        surahList: item.surahList,
+        surahTotal: 0,
+      ),
+      item.surahNumber,
+      surahName: item.surahName,
+    );
   }
 
   Future<void> _delete(InstalledDownload item) async {
@@ -149,6 +174,7 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                     itemBuilder: (context, i) => _DownloadRow(
                       item: view.items[i],
                       onDelete: () => _delete(view.items[i]),
+                      onPlay: () => _play(view.items[i]),
                     ),
                   ),
                 ),
@@ -226,10 +252,15 @@ class _SummaryHeader extends StatelessWidget {
 }
 
 class _DownloadRow extends StatelessWidget {
-  const _DownloadRow({required this.item, required this.onDelete});
+  const _DownloadRow({
+    required this.item,
+    required this.onDelete,
+    required this.onPlay,
+  });
 
   final InstalledDownload item;
   final VoidCallback onDelete;
+  final VoidCallback onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -244,6 +275,7 @@ class _DownloadRow extends StatelessWidget {
     final reciterName = item.reciterName;
     final subtitle = reciterName.isEmpty ? size : '$reciterName · $size';
     return ListTile(
+      onTap: onPlay,
       contentPadding: AppTheme.tileContentPadding,
       leading: Icon(Icons.download_done, color: colors.primary),
       title: Text(

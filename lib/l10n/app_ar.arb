@@ -2,6 +2,12 @@
   "@@locale": "ar",
   "appName": "قرآن يَهدي",
   "splashTagline": "القرآن الكريم بين يديك",
+  "splashLatinBrand": "QURAN YAHDI",
+  "nextPrayerNoFocus": "افتح بطاقة الصلاة القادمة من الرئيسية لعرض العد التنازلي",
+  "onboardingNorth": "شمال",
+  "onboardingSouth": "جنوب",
+  "onboardingEast": "شرق",
+  "onboardingWest": "غرب",
   "home": "الرئيسية",
   "quran": "القرآن الكريم",
   "quranTabSurahs": "سور",
@@ -631,6 +637,7 @@
   "backupExportSuccess": "تم تصدير البيانات",
   "backupImportSuccess": "تم استيراد البيانات ودمجها",
   "backupExportFailure": "تعذّر تصدير البيانات",
+  "backupExportTooLarge": "حجم البيانات أكبر من الحد المسموح للنسخة الاحتياطية",
   "backupImportFailure": "تعذّر استيراد البيانات",
   "backupInvalidFile": "الملف المختار ليس نسخة احتياطية صالحة",
   "backupUnencryptedWarning": "الملف المصدَّر غير مشفَّر — أي شخص يحصل عليه يمكنه قراءة علاماتك وسجل العبادات وإعداداتك. احفظه في مكان آمن.",
@@ -671,6 +678,14 @@
   "licensesUnavailable": "تعذّر تحميل النص",
   "backupPreviewBookmarks": "{count} علامة جديدة",
   "@backupPreviewBookmarks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "backupPreviewFeelings": "{count} آية مشاعر جديدة",
+  "@backupPreviewFeelings": {
     "placeholders": {
       "count": {
         "type": "String"

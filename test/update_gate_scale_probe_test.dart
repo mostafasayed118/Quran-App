@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/theme/app_theme.dart';
 import 'package:quran_yahdi/features/update/presentation/update_gate_screen.dart';
 
@@ -48,6 +48,7 @@ Future<void> _pumpAtFloor(
   Future<bool> Function()? onOpenStore,
 }) async {
   await _loadCairo();
+  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   tester.view.physicalSize = Size(width, 640);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
@@ -70,6 +71,7 @@ void main() {
     tester,
   ) async {
     await _loadCairo();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     late double glyphWidth;
     await tester.pumpWidget(
       appShell(

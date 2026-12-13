@@ -3,18 +3,17 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/db/app_database.dart';
-import 'package:quran_yahdi/core/di/injector.dart';
 import 'package:quran_yahdi/core/theme/app_theme.dart';
 import 'package:quran_yahdi/features/library/data/pack_downloader.dart';
 import 'package:quran_yahdi/features/library/presentation/ayah_sheet/ayah_sheet_cubit.dart';
 import 'package:quran_yahdi/features/library/presentation/ayah_sheet/ayah_sheet_state.dart';
 import 'package:quran_yahdi/features/library/presentation/ayah_sheet/library_sheet.dart';
+import 'package:quran_yahdi/features/library/presentation/ayah_sheet/pack_downloader_scope.dart';
 import 'package:quran_yahdi/features/quran/data/ayah_repository.dart';
 import 'package:quran_yahdi/features/quran/data/last_read_repository.dart';
 import 'package:quran_yahdi/features/quran/presentation/reader/reader_cubit.dart';
@@ -25,7 +24,6 @@ import 'package:quran_yahdi/features/recitation/presentation/playback/playback_c
 import 'package:quran_yahdi/l10n/app_localizations.dart';
 
 import 'support/fake_playback_service.dart';
-
 import 'support/host.dart';
 
 /// FakeAsync-safe pack decoder: isolate completions never arrive under the
@@ -299,9 +297,7 @@ void main() {
           supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
           theme: AppTheme.light,
           routerConfig: router,
@@ -329,17 +325,13 @@ void main() {
 
     testWidgets('reader ayah card affordance opens the sheet', (tester) async {
       await tester.runAsync(() => seedPacks(db, tempRoot));
-      // The production sheet resolves via getIt; register strictly
-      // sequentially here (awaited, test-scoped).
-      await getIt.reset();
-      getIt.registerLazySingleton<PackDownloader>(
-        () => PackDownloader(
-          db,
-          libraryRootResolver: () async => tempRoot,
-          fileDecoder: _syncDecode,
-        ),
+      // P-017 test migration (setup only, assertions unchanged): the sheet
+      // now reads its downloader from the composition-root scope.
+      final scopedDownloader = PackDownloader(
+        db,
+        libraryRootResolver: () async => tempRoot,
+        fileDecoder: _syncDecode,
       );
-      addTearDown(getIt.reset);
       final dbHarness = db;
       final fatiha = [
         AyahsCompanion.insert(
@@ -381,7 +373,10 @@ void main() {
             BlocProvider<ReaderCubit>.value(value: cubit),
             BlocProvider<PlaybackCubit>.value(value: playbackCubit),
           ],
-          child: const ReaderScreen(),
+          child: PackDownloaderScope(
+            downloader: scopedDownloader,
+            child: const ReaderScreen(),
+          ),
         ),
       );
 

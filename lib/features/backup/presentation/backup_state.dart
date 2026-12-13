@@ -22,8 +22,13 @@ sealed class BackupState with _$BackupState {
   const factory BackupState.imported({required BackupSummary summary}) =
       BackupImported;
 
-  /// A localized failure arm; [duringExport] picks the export/import copy.
-  const factory BackupState.failed({required bool duringExport}) = BackupFailed;
+  /// A localized failure arm; [duringExport] picks the export/import copy
+  /// and [tooLarge] (export only) picks the oversize copy instead of the
+  /// generic export-failure one.
+  const factory BackupState.failed({
+    required bool duringExport,
+    @Default(false) bool tooLarge,
+  }) = BackupFailed;
 
   /// The picked file is not a valid backup (size cap / decode guards).
   const factory BackupState.invalidFile() = BackupInvalidFile;

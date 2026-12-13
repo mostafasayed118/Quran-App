@@ -113,7 +113,13 @@ class VersionPolicyService implements VersionPolicySource, VersionPolicyCache {
       return null;
     }
     try {
-      final response = await _client.get<String>(url);
+      // Plain, not Dio's default json response type: a server answering
+      // application/json would otherwise decode to a Map and the String
+      // cast would throw before the signature check ever ran.
+      final response = await _client.get<String>(
+        url,
+        options: Options(responseType: ResponseType.plain),
+      );
       final body = response.data;
       if (response.statusCode != 200 || body == null || body.isEmpty) {
         return await _fromCache();

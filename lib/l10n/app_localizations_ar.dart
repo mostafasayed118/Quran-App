@@ -16,6 +16,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get splashTagline => 'القرآن الكريم بين يديك';
 
   @override
+  String get splashLatinBrand => 'QURAN YAHDI';
+
+  @override
+  String get nextPrayerNoFocus =>
+      'افتح بطاقة الصلاة القادمة من الرئيسية لعرض العد التنازلي';
+
+  @override
+  String get onboardingNorth => 'شمال';
+
+  @override
+  String get onboardingSouth => 'جنوب';
+
+  @override
+  String get onboardingEast => 'شرق';
+
+  @override
+  String get onboardingWest => 'غرب';
+
+  @override
   String get home => 'الرئيسية';
 
   @override
@@ -981,6 +1000,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupExportFailure => 'تعذّر تصدير البيانات';
 
   @override
+  String get backupExportTooLarge =>
+      'حجم البيانات أكبر من الحد المسموح للنسخة الاحتياطية';
+
+  @override
   String get backupImportFailure => 'تعذّر استيراد البيانات';
 
   @override
@@ -1108,6 +1131,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String backupPreviewBookmarks(String count) {
     return '$count علامة جديدة';
+  }
+
+  @override
+  String backupPreviewFeelings(String count) {
+    return '$count آية مشاعر جديدة';
   }
 
   @override

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -178,19 +178,64 @@ class _MonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 7,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 4,
-      crossAxisSpacing: 4,
-      childAspectRatio: 0.82,
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      children: [
-        for (var i = 0; i < offset; i++) const SizedBox.shrink(),
-        for (final cell in cells) _DayCell(cell: cell),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final loc = AppLocalizations.of(context);
+        final available = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 320.0;
+        final cellWidth = available < 24 ? 1.0 : (available - 24) / 7;
+        return GridView.custom(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            mainAxisSpacing: 4,
+            crossAxisSpacing: 4,
+            mainAxisExtent: _cellExtent(context, loc, cellWidth),
+          ),
+          childrenDelegate: SliverChildListDelegate([
+            for (var i = 0; i < offset; i++) const SizedBox.shrink(),
+            for (final cell in cells) _DayCell(cell: cell),
+          ]),
+        );
+      },
     );
+  }
+
+  // The old fixed aspect ratio derived cell height from width only, so at
+  // large text scales the two scaled labels (which wrap in a narrow cell)
+  // overflowed it. Measure the widest labels at the ambient text scale
+  // and grow the cell to fit; at scale 1.0 the aspect height wins, which
+  // keeps the normal design untouched.
+  double _cellExtent(
+    BuildContext context,
+    AppLocalizations loc,
+    double cellWidth,
+  ) {
+    final baseStyle = DefaultTextStyle.of(context).style;
+    final dayStyle = baseStyle.merge(
+      const TextStyle(fontSize: AppType.bodyLarge, fontWeight: FontWeight.w700),
+    );
+    final gregStyle = baseStyle.merge(const TextStyle(fontSize: AppType.micro));
+    double measured(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: cellWidth);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    final byText =
+        measured(loc.number(30), dayStyle) +
+        measured(loc.number(31), gregStyle) +
+        8;
+    final byAspect = cellWidth / 0.82;
+    return byText > byAspect ? byText : byAspect;
   }
 }
 

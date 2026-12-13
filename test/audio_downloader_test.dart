@@ -76,6 +76,7 @@ void main() {
     );
     return AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       dio: Dio(),
       audioRootResolver: () async => tempRoot,
     );
@@ -115,6 +116,7 @@ void main() {
     await serve((_) async {});
     final downloader = AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       dio: Dio()
         ..httpClientAdapter = _LyingAdapter([
           for (var i = 0; i < 20; i++) List<int>.filled(100 * 1024, 7),

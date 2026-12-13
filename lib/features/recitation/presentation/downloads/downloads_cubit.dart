@@ -107,6 +107,10 @@ class DownloadsCubit extends Cubit<DownloadsState> {
           reciterName: recitersById[row.reciterId]?.reciterName.trim() ?? '',
           surahName: surahNames[row.surahId] ?? '',
           bytes: row.bytes,
+          // Resolved from the same catalog lookup as the names, so a row
+          // tap can start playback without a second query.
+          server: recitersById[row.reciterId]?.server ?? '',
+          surahList: recitersById[row.reciterId]?.surahList ?? '',
         ),
     ];
     // A stable order keeps the list from reshuffling between refreshes.

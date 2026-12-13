@@ -44,13 +44,24 @@ const int stampHistory = 40;
 @pragma('vm:entry-point')
 void reminderTaskDispatcher() {
   Workmanager().executeTask((taskName, inputData) async {
-    if (taskName != reminderRefreshTask) {
-      // Another task registered by this app: nothing to do here, and never
-      // report a failure that would retry work this handler does not own.
-      return true;
-    }
-    return runReminderRefreshTask(refreshRemindersForBackground);
+    return handleReminderBackgroundTask(taskName);
   });
+}
+
+/// Answers one WorkManager task invocation.
+///
+/// Another task registered by this app: nothing to do here, and never
+/// report a failure that would retry work this handler does not own.
+/// Split out of [reminderTaskDispatcher] so the routing contract is
+/// testable without the plugin; behavior is unchanged.
+Future<bool> handleReminderBackgroundTask(
+  String taskName, {
+  Future<void> Function()? refresh,
+}) async {
+  if (taskName != reminderRefreshTask) {
+    return true;
+  }
+  return runReminderRefreshTask(refresh ?? refreshRemindersForBackground);
 }
 
 /// Runs the background body and reports success without ever throwing.

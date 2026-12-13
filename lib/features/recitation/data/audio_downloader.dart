@@ -1,12 +1,15 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:meta/meta.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/domain/audio_integrity.dart';
 import '../../../core/utils/download_limits.dart';
 import '../../../core/utils/progress_throttle.dart';
+import '../../../core/utils/signed_document.dart';
 import '../../../core/utils/trusted_redirect.dart';
 import 'download_registry.dart';
 import 'download_status.dart';
@@ -22,8 +25,14 @@ class AudioDownloader {
     this._db, {
     Dio? dio,
     Future<Directory> Function()? audioRootResolver,
+    AudioIntegritySource? integritySource,
+    String? integrityPublicKey,
+    bool Function(String server)? serverTrustCheck,
     this.retryDelay = const Duration(seconds: 3),
-  }) : _dio =
+  }) : _serverTrustCheck = serverTrustCheck ?? isTrustedAudioServer,
+       _integritySource = integritySource,
+       _integrityPublicKey = integrityPublicKey ?? audioManifestPublicKeyB64,
+       _dio =
            dio ??
            Dio(
              BaseOptions(
@@ -33,9 +42,26 @@ class AudioDownloader {
            ),
        _audioRoot = audioRootResolver;
 
+  /// The compile-time Ed25519 public key an audio manifest must be signed
+  /// with (`--dart-define=QURAN_AUDIO_MANIFEST_PUBLIC_KEY=...`). Empty until
+  /// the owner publishes a manifest: then only unsigned manifests from an
+  /// injected source (tests, a future bundled asset) are enforced.
+  static const String audioManifestPublicKeyB64 = String.fromEnvironment(
+    'QURAN_AUDIO_MANIFEST_PUBLIC_KEY',
+  );
+
   final AppDatabase _db;
   final Dio _dio;
+
+  /// Defense-in-depth host guard at download entry: production checks the
+  /// catalog allowlist ([isTrustedAudioServer]); transfer tests inject an
+  /// allow-all seam for their local HTTP server instead of weakening it.
+  final bool Function(String server) _serverTrustCheck;
+
   final Future<Directory> Function()? _audioRoot;
+  final AudioIntegritySource? _integritySource;
+  final String _integrityPublicKey;
+  Future<AudioManifest?>? _manifestInFlight;
 
   /// Pause before the single automatic retry of a failed transfer.
   ///
@@ -59,9 +85,10 @@ class AudioDownloader {
   /// Folder name under the app documents directory: 'audio'.
   static const audioFolderName = 'audio';
 
-  /// Redirect hops honoured before the download is failed. Audio bytes carry
-  /// no sha256 pin, so every hop is re-validated instead of letting the
-  /// transport follow the CDN wherever it likes.
+  /// Redirect hops honoured before the download is failed. Every hop is
+  /// re-validated instead of letting the transport follow the CDN wherever
+  /// it likes; a sha256 pin additionally applies when an authentic audio
+  /// integrity manifest covers the surah.
   static const int maxRedirectHops = 3;
 
   /// Guard against a lying/compromised host streaming unbounded bytes:
@@ -79,9 +106,97 @@ class AudioDownloader {
   Future<Directory> _root() async {
     final resolver = _audioRoot;
     if (resolver != null) return resolver();
-    throw DownloadFailure.permanent(
-      'audioRootResolver not configured — call ensureAudioBindings() first',
+    // Developer detail stays in the debug log; callers only see the code.
+    appLog(
+      'audioRootResolver not configured, call ensureAudioBindings() first',
+      name: 'quran_yahdi/downloads',
     );
+    throw DownloadFailure.coded(
+      DownloadFailureCode.audioRootNotConfigured,
+      retryable: false,
+    );
+  }
+
+  /// The manifest to enforce, or null (the legacy shape guards alone).
+  ///
+  /// A manifest is enforced only when it is authentic: with a configured
+  /// public key it must carry a valid signature; without one, a signed
+  /// manifest cannot be trusted and is ignored. A source failure also fails
+  /// open, exactly like an absent manifest, so integrity plumbing can never
+  /// brick downloads before the owner publishes real data.
+  Future<AudioManifest?> _enforcedManifest() {
+    final source = _integritySource;
+    if (source == null) return Future<AudioManifest?>.value(null);
+    final inFlight = _manifestInFlight;
+    if (inFlight != null) return inFlight;
+    final future = () async {
+      try {
+        final manifest = await source.manifest();
+        if (manifest == null) return null;
+        final signature = manifest.signature;
+        if (signature != null) {
+          if (_integrityPublicKey.isEmpty) return null;
+          final authentic = await verifySignedDocument(
+            publicKeyB64: _integrityPublicKey,
+            signature: signature,
+            document: manifest.unsignedJson(),
+          );
+          if (!authentic) {
+            appLog(
+              'audio manifest signature rejected',
+              name: 'quran_yahdi/downloads',
+            );
+            return null;
+          }
+          return manifest;
+        }
+        // Unsigned manifest: enforceable only when no key is configured
+        // (tests and a future bundled asset). With a key, it is refused.
+        return _integrityPublicKey.isEmpty ? manifest : null;
+      } on Object catch (error, stackTrace) {
+        appLog(
+          'audio manifest load failed',
+          name: 'quran_yahdi/downloads',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return null;
+      }
+    }();
+    _manifestInFlight = future;
+    future.whenComplete(() {
+      if (identical(_manifestInFlight, future)) _manifestInFlight = null;
+    }).ignore();
+    return future;
+  }
+
+  /// The pinned entry for one surah, when an authentic manifest covers it.
+  Future<AudioIntegrityEntry?> _expectedEntry(
+    String rowId,
+    int surahNumber,
+  ) async {
+    final manifest = await _enforcedManifest();
+    return manifest?.entryFor(rowId, surahNumber);
+  }
+
+  /// Whether the downloaded file at [path] matches its pinned entry.
+  ///
+  /// True when nothing pins the file (no manifest, or no entry for it): the
+  /// historical behaviour. The whole file is hashed so a tampered download
+  /// is refused at playback instead of being played as-is.
+  Future<bool> verifyDownloadedAt(
+    String rowId,
+    int surahNumber,
+    String path,
+  ) async {
+    final entry = await _expectedEntry(rowId, surahNumber);
+    if (entry == null) return true;
+    final file = File(path);
+    if (entry.bytes != null && await file.length() != entry.bytes) {
+      return false;
+    }
+    final digest = await sha256.bind(file.openRead()).first;
+    return digest.toString() == entry.sha256;
   }
 
   /// Reconciles rows and dot-part files left by a killed process.
@@ -153,6 +268,13 @@ class AudioDownloader {
     void Function(int received, int total)? onProgress,
     CancelToken? cancelToken,
   }) async {
+    // Refuse before any network or file work when the row's server is not
+    // in the trusted set (legacy or edited catalog rows included).
+    if (!_serverTrustCheck(reciter.server)) {
+      throw DownloadFailure.permanent(
+        'untrusted reciter server refused for download',
+      );
+    }
     final target = await _targetFile(reciter.id, surahNumber);
     final part = File('${target.path}.part');
     final validatorFile = File('${part.path}.validator');
@@ -245,6 +367,19 @@ class AudioDownloader {
       final throttle = ProgressThrottle();
       final body = res.data;
       if (body == null) throw DownloadFailure('empty audio response');
+      // Positive integrity pin (P-008): when an authentic manifest covers
+      // this surah, hash the whole file (a resumed prefix included) while it
+      // streams, and compare before the part may be promoted.
+      final expected = await _expectedEntry(reciter.id, surahNumber);
+      final digestSink = expected == null ? null : _AudioDigestSink();
+      final hasher = digestSink == null
+          ? null
+          : sha256.startChunkedConversion(digestSink);
+      if (hasher != null && append) {
+        await for (final prefixChunk in part.openRead()) {
+          hasher.add(prefixChunk);
+        }
+      }
       final sink = part.openWrite(
         mode: append ? FileMode.append : FileMode.write,
       );
@@ -257,6 +392,7 @@ class AudioDownloader {
             );
           }
           sink.add(chunk);
+          hasher?.add(chunk);
           if (throttle.shouldReport(received, total)) {
             onProgress?.call(received, total);
           }
@@ -273,6 +409,28 @@ class AudioDownloader {
         throw DownloadFailure.permanent(
           'audio body is a text document, not audio',
         );
+      }
+      if (received == 0) {
+        // An empty 200 body (no Content-Length, or Content-Length: 0) must
+        // never promote to a zero-byte "done" file: playback would fail on
+        // it instead of streaming.
+        await _discardPart(part, validatorFile);
+        throw DownloadFailure.permanent('audio body is empty, not audio');
+      }
+      if (expected != null) {
+        hasher?.close();
+        final digest = digestSink?.value;
+        final mismatch =
+            digest == null ||
+            digest.toString() != expected.sha256 ||
+            (expected.bytes != null && received != expected.bytes);
+        if (mismatch) {
+          await _discardPart(part, validatorFile);
+          throw DownloadFailure.coded(
+            DownloadFailureCode.integrityMismatch,
+            retryable: false,
+          );
+        }
       }
       final promoted = await _promotePart(part, target);
       if (await validatorFile.exists()) await validatorFile.delete();

@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/settings_store.dart';
 import '../../../core/db/sql_batching.dart';
+import '../../../core/utils/signed_document.dart';
 import '../domain/reciter_info.dart';
 import 'recitation_keys.dart';
 import 'reciter_info_source.dart';
@@ -84,7 +85,22 @@ bool isTrustedAudioServer(String server) {
       (uri.host == 'mp3quran.net' || uri.host.endsWith('.mp3quran.net'));
 }
 
+/// The production reciter-catalog endpoint (the mp3quran API).
 const recitersApiEndpoint = 'https://mp3quran.net/api/v3/reciters?language=ar';
+
+/// The catalog endpoint for this build, mirroring the version-policy URL
+/// pattern (`QURAN_VERSION_POLICY_URL`): overridable for tests and staging
+/// via `--dart-define=QURAN_RECITERS_API_URL=https://...`, and force-disabled
+/// with `off` (an empty endpoint makes the refresh fail open at boot).
+String recitersApiUrl() {
+  const override = String.fromEnvironment('QURAN_RECITERS_API_URL');
+  if (override == 'off') return '';
+  if (override.isEmpty) return recitersApiEndpoint;
+  // An override must not downgrade the transport: the catalog decides which
+  // audio hosts the app trusts, so a plaintext endpoint is refused.
+  return Uri.tryParse(override)?.scheme == 'https' ? override : '';
+}
+
 const selectedMoshafKey = 'selected_moshaf_row';
 
 /// Keeps the reciter catalog in sync with the remote API and the local database.
@@ -95,15 +111,28 @@ class ReciterRepository
     Dio? client,
     String? apiEndpointOverride,
     Duration? catalogTimeout,
+    String? catalogPublicKeyB64,
   }) : _client = client ?? Dio(),
-       _endpoint = apiEndpointOverride ?? recitersApiEndpoint,
-       _catalogTimeout = catalogTimeout ?? const Duration(seconds: 20);
+       _endpoint = apiEndpointOverride ?? recitersApiUrl(),
+       _catalogTimeout = catalogTimeout ?? const Duration(seconds: 20),
+       _catalogPublicKeyB64 =
+           catalogPublicKeyB64 ?? catalogPublicKeyFromEnvironment;
+
+  /// The compile-time Ed25519 public key a signed catalog must verify
+  /// against (`--dart-define=QURAN_RECITERS_CATALOG_PUBLIC_KEY=...`), P-009.
+  /// Empty until the catalog publisher signs payloads: the refresh then
+  /// keeps today's allowlist + sanity-floor behaviour. With a key configured,
+  /// an unsigned or badly-signed payload is rejected outright.
+  static const String catalogPublicKeyFromEnvironment = String.fromEnvironment(
+    'QURAN_RECITERS_CATALOG_PUBLIC_KEY',
+  );
 
   final AppDatabase _db;
 
   late final SettingsStore _settings = SettingsStore(_db);
   final Dio _client;
   final String _endpoint;
+  final String _catalogPublicKeyB64;
 
   /// Caps for the unsigned upstream strings (names and the surah CSV).
   static const int _maxNameLength = 120;
@@ -178,6 +207,24 @@ class ReciterRepository
     final data = await _decodePayloadOnWorker(body);
     if (data is! Map<String, dynamic>) {
       throw StateError('mp3quran payload is not a JSON object');
+    }
+    // P-009: when a catalog public key is configured, the payload must carry
+    // a valid Ed25519 signature over itself (the version-policy pattern);
+    // a tampered catalog is rejected before any row is parsed or written.
+    // Without a key the upstream payload is unsigned and the allowlist plus
+    // sanity floor below remain the gate, exactly as before.
+    if (_catalogPublicKeyB64.isNotEmpty) {
+      final signature = data['signature'];
+      final authentic =
+          signature is String &&
+          await verifySignedDocument(
+            publicKeyB64: _catalogPublicKeyB64,
+            signature: signature,
+            document: data,
+          );
+      if (!authentic) {
+        throw StateError('mp3quran catalog signature rejected');
+      }
     }
     final reciters = data['reciters'];
     if (reciters is! List) {

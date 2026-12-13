@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/db/app_database.dart';
 import 'package:quran_yahdi/features/prayer/data/city_repository.dart';
 import 'package:quran_yahdi/features/prayer/data/prayer_time_service.dart';
@@ -10,8 +10,8 @@ import 'package:quran_yahdi/features/prayer/presentation/prayer_times/prayer_tim
 
 import 'support/fakes.dart';
 import 'support/host.dart';
-import 'support/prayer_fixtures.dart' show dayOn;
 import 'support/prayer_fixtures.dart' show FakePrayerTimeService;
+import 'support/prayer_fixtures.dart' show dayOn;
 import 'support/test_db.dart';
 
 const _remainingOneThirtyFive = Duration(hours: 1, minutes: 35);

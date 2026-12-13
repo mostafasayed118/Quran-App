@@ -99,6 +99,7 @@ Future<AudioDownloader> _downloader(
   _HopAdapter adapter,
 ) async => AudioDownloader(
   db,
+  serverTrustCheck: (_) => true,
   dio: Dio()..httpClientAdapter = adapter,
   audioRootResolver: () async => root,
   // One attempt: these tests pin the redirect guard, not the retry policy.

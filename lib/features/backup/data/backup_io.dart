@@ -10,13 +10,22 @@ import 'backup_crypto.dart';
 export 'backup_codec.dart'
     show BackupDecodeResult, BackupDecodeSuccess, kBackupMaxBytes;
 
+/// The export corpus cannot fit under [kBackupMaxBytes]: the encoded
+/// document would be one the app's own importer rejects. Thrown by the
+/// service before any payload is shared; the cubit maps it to the
+/// localized too-large failure state.
+class BackupExportTooLarge implements Exception {
+  /// Creates the marker; the message is never shown to the user.
+  const BackupExportTooLarge();
+}
+
 /// Whether the encoded document is over the size its own importer accepts.
 bool exceedsBackupLimit(String json) =>
     utf8.encode(json).length > kBackupMaxBytes;
 
 /// [exceedsBackupLimit] with the byte count taken on a worker isolate.
 ///
-/// An encoded document can sit right at the cap, and encoding 2 MB on the UI
+/// An encoded document can sit right at the cap, and encoding 16 MB on the UI
 /// isolate stalls the frame just before the share sheet opens. The worker
 /// receives the string and returns one bool, so nothing large travels back.
 ///
@@ -46,8 +55,8 @@ Future<bool> exceedsBackupLimitInIsolate(String text) =>
 /// the importer can offer the prompt. Plaintext files decode exactly as
 /// before.
 ///
-/// The whole job runs in a worker isolate: the document is capped at 2 MB, and
-/// decoding it on the UI isolate blocks the frame — and for an encrypted file
+/// The whole job runs in a worker isolate: the document is capped at 16 MB, and
+/// decoding it on the UI isolate blocks the frame, and for an encrypted file
 /// the Argon2id derivation must not run on the thread that draws.
 ///
 /// A `flutter test` build decodes inline: an isolate completion never
@@ -58,7 +67,7 @@ Future<BackupDecodeResult> decodeBackup(
   String? passphrase,
 }) async {
   // Sniffing the raw bytes answers "does this need a passphrase?" without
-  // decoding 2 MiB on the UI isolate. The inline pass re-checks the envelope,
+  // decoding 16 MiB on the UI isolate. The inline pass re-checks the envelope,
   // so a re-serialized file the sniff misses still classifies correctly.
   if (passphrase == null && _looksEncrypted(bytes)) {
     return const BackupDecodeFailure(BackupDecodeFailureReason.encrypted);

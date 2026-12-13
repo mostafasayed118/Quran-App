@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations_digits.dart';
 import '../../../core/theme/app_icon_size.dart';
@@ -159,7 +159,9 @@ class BackupSection extends StatelessWidget {
             if (state is BackupFailed)
               ErrorStrip(
                 state.duringExport
-                    ? loc.backupExportFailure
+                    ? (state.tooLarge
+                          ? loc.backupExportTooLarge
+                          : loc.backupExportFailure)
                     : loc.backupImportFailure,
                 icon: Icons.error_outline,
                 onDismiss: cubit.acknowledge,

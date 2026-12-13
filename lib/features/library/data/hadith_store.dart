@@ -243,7 +243,18 @@ class HadithStore {
     });
   }
 
-  Future<void> _ensureTable() => _tableReady ??= _createTable();
+  Future<void> _ensureTable() async {
+    final ready = _tableReady ??= _createTable();
+    try {
+      await ready;
+    } on Object {
+      // A failed creation must not wedge the store for the process lifetime:
+      // drop the cached future so the next call retries (CachedLoader does
+      // the same for its cache).
+      if (identical(_tableReady, ready)) _tableReady = null;
+      rethrow;
+    }
+  }
 
   Future<void>? _tableReady;
 

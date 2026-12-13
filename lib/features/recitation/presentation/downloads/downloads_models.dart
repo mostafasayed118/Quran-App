@@ -14,6 +14,8 @@ class InstalledDownload {
     required this.reciterName,
     required this.surahName,
     required this.bytes,
+    this.server = '',
+    this.surahList = '',
   });
 
   /// Reciter (moshaf) row id that owns the file.
@@ -30,6 +32,14 @@ class InstalledDownload {
 
   /// Size of the installed file in bytes.
   final int bytes;
+
+  /// Catalog server URL for this row, resolved at list time from the same
+  /// catalog lookup that fills the names. Empty when the catalog no longer
+  /// resolves the row; playback is then refused with an error toast.
+  final String server;
+
+  /// Catalog surah list for this row (empty when unresolved, as above).
+  final String surahList;
 }
 
 /// How much space the installed downloads take, and in how many files.

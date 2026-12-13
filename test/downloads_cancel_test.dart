@@ -44,6 +44,7 @@ void main() {
     final cubit = DownloadsCubit(
       downloader: AudioDownloader(
         db,
+        serverTrustCheck: (_) => true,
         dio: Dio(),
         audioRootResolver: () async => tempRoot,
       ),

@@ -66,7 +66,14 @@ extension NotificationsBindingPosts on NotificationsBinding {
   /// OS reports notifications currently disabled and the azkar toggle is on
   /// (a user who opted out is never re-prompted). Never throws.
   Future<void> requestBootPermission({required bool azkarEnabled}) async {
-    if (!_ready) return;
+    if (!_ready) {
+      // Queue like the other permission paths instead of losing this
+      // launch's grace when the plugin init is slow but eventually succeeds.
+      if (_initFailed) return;
+      _pendingBootPermission = true;
+      _pendingBootAzkarEnabled = azkarEnabled;
+      return;
+    }
     try {
       final android = _plugin
           .resolvePlatformSpecificImplementation<

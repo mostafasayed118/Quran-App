@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/theme/app_colors.dart';
 import 'package:quran_yahdi/core/theme/app_radius.dart';
 import 'package:quran_yahdi/core/theme/app_spacing.dart';

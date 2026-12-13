@@ -113,8 +113,13 @@ List<RouteBase> _readerRoutes() => [
           create: () => _createReader(surah, ayah),
           // The skin is chrome-only: the reader (and the sheets it opens,
           // which capture this inherited theme) never sees a palette.
-          child: const NeutralReadingTheme(
-            child: ReaderScreen(createSettings: _createReaderSettings),
+          child: NeutralReadingTheme(
+            child: PackDownloaderScope(
+              downloader: getIt.isRegistered<PackDownloader>()
+                  ? getIt<PackDownloader>()
+                  : null,
+              child: const ReaderScreen(createSettings: _createReaderSettings),
+            ),
           ),
         ),
       );

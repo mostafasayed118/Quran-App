@@ -174,10 +174,16 @@ class DownloadRegistry {
   }
 
   /// Path of the downloaded file, or null when it is not downloaded.
+  ///
+  /// A zero-byte file is not playable either, so playback falls back to the
+  /// remote URL instead of failing on an empty local file (mirrors the
+  /// [isDownloaded] guard).
   Future<String?> downloadedPath(String rowId, int surahNumber) async {
     final row = await _doneRow(rowId, surahNumber);
     if (row == null) return null;
-    return await File(row.path).exists() ? row.path : null;
+    final file = File(row.path);
+    if (!await file.exists()) return null;
+    return await file.length() > 0 ? row.path : null;
   }
 
   /// Deletes the downloaded file and forgets the download row.

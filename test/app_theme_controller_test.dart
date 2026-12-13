@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:quran_yahdi/core/domain/app_theme.dart';
 import 'package:quran_yahdi/core/theme/app_theme_controller.dart';
 

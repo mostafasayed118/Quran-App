@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import '../core/domain/prayer_name.dart';
@@ -185,10 +184,18 @@ class _QuranYahdiAppState extends State<QuranYahdiApp>
     } on Object {
       return;
     }
-    if (!mounted || _exactAlarmsPromptDismissed) return;
-    final loc = AppLocalizations.of(context);
+    // This state's context sits ABOVE MaterialApp: it has no localization
+    // or navigator ancestor, so both lookups would throw. The prompt must
+    // anchor on the root navigator's context, which sits below both.
+    final promptContext = AppRouter.rootNavigatorKey.currentContext;
+    if (promptContext == null ||
+        !promptContext.mounted ||
+        _exactAlarmsPromptDismissed) {
+      return;
+    }
+    final loc = AppLocalizations.of(promptContext);
     await showDialog<void>(
-      context: context,
+      context: promptContext,
       builder: (context) => AlertDialog(
         title: Text(loc.exactAlarmsPromptTitle),
         content: Text(loc.exactAlarmsPromptBody),
@@ -275,9 +282,7 @@ class _QuranYahdiAppState extends State<QuranYahdiApp>
           supportedLocales: kSupportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: AppSystemUi.overlayStyle(Theme.of(context).brightness),

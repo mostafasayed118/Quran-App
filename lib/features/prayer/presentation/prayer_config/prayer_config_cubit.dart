@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/prayer_config.dart';
-import 'package:quran_yahdi/core/domain/prayer_name.dart';
+import 'package:quran_yahdi/core/domain/prayer_times.dart';
 import 'package:quran_yahdi/core/domain/pre_adhan_canceller.dart';
+import 'package:quran_yahdi/core/domain/reminders.dart';
 import 'package:quran_yahdi/core/utils/app_log.dart';
 
 import 'prayer_config_state.dart';
@@ -16,12 +18,28 @@ class PrayerConfigCubit extends Cubit<PrayerConfigState> {
   PrayerConfigCubit({
     required PrayerConfigSource source,
     PreAdhanCanceller? preAdhanCanceller,
+    CitySource? city,
+    PrayerTimesPort? prayer,
+    ReminderSchedulerPort? scheduler,
+    ReminderRescheduler? rescheduler,
   }) : _source = source,
        _preAdhanCanceller = preAdhanCanceller,
+       _city = city,
+       _prayer = prayer,
+       _scheduler = scheduler,
+       _rescheduler = rescheduler,
        super(const PrayerConfigState.loading());
 
   final PrayerConfigSource _source;
   final PreAdhanCanceller? _preAdhanCanceller;
+
+  /// Optional immediate-replan seam: when the full set is wired, every
+  /// confirmed save replans reminders at once instead of waiting for a
+  /// PrayerTimesCubit subscription that may not be started yet.
+  final CitySource? _city;
+  final PrayerTimesPort? _prayer;
+  final ReminderSchedulerPort? _scheduler;
+  final ReminderRescheduler? _rescheduler;
 
   /// The latest configuration actually persisted, independent of whether the
   /// route is still mounted/emitting. A queued mutation builds on this, so a
@@ -124,6 +142,36 @@ class PrayerConfigCubit extends Cubit<PrayerConfigState> {
   Future<void> setFajrFollowUp(bool enabled) =>
       _enqueue((config) => config.copyWith(fajrFollowUp: enabled));
 
+  /// Replans reminders immediately after a confirmed save. A replan failure
+  /// is logged only: the config itself is already persisted, and the next
+  /// boot or PrayerTimesCubit reload replans again.
+  Future<void> _replanNow() async {
+    final city = _city;
+    final prayer = _prayer;
+    final scheduler = _scheduler;
+    final rescheduler = _rescheduler;
+    if (city == null ||
+        prayer == null ||
+        scheduler == null ||
+        rescheduler == null) {
+      return;
+    }
+    try {
+      await rescheduler.reschedule(
+        city: city,
+        prayer: prayer,
+        scheduler: scheduler,
+      );
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'reminder replan after prayer config save failed',
+        name: 'quran_yahdi/prayer',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   Future<void> _enqueue(PrayerConfig Function(PrayerConfig) update) {
     final next = _pending.then((_) => _apply(update));
     _pending = next.catchError((Object _) {});
@@ -139,6 +187,7 @@ class PrayerConfigCubit extends Cubit<PrayerConfigState> {
       await _source.save(next);
       _confirmed = next;
       if (!isClosed) emit(PrayerConfigState.ready(next));
+      await _replanNow();
     } on Object catch (error, stackTrace) {
       // Keep the last confirmed state; the screen keeps showing it.
       appLog(

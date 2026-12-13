@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/domain/city.dart';
@@ -31,10 +31,19 @@ class PrayerMonthScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(loc.monthlyTimetable),
         actions: [
-          IconButton(
-            tooltip: loc.shareMonth,
-            icon: const Icon(Icons.share_outlined),
-            onPressed: () => _shareMonth(context),
+          // State-aware share: disabled whenever there is nothing to share,
+          // so the button can never be tapped into silence. Sharing itself
+          // (monthTimetableText + SharePlus) is unchanged.
+          BlocBuilder<PrayerMonthCubit, PrayerMonthState>(
+            buildWhen: (previous, current) =>
+                canShareMonth(previous) != canShareMonth(current),
+            builder: (context, state) => IconButton(
+              tooltip: loc.shareMonth,
+              icon: const Icon(Icons.share_outlined),
+              onPressed: canShareMonth(state)
+                  ? () => _shareMonth(context)
+                  : null,
+            ),
           ),
           IconButton(
             tooltip: loc.previousMonth,
@@ -75,10 +84,10 @@ class PrayerMonthScreen extends StatelessWidget {
   }
 
   Future<void> _shareMonth(BuildContext context) async {
-    final state = context.read<PrayerMonthCubit>().state;
-    if (state is! PrayerMonthReady ||
-        state.city == null ||
-        state.days.isEmpty) {
+    final rawState = context.read<PrayerMonthCubit>().state;
+    if (rawState is! PrayerMonthReady) return;
+    final state = rawState;
+    if (!canShareMonth(state)) {
       return;
     }
     final loc = AppLocalizations.of(context);
@@ -98,6 +107,12 @@ class PrayerMonthScreen extends StatelessWidget {
     );
   }
 }
+
+/// True when [state] carries a shareable month: Ready, with a city and at
+/// least one day. Drives the AppBar share button's enabled state.
+@visibleForTesting
+bool canShareMonth(PrayerMonthState state) =>
+    state is PrayerMonthReady && state.city != null && state.days.isNotEmpty;
 
 /// The month as plain text, for the share sheet.
 ///

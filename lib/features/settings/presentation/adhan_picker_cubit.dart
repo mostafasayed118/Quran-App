@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quran_yahdi/core/domain/adhan_player.dart';
 import 'package:quran_yahdi/core/domain/adhan_preferences.dart';
@@ -31,6 +33,8 @@ class AdhanPickerCubit extends Cubit<AdhanPickerState> {
 
   Future<void> _mutations = Future<void>.value();
 
+  StreamSubscription<AdhanPlaybackState>? _playerSub;
+
   /// Runs [op] after every mutation already queued, so two fast taps cannot
   /// interleave their writes and leave storage disagreeing with the screen.
   Future<void> _serialized(Future<void> Function() op) {
@@ -41,6 +45,15 @@ class AdhanPickerCubit extends Cubit<AdhanPickerState> {
 
   /// Reads the stored choices and emits them.
   Future<void> start() async {
+    // The player reports natural completion (and failed starts) as idle;
+    // without this listener a finished preview would stay "previewing"
+    // forever, because preview() only clears the flag when it throws.
+    _playerSub ??= _player.state.listen((snapshot) {
+      if (snapshot.status != AdhanPlaybackStatus.idle) return;
+      final current = _readyState();
+      if (current == null || current.previewingId == null) return;
+      emit(current.copyWith(previewingId: null));
+    });
     try {
       final adhanId = await _prefs.adhanId();
       final fajrId = await _prefs.fajrAdhanId();
@@ -133,6 +146,12 @@ class AdhanPickerCubit extends Cubit<AdhanPickerState> {
     if (isClosed) return null;
     final current = state;
     return current is AdhanPickerReady ? current : null;
+  }
+
+  @override
+  Future<void> close() async {
+    await _playerSub?.cancel();
+    return super.close();
   }
 
   void _log(String operation, Object error, StackTrace stackTrace) {

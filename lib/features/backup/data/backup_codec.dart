@@ -9,7 +9,7 @@ export '../domain/backup_models.dart';
 /// File-format constants for the user-controlled backup file (design spec §3).
 const String kBackupAppId = 'quran_yahdi';
 const int kBackupFormat = 1;
-const int kBackupMaxBytes = 2 * 1024 * 1024;
+const int kBackupMaxBytes = 16 * 1024 * 1024;
 
 /// Encodes [document] to the versioned UTF-8 JSON string (spec §3);
 /// settings keys are sorted so identical state encodes identically.
@@ -181,6 +181,20 @@ BackupBookmark? _decodeBookmark(Object? raw) {
   return BackupBookmark(ayahId: ayahId.toInt(), createdAt: createdAt);
 }
 
+/// The feelings this build knows. Duplicated here on purpose: the backup
+/// layer must not import the feelings feature (dependency direction), and
+/// the eight values are stable file-format constants.
+const Set<String> kKnownFeelingValues = <String>{
+  'qalaq',
+  'huzn',
+  'wahda',
+  'hayra',
+  'khawf',
+  'ghadab',
+  'imtinam',
+  'amal',
+};
+
 BackupSavedFeelingVerse? _decodeSavedFeelingVerse(Object? raw) {
   if (raw is! Map<String, dynamic>) return null;
   final ayahId = raw['ayahId'];
@@ -189,6 +203,10 @@ BackupSavedFeelingVerse? _decodeSavedFeelingVerse(Object? raw) {
   if (ayahId is! num || feeling is! String || createdAtRaw is! String) {
     return null;
   }
+  // An unknown feeling string is SKIPPED (counted by _decodeList), never
+  // stored and never mislabeled as another feeling. The rest of the backup
+  // restores normally.
+  if (!kKnownFeelingValues.contains(feeling)) return null;
   final createdAt = DateTime.tryParse(createdAtRaw);
   if (createdAt == null) return null;
   return BackupSavedFeelingVerse(
@@ -255,7 +273,14 @@ BackupTasbih? _decodeTasbih(Object? raw, _SkipCounter skipped) {
     skipped.value++;
     return null;
   }
-  return BackupTasbih(count: count.toInt(), target: target.toInt());
+  // A crafted file must not write a negative counter/target into the
+  // store; negatives decode as zero.
+  final safeCount = count.toInt();
+  final safeTarget = target.toInt();
+  return BackupTasbih(
+    count: safeCount < 0 ? 0 : safeCount,
+    target: safeTarget < 0 ? 0 : safeTarget,
+  );
 }
 
 Map<String, String> _decodeSettings(Object? raw, _SkipCounter skipped) {

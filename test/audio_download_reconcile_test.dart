@@ -55,6 +55,7 @@ void main() {
 
       await AudioDownloader(
         db,
+        serverTrustCheck: (_) => true,
         audioRootResolver: () async => root,
       ).reconcileOnStart();
 
@@ -80,6 +81,7 @@ void main() {
 
     await AudioDownloader(
       db,
+      serverTrustCheck: (_) => true,
       audioRootResolver: () async => root,
     ).reconcileOnStart();
 

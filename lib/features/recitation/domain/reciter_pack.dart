@@ -71,12 +71,53 @@ const int kMaxReciterPackEntries = 7;
 /// Storage-safe pack slug.
 final RegExp kReciterPackIdPattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$');
 
-/// Publishes nothing today: packs are added only after a reviewer signs one.
+/// The published packs.
 ///
-/// The candidate list lives in
-/// `docs/decisions/2026-11-02-first-reciter-pack-candidate.md` and stays out of
-/// this list until `reviewedBy` is filled by a human.
-const List<ReciterPack> kReciterPacks = <ReciterPack>[];
+/// The first pack is the candidate from
+/// `docs/decisions/2026-11-02-first-reciter-pack-candidate.md`, built
+/// verbatim on 2026-12-10. Its `reviewedBy` is intentionally empty until
+/// the owner names the tajweed reviewer (REVIEWER NEEDED), so the screen
+/// filter below keeps it unpublished; every other rule already passes.
+const List<ReciterPack> kReciterPacks = <ReciterPack>[
+  ReciterPack(
+    id: 'recitation-basics',
+    titleAr: 'أساسيات التلاوة',
+    descriptionAr:
+        'تلاوات كاملة المصحف مختارة للاستماع اليومي والتعليم: مرتل ومجوّد '
+        'ومعلّم ورواية ورش. تُبثّ مباشرة أو تُنزّل سورة سورة.',
+    reviewedBy: '',
+    technicalReview:
+        'آلي 2026-11-02: تحقق من وجود المعرّفات في الكتالوج، '
+        'و surah_total == 114 للستة، وعدم وجود ترتيب تجاري',
+    updatedAt: '2026-11-02',
+    entries: <ReciterPackEntry>[
+      ReciterPackEntry(
+        rowId: '51-51',
+        reasonAr: 'أسلوب الترتيل المجوّد الكلاسيكي — مرجع صوتي معروف',
+      ),
+      ReciterPackEntry(
+        rowId: '118-118',
+        reasonAr: 'تلاوة مرتّلة واضحة، مناسبة للاستماع اليومي والتعليم',
+      ),
+      ReciterPackEntry(
+        rowId: '112-114',
+        reasonAr: 'المصحف المعلّم: يتلو ويقف ليُردّد بعده — للمبتدئين والأطفال',
+      ),
+      ReciterPackEntry(
+        rowId: '123-123',
+        reasonAr: 'صوت معاصر خفيف، قريب من جمهور الشباب',
+      ),
+      ReciterPackEntry(
+        rowId: '102-102',
+        reasonAr: 'من الأصوات المعاصرة المشهورة (إمام الحرم المكي)',
+      ),
+      ReciterPackEntry(
+        rowId: '51-52',
+        reasonAr: 'تنويع الروايات لمن يقرأ بورش',
+      ),
+    ],
+  ),
+];
 
 /// Returns every reason [pack] may not be published.
 ///
