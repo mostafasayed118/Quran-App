@@ -299,6 +299,7 @@ abstract final class AppRouter {
               settings: getIt<ReminderSettingsPort>(),
               scheduler: getIt<ReminderSchedulerPort>(),
               configChanges: getIt<PrayerConfigSource>().changes,
+              cityChanges: getIt<CityRepository>().changes,
             ),
             identity: AppRoutes.prayerTimes,
             start: (cubit) => cubit.start(),
