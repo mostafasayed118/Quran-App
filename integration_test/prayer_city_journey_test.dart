@@ -14,38 +14,41 @@ const String cityQuery = 'الإسكندرية';
 const String cityName = 'الإسكندرية';
 const String homeQuranTile = 'القرآن الكريم';
 
-/// Bounded pump loop until any of [finders] matches; fails on timeout.
-Future<void> _waitForAny(WidgetTester tester, List<Finder> finders) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 15));
-  while (!finders.any((Finder finder) => finder.evaluate().isNotEmpty)) {
-    if (DateTime.now().isAfter(deadline)) {
-      fail('timed out waiting for any of: $finders');
-    }
-    await tester.pump(const Duration(milliseconds: 200));
-  }
-}
-
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
     'pick Alexandria offline from the city picker and see it on the times screen',
     (tester) async {
+      final journeyStopwatch = Stopwatch()..start();
+      void step(String name) => debugPrint(
+        '[prayer-journey] $name at ${journeyStopwatch.elapsedMilliseconds}ms',
+      );
+
       await bootApp(tester);
+      step('booted');
       // CI starts from a fresh install: complete the first-run gate so the
       // journey reaches the feature it exercises (the gate is app state,
       // not the behavior under test).
       await getIt<OnboardingGate>().complete();
+      step('onboarding completed');
 
       // Home → «مواقيت الصلاة» tile.
       await tester.tap(find.text(prayerTile));
-      // No `_waitUntilGone` on the home tile: the shell's bottom nav keeps a
+      step('prayer tile tapped');
+      // No gone-wait on the home tile: the shell's bottom nav keeps a
       // «القرآن الكريم» tab label on every route, so that finder never clears.
-      // The _waitForAny below is the actual settle check for this screen.
+      // The waitForAny below is the actual settle check for this screen.
 
       // Screen settles in either form: a city is already set (prayer rows
       // including «فجر») or no city yet (empty state + pick-city action).
-      await _waitForAny(tester, [find.text(fajrLabel), find.text(selectCity)]);
+      final settledIndex = await waitForAny(tester, [
+        find.text(fajrLabel),
+        find.text(selectCity),
+      ], label: 'prayer screen settle (Fajr rows or pick-city empty state)');
+      step(
+        'prayer screen settled, branch index $settledIndex (0 city set, 1 empty state)',
+      );
 
       // Open the city picker via whichever affordance this device shows:
       // the city card's edit icon (city set) or the empty-state button.
@@ -55,20 +58,54 @@ void main() {
       } else {
         await tester.tap(find.text(selectCity).first);
       }
+      step('city picker open tapped');
 
       // City picker → search «الإسكندرية» → select the result (bundled
       // cities, fully offline).
-      await waitFor(tester, find.byType(TextField));
+      await waitFor(
+        tester,
+        find.byType(TextField),
+        label: 'city picker search field',
+      );
+      step('search field shown');
       await tester.enterText(find.byType(TextField), cityQuery);
       await tester.pump(const Duration(milliseconds: 300));
+      step('search query entered');
       final alexandriaTile = find.widgetWithText(ListTile, cityName);
-      await waitFor(tester, alexandriaTile);
+      await waitFor(tester, alexandriaTile, label: 'Alexandria result tile');
+      step('Alexandria tile found');
       await tester.ensureVisible(alexandriaTile.first);
+      // One settle frame so the tap hit-test uses the tile rect after the
+      // scroll, not a rect captured mid-scroll.
+      await tester.pump();
+      step('Alexandria tile visible');
       await tester.tap(alexandriaTile.first);
+      step('Alexandria tile tapped');
+
+      // The picker must actually dismiss (its search field leaves the tree)
+      // before the times screen can answer; waiting on that real condition
+      // separates a missed tap or failed persist from a slow reload, and a
+      // timeout here dumps the still-visible picker texts as diagnostics.
+      await waitForGone(
+        tester,
+        find.byType(TextField),
+        label: 'city picker dismissed after Alexandria tap (search field gone)',
+      );
+      step('city picker dismissed');
 
       // Back on the times screen: the persisted city and a prayer label show.
-      await waitFor(tester, find.text(fajrLabel));
-      await waitFor(tester, find.text(cityName));
+      await waitFor(
+        tester,
+        find.text(fajrLabel),
+        label: 'Fajr label on times screen',
+      );
+      step('Fajr label visible');
+      await waitFor(
+        tester,
+        find.text(cityName),
+        label: 'selected city name on times screen',
+      );
+      step('city name visible');
       expect(find.text(cityName), findsWidgets);
     },
   );
