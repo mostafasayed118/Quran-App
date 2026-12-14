@@ -65,7 +65,9 @@ Future<void> main() async {
     late final String ref;
     late final String report;
 
-    if (pack['kind'] == 'tafsir') {
+    // Per-surah tafsir packs carry a urlTemplate; single-file packs (the v1.2
+    // catalog shape, Siraj included) carry sourceUrl and take the else branch.
+    if (pack['kind'] == 'tafsir' && pack['urlTemplate'] != null) {
       final template = pack['urlTemplate'] as String;
       final count = pack['fileCount'] as int;
       final hashes = <String>[];
