@@ -1,8 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quran_yahdi/app/di/injector.dart';
 import 'package:quran_yahdi/app/onboarding_gate.dart';
+import 'package:quran_yahdi/features/prayer/data/city_repository.dart';
+import 'package:quran_yahdi/features/prayer/presentation/prayer_times/prayer_times_cubit.dart';
+import 'package:quran_yahdi/features/prayer/presentation/prayer_times/prayer_times_screen.dart';
+import 'package:quran_yahdi/features/prayer/presentation/prayer_times/prayer_times_state.dart';
 
 import 'app_harness.dart';
 
@@ -13,6 +18,35 @@ const String selectCity = 'اختر مدينتك';
 const String cityQuery = 'الإسكندرية';
 const String cityName = 'الإسكندرية';
 const String homeQuranTile = 'القرآن الكريم';
+
+/// Failure diagnostics for the selection path (MP17): prints the stored
+/// settings value, the repository's selected city and the times cubit's
+/// state, so a timeout shows whether the write landed and whether the
+/// visible cubit ever reloaded. Diagnostics only; never throws.
+Future<void> dumpSelectionState(WidgetTester tester, String tag) async {
+  try {
+    final repo = getIt<CityRepository>();
+    final stored = await repo.selectedCityJson();
+    final selectedId = (await repo.selectedCity())?.id;
+    var cubitInfo = 'no PrayerTimesScreen element';
+    final screens = find.byType(PrayerTimesScreen);
+    if (screens.evaluate().isNotEmpty) {
+      final cubit = tester.element(screens.first).read<PrayerTimesCubit>();
+      cubitInfo = 'closed=${cubit.isClosed} state=${cubit.state.runtimeType}';
+      final state = cubit.state;
+      if (state is PrayerTimesReady) {
+        cubitInfo +=
+            ' cityId=${state.city?.id} entries=${state.entries.length}';
+      }
+    }
+    debugPrint(
+      '[prayer-journey] selection-diag $tag stored=$stored '
+      'selectedId=$selectedId $cubitInfo',
+    );
+  } on Object catch (error) {
+    debugPrint('[prayer-journey] selection-diag $tag failed: $error');
+  }
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -92,13 +126,19 @@ void main() {
         label: 'city picker dismissed after Alexandria tap (search field gone)',
       );
       step('city picker dismissed');
+      await dumpSelectionState(tester, 'after-dismiss');
 
       // Back on the times screen: the persisted city and a prayer label show.
-      await waitFor(
-        tester,
-        find.text(fajrLabel),
-        label: 'Fajr label on times screen',
-      );
+      try {
+        await waitFor(
+          tester,
+          find.text(fajrLabel),
+          label: 'Fajr label on times screen',
+        );
+      } on TestFailure {
+        await dumpSelectionState(tester, 'at-fajr-timeout');
+        rethrow;
+      }
       step('Fajr label visible');
       await waitFor(
         tester,
