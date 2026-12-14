@@ -23,7 +23,7 @@ test('en privacy page renders PRIVACY.en.md — lang/dir, honesty summary and pe
   await expect(html).toHaveAttribute('lang', 'en');
   await expect(html).toHaveAttribute('dir', 'ltr');
   const legal = page.locator('.legal');
-  await expect(legal.locator('h1')).toHaveText('Privacy Policy — Quran Yahdi');
+  await expect(legal.locator('h1')).toHaveText('Privacy Policy - Quran Yahdi');
   await expect(
     legal.locator('blockquote').filter({ hasText: 'We collect no data about you. At all.' }),
   ).toBeVisible();
