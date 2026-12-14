@@ -114,4 +114,11 @@ jobs:
           api-level: 34
           arch: x86_64
           disable-animations: true
+          # Explicit guest resources: the action otherwise appends only
+          # hw.cpu.ncore=2 and leaves RAM at the AVD default while the host
+          # runs Gradle builds between journeys on the same runner. The
+          # emulator vanishing mid-run (adb device not found after journeys
+          # passed) is tracked upstream in
+          # ReactiveCircus/android-emulator-runner#404.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores 4 -memory 4096
           script: flutter test integration_test/*_test.dart
