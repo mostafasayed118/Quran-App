@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../integration_test/wait_helpers.dart';
+import 'support/host.dart';
 
 /// A delayed-appear / delayed-disappear fixture driven by fake-async timers,
 /// so the condition waits resolve through real pump steps in microseconds of
@@ -38,10 +39,8 @@ class _DelayedSwapState extends State<_DelayedSwap> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        body: Center(child: Text(_second ? widget.second : widget.first)),
-      ),
+    return Scaffold(
+      body: Center(child: Text(_second ? widget.second : widget.first)),
     );
   }
 }
@@ -50,13 +49,16 @@ void main() {
   testWidgets('waitFor succeeds when the widget appears after pumped frames', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      const _DelayedSwap(
+    await pumpAppHost(
+      tester,
+      settle: false,
+      home: const _DelayedSwap(
         first: 'loading',
         second: 'ready-text',
         after: Duration(milliseconds: 600),
       ),
     );
+    await tester.pump();
 
     await waitFor(
       tester,
@@ -70,13 +72,16 @@ void main() {
   testWidgets(
     'waitForGone succeeds when the widget disappears after pumped frames',
     (tester) async {
-      await tester.pumpWidget(
-        const _DelayedSwap(
+      await pumpAppHost(
+        tester,
+        settle: false,
+        home: const _DelayedSwap(
           first: 'picker-field',
           second: 'times-screen',
           after: Duration(milliseconds: 600),
         ),
       );
+      await tester.pump();
 
       await waitForGone(
         tester,
@@ -92,13 +97,16 @@ void main() {
   testWidgets('waitForAny returns the index of the matching finder', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      const _DelayedSwap(
+    await pumpAppHost(
+      tester,
+      settle: false,
+      home: const _DelayedSwap(
         first: 'loading',
         second: 'second-option',
         after: Duration(milliseconds: 600),
       ),
     );
+    await tester.pump();
 
     final matched = await waitForAny(tester, [
       find.text('never-shows'),
@@ -111,11 +119,12 @@ void main() {
   testWidgets('waitFor timeout failure carries visible-text diagnostics', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: Center(child: Text('still-on-screen'))),
-      ),
+    await pumpAppHost(
+      tester,
+      settle: false,
+      home: const Scaffold(body: Center(child: Text('still-on-screen'))),
     );
+    await tester.pump();
 
     Object? caught;
     try {
