@@ -6,12 +6,12 @@ import 'package:quran_yahdi/core/domain/city.dart';
 import 'package:quran_yahdi/core/domain/onboarding_status.dart';
 import 'package:quran_yahdi/core/domain/prayer_config.dart';
 import 'package:quran_yahdi/core/domain/reminders.dart';
-import 'package:quran_yahdi/core/theme/app_theme.dart';
 import 'package:quran_yahdi/core/utils/app_routes.dart';
 import 'package:quran_yahdi/features/onboarding/presentation/onboarding_cubit.dart';
 import 'package:quran_yahdi/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:quran_yahdi/features/onboarding/presentation/onboarding_state.dart';
-import 'package:quran_yahdi/l10n/app_localizations.dart';
+
+import 'support/host.dart';
 
 const _cairo = City(
   id: 'eg-cairo',
@@ -123,16 +123,7 @@ Widget _host({required Widget home}) {
       ),
     ],
   );
-  return MaterialApp.router(
-    routerConfig: router,
-    locale: const Locale('ar'),
-    supportedLocales: const [Locale('ar'), Locale('en')],
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    theme: AppTheme.light,
-  );
+  return routedAppShell(router: router, locale: const Locale('ar'));
 }
 
 Future<void> _pump(WidgetTester tester, OnboardingCubit cubit) async {
