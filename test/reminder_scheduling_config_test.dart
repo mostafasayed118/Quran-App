@@ -14,6 +14,12 @@ import 'package:quran_yahdi/features/notifications/data/reminder_settings.dart';
 import 'support/test_db.dart';
 
 class _City implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   const _City();
 
   @override

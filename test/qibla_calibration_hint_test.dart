@@ -14,6 +14,12 @@ import 'package:quran_yahdi/features/qibla/presentation/qibla_state.dart';
 import 'support/host.dart';
 
 class _City implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   const _City();
 
   @override

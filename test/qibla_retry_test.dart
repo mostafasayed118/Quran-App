@@ -9,6 +9,12 @@ import 'support/fakes.dart';
 import 'support/host.dart';
 
 class _FlakyCity implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   bool fail = true;
   City? selected = cairoCity;
 

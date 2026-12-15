@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/domain/city.dart';
 import '../../../../core/domain/prayer_config.dart';
 import '../../../../core/l10n/app_localizations_digits.dart';
 import '../../../../core/l10n/prayer_methods.dart';

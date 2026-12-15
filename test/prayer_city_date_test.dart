@@ -14,6 +14,12 @@ import 'package:quran_yahdi/features/prayer/presentation/prayer_times/prayer_tim
 /// 2026-11-18 (day D+1). "Today's prayers" must be day D+1's; the current code
 /// builds day D's from the device-local `DateTime.now()`, which is 24 h early.
 class _CityCairo implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   const _CityCairo();
 
   @override
