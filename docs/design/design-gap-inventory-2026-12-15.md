@@ -109,8 +109,8 @@ means pixel parity, which this session did not measure.
 | Q | Design frame | App screen evidence | Class | Gap | Severity | Effort | Device |
 |---|---|---|---|---|---|---|---|
 | Q01 | Splash | `SplashScreen` at `lib/app/splash_screen.dart:23` | MATCH | Structure present; localized splash brand shipped, visual check still owed. | minor | S, exists | Yes |
-| Q02 | Onboarding | `OnboardingScreen` at `lib/features/onboarding/presentation/onboarding_screen.dart:28`; welcome at `:22`, steps at `:20` | DIFFERENT | Welcome step and calculation-method choice landed in W2, but preset city chips and inline city search are absent (no preset code in the city picker or onboarding files) and still deferred to a `CitySource` widening. | visible polish | M, picker source widening plus tests | Yes |
-| Q03 | Home | `HomeScreen` at `lib/features/home/presentation/home_screen.dart:53`; greeting `:190`, prayer strip `:220`, quick access `:227`, daily ayah card at `home_aux_cards.dart:9` | DIFFERENT | The curated top block and daily ayah card landed additively in W3 and the surah-virtues wave, but the shipped 16-tile service grid is retained below it and last-recitation progress plus the design bottom-tab mapping remain deferred in the W3 record. | visible polish | L, frozen home pins need an owner ruling | Yes |
+| Q02 | Onboarding | `OnboardingScreen` at `lib/features/onboarding/presentation/onboarding_screen.dart:28`; welcome at `:22`, steps at `:20` | MATCH | Welcome step and calculation-method choice landed in W2; preset city chips and inline city search landed in G1 on the widened `CitySource` port (`search`/`presets` in `lib/core/domain/city.dart`, sharing the `CityRepository` selection path) and are widget-verified in `test/onboarding_city_quickpick_test.dart`. | visible polish | S, exists | Yes |
+| Q03 | Home | `HomeScreen` at `lib/features/home/presentation/home_screen.dart:53`; greeting `:190`, prayer strip `:220`, quick access `:227`, daily ayah card at `home_aux_cards.dart:9` | DIFFERENT | The curated top block and daily ayah card stay first; the retained 16-tile grid was restyled in G1 to the design tile hierarchy and spacing (12 dp grid gap, taller tiles) and the last-recitation entry renders only with a saved position, both widget-verified in `test/home_q03_hierarchy_test.dart`; the design bottom-tab mapping (Mushaf/Juz vs the shipped Home/Quran/Prayer/Azkar tabs at `lib/app/app_shell.dart:61`) remains deferred and no destination was invented. | visible polish | M, tab mapping needs an owner ruling | Yes |
 | Q04 | Surah Index | `SurahIndexScreen` at `lib/features/quran/presentation/index/surah_index_screen.dart:13` | MATCH | Structure present; no content gap recorded in the 2026-12-01 alignment plan. | minor | S, exists | Yes |
 | Q05 | Juz Index | `JuzIndexScreen` at `lib/features/quran/presentation/index/juz_index_screen.dart:10` | MATCH | Structure present; no content gap recorded. | minor | S, exists | Yes |
 | Q06 | Reader Verse Mode | `ReaderScreen` at `lib/features/quran/presentation/reader/reader_screen.dart:44`; virtues item at `reader_verses.dart:134` | MATCH | Verse-mode structure present, including the surah intro header from W4 and the verified virtues card from the surah-virtues wave. | visible polish | S, exists | Yes |
@@ -132,7 +132,7 @@ means pixel parity, which this session did not measure.
 | Q22 | Next-prayer Countdown | `NextPrayerCountdownScreen` at `lib/features/prayer/presentation/countdown/next_prayer_countdown_screen.dart:26` | DIFFERENT | The countdown clock exists, but the designed listen-to-adhan action is absent (no adhan playback code in the file); the two hidden Q22 instances are excluded and never used. | visible polish | S, adhan player exists elsewhere | No |
 | Q23 | Prayer Settings | `PrayerConfigScreen` at `lib/features/prayer/presentation/prayer_config/prayer_config_screen.dart:24` | MATCH | Method, madhab, and per-prayer adjustments present; rated aligned in the 2026-12-03 W5 audit. | minor | S, exists | Yes |
 | Q24 | Prayer Month | `PrayerMonthScreen` at `lib/features/prayer/presentation/prayer_month/prayer_month_screen.dart:22`; text share at `:41` and `SharePlus` share at `:95` | DIFFERENT | Text share of the month landed in W5-A, but PDF export, print, and add-to-calendar are absent (no pdf code in the file); these need package grants (P-004, owner decision). | visible polish | L, new packages gated by owner grant | No |
-| Q25 | City Picker | `CityPickerScreen` at `lib/features/prayer/presentation/city_picker/city_picker_screen.dart:17`; search field at `:11` | DIFFERENT | GPS and search exist, but preset city chips and the coordinate and reference block are absent (no preset or coordinate code in the file). | visible polish | M, same CitySource widening as Q02 | Yes |
+| Q25 | City Picker | `CityPickerScreen` at `lib/features/prayer/presentation/city_picker/city_picker_screen.dart:17`; search field at `:11` | DIFFERENT | GPS and search exist, but preset city chips and the coordinate and reference block are absent (no preset or coordinate code in the file); the G1 `CitySource` widening now exposes `presets()` for the picker, and adding its chips is recorded as a G3 remainder. | visible polish | S, port exists; picker chips UI only | Yes |
 | Q26 | Qibla Compass | `QiblaScreen` at `lib/features/qibla/presentation/qibla_screen.dart:85`; bearing at `:40`, great-circle distance at `:53` | DIFFERENT | Distance landed in W5-A, but an accuracy label is absent (no accuracy code in the file). | minor | S, one label from sensor state | Yes |
 | Q27 | Azkar Browse | `AzkarScreen` at `lib/features/azkar/presentation/azkar_screen.dart:40` with browse and recite parts in the same feature | DIFFERENT | The browse surface has no daily wird progress display and no tasbih or ruqyah shortcut row (no progress, tasbih, or ruqyah code in the screen file). | visible polish | S, progress state exists in the cubit layer | Yes |
 | Q28 | Azkar Recite | Recite part in `lib/features/azkar/presentation/azkar_recite.dart`; virtue present there | DIFFERENT | Counter and virtue exist, but there is no font-size control and no audio (no font-size control or audio code in the recite part). | visible polish | M, audio needs licensed content | Yes |
@@ -170,20 +170,24 @@ reconciliation and are not gaps against any frame.
 
 Frame-pair reconciliation (46 pairs total):
 
-- MATCH: 12 (Q01, Q04, Q05, Q06, Q07, Q21, Q23, Q38, Q41, Q43, Q44, Q46)
-- DIFFERENT: 33 (Q02, Q03, Q08, Q09, Q10, Q11, Q12, Q13, Q14, Q15, Q16, Q17,
+- MATCH: 13 (Q01, Q02, Q04, Q05, Q06, Q07, Q21, Q23, Q38, Q41, Q43, Q44, Q46)
+- DIFFERENT: 32 (Q03, Q08, Q09, Q10, Q11, Q12, Q13, Q14, Q15, Q16, Q17,
   Q18, Q19, Q20, Q22, Q24, Q25, Q26, Q27, Q28, Q29, Q30, Q31, Q32, Q33, Q34,
   Q35, Q36, Q39, Q40, Q42, Q45)
 - MISSING: 0
 - UNVERIFIED-NEEDS-DEVICE (primary classification): 0
 - PROPOSAL-ONLY: 1 (Q37)
-- Total: 12 + 33 + 0 + 0 + 1 = 46 frame pairs, which equals Q01-Q46.
+- Total: 13 + 32 + 0 + 0 + 1 = 46 frame pairs, which equals Q01-Q46.
 
-Measured coverage = MATCH / total frame pairs = 12 / 46 = 26.1 percent. This
+Measured coverage = MATCH / total frame pairs = 13 / 46 = 28.3 percent. This
 counts only rows whose designed structure and content intent are present at
 code level. It is not a visual-parity score: every MATCH row still carries
 Device = Yes, and P-005 below keeps all visual claims unverified until the
 physical-device pass. No earlier coverage percentage is quoted as current.
+G1 recount basis: Q02 moved DIFFERENT to MATCH on widget-measured post-change
+evidence (`test/onboarding_city_quickpick_test.dart`); Q03 stays DIFFERENT
+with the gap narrowed to the bottom-tab mapping. The G0 device pass and its
+manifest are recorded under `docs/design/captures/g0-2026-12-15/manifest.md`.
 
 App-side reconciliation (46 app units total):
 
@@ -211,21 +215,19 @@ Owner-decision divergences placed in the map, not assumed closed:
 
 UNVERIFIED items (never settled from code reading):
 
-- P-005: per-screen visual parity on the physical Infinix X6882. The
-  2026-12-03 W5 audit predates W5-A, W1 typography, and the surah-virtues
-  wave, so the current visual state of every screen is UNVERIFIED until a
-  documented screenshot pass. This applies to all 12 MATCH rows and to the
-  visual side of every DIFFERENT row.
+- P-005: per-screen visual parity on the physical Infinix X6882. The G0 pass
+  (2026-12-15) discharged the pre-G1 MATCH set: all 12 rows captured in light
+  and dark at phone width, manifest at
+  `docs/design/captures/g0-2026-12-15/manifest.md`. Still UNVERIFIED: the
+  visual side of every DIFFERENT row, the post-G1 Q02 onboarding and Q03 home
+  surfaces on device, and any pixel-parity claim.
 - P-007: wide-screen and tablet layout at two widths and textScale 2.0,
-  including the `QuranWorkspaceScreen` two-pane behaviour. UNVERIFIED until
-  device captures at both widths.
-- Pixel parity, spacing, type rendering, and dark-mode appearance on every
-  screen: not measured in this session. No emulator was used, and no
-  screenshot was taken, because no device session was established for this
-  docs-only audit.
-- Q02 preset city chips and inline search depend on a future `CitySource`
-  widening; their designed composition is recorded above, but no app-side
-  behaviour exists to verify.
+  including the `QuranWorkspaceScreen` two-pane behaviour. Discharged by the
+  G0 captures at 866 dp expanded width (workspace two-pane and home rail) and
+  at system font_scale 2.0; see the same manifest.
+- Pixel parity, spacing, type rendering, and dark-mode appearance: G0
+  verified structure and content intent on device for the captured rows; it
+  did not measure pixel parity. No emulator was used.
 
 ## 7. Waves plan (plan only, nothing implemented here)
 

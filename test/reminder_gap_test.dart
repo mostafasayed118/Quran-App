@@ -8,12 +8,24 @@ import 'package:quran_yahdi/features/notifications/data/reminder_scheduling.dart
 
 class _NoCity implements CitySource {
   @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
+  @override
   Future<City?> selectedCity() async => null;
   @override
   Future<void> select(City city) async {}
 }
 
 class _OneCity implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   @override
   Future<City?> selectedCity() async => const City(
     id: 'cairo',

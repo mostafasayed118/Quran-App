@@ -27,6 +27,12 @@ class _Prayer implements PrayerTimesPort {
 
 class _City implements CitySource {
   @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
+  @override
   Future<City?> selectedCity() async => const City(
     id: 'cairo',
     nameAr: 'القاهرة',
@@ -104,6 +110,12 @@ void main() {
 }
 
 class _NoCity implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   @override
   Future<City?> selectedCity() async => null;
 

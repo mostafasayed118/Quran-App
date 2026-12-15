@@ -8,6 +8,12 @@ import 'package:quran_yahdi/features/prayer/presentation/prayer_times/prayer_tim
 import 'package:quran_yahdi/features/prayer/presentation/prayer_times/prayer_times_state.dart';
 
 class _FakeCity implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   int reads = 0;
 
   static const city = City(

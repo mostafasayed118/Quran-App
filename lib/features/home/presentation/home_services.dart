@@ -13,7 +13,7 @@ class _ServiceGrid extends StatelessWidget {
   /// label (the old grid capped it with `maxLines: 2` + ellipsis).
   @override
   Widget build(BuildContext context) {
-    const gap = AppSpacing.sm;
+    const gap = AppSpacing.md;
     final loc = AppLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {

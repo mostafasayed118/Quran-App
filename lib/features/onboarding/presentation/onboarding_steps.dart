@@ -39,17 +39,65 @@ class _SetupStep extends StatelessWidget {
   }
 }
 
-class _CityCard extends StatelessWidget {
+class _CityCard extends StatefulWidget {
   const _CityCard({required this.ready});
 
   final OnboardingReady ready;
+
+  @override
+  State<_CityCard> createState() => _CityCardState();
+}
+
+class _CityCardState extends State<_CityCard> {
+  final TextEditingController _searchController = TextEditingController();
+  List<City> _presets = const [];
+  List<City> _results = const [];
+  int _searchSeq = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPresets();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadPresets() async {
+    final presets = await context.read<OnboardingCubit>().presetCities();
+    if (!mounted) return;
+    setState(() => _presets = presets);
+  }
+
+  Future<void> _onQueryChanged(String query) async {
+    final seq = ++_searchSeq;
+    if (query.trim().isEmpty) {
+      setState(() => _results = const []);
+      return;
+    }
+    final results = await context.read<OnboardingCubit>().searchCities(query);
+    if (!mounted || seq != _searchSeq) return;
+    setState(() => _results = results.take(5).toList());
+  }
+
+  Future<void> _select(City city) async {
+    _searchController.clear();
+    _searchSeq++;
+    setState(() => _results = const []);
+    await context.read<OnboardingCubit>().selectCity(city);
+  }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final cubit = context.read<OnboardingCubit>();
+    final ready = widget.ready;
     final city = ready.city;
+    final localeName = Localizations.localeOf(context).languageCode;
     return Card(
       margin: EdgeInsets.zero,
       child: InkWell(
@@ -98,6 +146,40 @@ class _CityCard extends StatelessWidget {
                 loc.onboardingFeatureCityBody,
                 style: AppTheme.mutedFootnote(context),
               ),
+              const SizedBox(height: AppSpacing.md),
+              if (_presets.isNotEmpty) ...[
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final preset in _presets)
+                      ChoiceChip(
+                        label: Text(cityDisplayName(preset, localeName)),
+                        selected: city?.id == preset.id,
+                        onSelected: (_) => _select(preset),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              TextField(
+                controller: _searchController,
+                onChanged: _onQueryChanged,
+                decoration: InputDecoration(
+                  hintText: loc.searchCity,
+                  prefixIcon: const Icon(Icons.search),
+                ),
+              ),
+              if (_results.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                for (final result in _results)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(cityDisplayName(result, localeName)),
+                    selected: city?.id == result.id,
+                    onTap: () => _select(result),
+                  ),
+              ],
               const SizedBox(height: AppSpacing.md),
               if (ready.citySelected) ...[
                 Row(

@@ -11,6 +11,12 @@ import 'support/fakes.dart';
 
 class _ThrowingCitySource implements CitySource {
   @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
+  @override
   Future<City?> selectedCity() async {
     throw StateError('city lookup failed');
   }

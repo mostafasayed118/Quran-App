@@ -87,4 +87,12 @@ abstract interface class CitySource {
 
   /// Persists [city] as the selection.
   Future<void> select(City city);
+
+  /// Cities matching [query] in the offline catalog; an empty query returns
+  /// every city. Backs the inline search in onboarding and the city picker.
+  Future<List<City>> search(String query);
+
+  /// The quick-pick cities offered before any typing: the catalog leads with
+  /// them, so this is its head, not a second list.
+  Future<List<City>> presets();
 }

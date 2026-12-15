@@ -49,6 +49,9 @@ class GatedCityRepository implements CityRepository {
 
   @override
   Stream<City> get changes => const Stream<City>.empty();
+
+  @override
+  Future<List<City>> presets() async => const [_cairo];
 }
 
 void main() {

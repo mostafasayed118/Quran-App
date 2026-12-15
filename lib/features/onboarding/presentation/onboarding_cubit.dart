@@ -88,6 +88,60 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
+  /// The quick-pick cities for the setup step's preset chips.
+  Future<List<City>> presetCities() async {
+    try {
+      return await _city.presets();
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'onboarding city presets failed',
+        name: 'quran_yahdi/onboarding',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
+  }
+
+  /// Filters the catalog for the setup step's inline city search.
+  Future<List<City>> searchCities(String query) async {
+    try {
+      return await _city.search(query);
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'onboarding city search failed',
+        name: 'quran_yahdi/onboarding',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
+  }
+
+  /// Persists [city] from a preset chip or a search result and marks the
+  /// city step done. A failed write keeps the previous selection.
+  Future<void> selectCity(City city) async {
+    final state = this.state;
+    if (state is! OnboardingReady || state.completed) return;
+    try {
+      await _city.select(city);
+    } on Object catch (error, stackTrace) {
+      appLog(
+        'onboarding city write failed',
+        name: 'quran_yahdi/onboarding',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return;
+    }
+    if (isClosed) return;
+    final latest = this.state;
+    if (latest is! OnboardingReady) return;
+    emit(
+      latest.copyWith(citySelected: true, cityName: city.nameAr, city: city),
+    );
+  }
+
   /// Persists [method] for the prayer-time calculations.
   ///
   /// A failed write keeps the previous selection; the sheet closes either way

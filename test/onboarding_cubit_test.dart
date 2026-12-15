@@ -7,6 +7,12 @@ import 'package:quran_yahdi/features/onboarding/presentation/onboarding_cubit.da
 import 'package:quran_yahdi/features/onboarding/presentation/onboarding_state.dart';
 
 class _City implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   _City({this.city});
 
   City? city;

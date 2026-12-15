@@ -80,6 +80,12 @@ class _Times implements PrayerTimesPort {
 }
 
 class _CitySource implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   _CitySource(this._resolve);
 
   Future<City?> Function() _resolve;

@@ -7,6 +7,12 @@ import 'package:quran_yahdi/core/platform/home_widget_updater.dart';
 
 class _City implements CitySource {
   @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
+  @override
   Future<City?> selectedCity() async => const City(
     id: 'cairo',
     nameAr: 'القاهرة',

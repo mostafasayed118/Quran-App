@@ -11,6 +11,12 @@ import 'package:quran_yahdi/l10n/app_localizations.dart';
 import 'support/host.dart';
 
 class _City implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   const _City();
 
   @override
@@ -27,6 +33,12 @@ class _City implements CitySource {
 }
 
 class _NoCity implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   const _NoCity();
 
   @override
@@ -37,6 +49,12 @@ class _NoCity implements CitySource {
 }
 
 class _ThrowingCity implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   const _ThrowingCity();
 
   @override

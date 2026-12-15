@@ -46,6 +46,7 @@ class CityRepository implements CitySource {
   }
 
   /// Cities matching [query]; Arabic is matched diacritics-insensitively. An empty query returns every city.
+  @override
   Future<List<City>> search(String query) async {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return _all();
@@ -58,6 +59,11 @@ class CityRepository implements CitySource {
           city,
     ];
   }
+
+  /// The head of the catalog: Cairo, Giza, Alexandria and Banha lead it, so
+  /// the quick-pick chips need no second list to maintain.
+  @override
+  Future<List<City>> presets() async => (await _all()).take(4).toList();
 
   /// Closest catalog city to the given coordinates; throws when the catalog is empty.
   Future<City> nearestTo(double lat, double lng) async {

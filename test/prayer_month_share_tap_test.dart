@@ -10,6 +10,12 @@ import 'package:quran_yahdi/features/prayer/presentation/prayer_month/prayer_mon
 import 'support/host.dart';
 
 class _City implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   const _City();
 
   @override

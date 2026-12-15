@@ -13,6 +13,12 @@ import 'package:quran_yahdi/features/onboarding/presentation/onboarding_screen.d
 import 'package:quran_yahdi/l10n/app_localizations.dart';
 
 class _City implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   _City(this.city);
 
   City? city;

@@ -20,6 +20,12 @@ const _cairo = City(
 );
 
 class _City implements CitySource {
+  @override
+  Future<List<City>> search(String query) async => const [];
+
+  @override
+  Future<List<City>> presets() async => const [];
+
   _City(this.current);
 
   City? current;
