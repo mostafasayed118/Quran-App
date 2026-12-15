@@ -16,6 +16,11 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   ///
   /// [clock] is the time seam (defaults to [DateTime.now]); [settings] and
   /// [scheduler] are optional — without them no reminder is (re)planned.
+  /// [cityChanges] is the committed-selection signal: the screen reloads
+  /// on every successful city pick, even when the picker pop result never
+  /// reaches the screen that opened it (MP17 CI failure). The picker
+  /// push-result reload stays as the immediate path; this subscription is
+  /// the guarantee behind it.
   PrayerTimesCubit({
     required PrayerTimesPort prayer,
     required CitySource city,
@@ -23,12 +28,14 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
     ReminderSchedulerPort? scheduler,
     DateTime Function()? clock,
     Stream<PrayerConfig>? configChanges,
+    Stream<City>? cityChanges,
   }) : _prayer = prayer,
        _city = city,
        _settings = settings,
        _scheduler = scheduler,
        _clock = clock ?? DateTime.now,
        _configChanges = configChanges,
+       _cityChanges = cityChanges,
        super(const PrayerTimesState.loading());
 
   /// Starts the route-scoped load; the constructor intentionally does no
@@ -37,6 +44,12 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
     final changes = _configChanges;
     if (changes != null) {
       _configSub ??= changes.listen((_) {
+        if (!isClosed) unawaited(reload());
+      });
+    }
+    final cityChanges = _cityChanges;
+    if (cityChanges != null) {
+      _citySub ??= cityChanges.listen((_) {
         if (!isClosed) unawaited(reload());
       });
     }
@@ -49,7 +62,9 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   final ReminderSchedulerPort? _scheduler;
   final DateTime Function() _clock;
   final Stream<PrayerConfig>? _configChanges;
+  final Stream<City>? _cityChanges;
   StreamSubscription<PrayerConfig>? _configSub;
+  StreamSubscription<City>? _citySub;
 
   DateTime? _loadedDay;
   bool _reloading = false;
@@ -210,6 +225,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
   @override
   Future<void> close() async {
     await _configSub?.cancel();
+    await _citySub?.cancel();
     return super.close();
   }
 }
