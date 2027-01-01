@@ -41,7 +41,7 @@ dependencies:
   package_info_plus: ^10.2.2
   # In-App Review prompt (requestReview); owner-approved 2026-11-09.
   in_app_review: ^2.0.12
-  material_ui: ^1.13.0
+  material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
 
 flutter_launcher_icons:
